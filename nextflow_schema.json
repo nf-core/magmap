@@ -255,7 +255,7 @@
                 },
                 "bbmap_save_index": {
                     "type": "boolean",
-                    "description": "Save ref folder containing the reference index",
+                    "description": "Save ref folder containing the reference index. Only with --genomeset_mode joint.",
                     "fa_icon": "fas fa-save"
                 },
                 "save_concatenated_genomes": {

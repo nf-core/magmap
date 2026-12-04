@@ -342,7 +342,8 @@ workflow MAGMAP {
             ch_collected_genomes
                 .map { it -> [ it.accno, it.genome_fna ] }
                 .toList()
-                .map { pairs -> [ [ id: 'all' ], pairs.collect { it[0] }, pairs.collect { it[1] } ] }
+                .map { pairs -> [ [ id: 'all' ], pairs.collect { it[0] }, pairs.collect { it[1] } ] },
+            true
         )
 
         //
@@ -360,7 +361,7 @@ workflow MAGMAP {
         //
         // SUBWORKFLOW: Concatenate the genome fasta files and create a BBMap index
         //
-        CREATE_BBMAP_INDEX(ch_fnas_to_index)
+        CREATE_BBMAP_INDEX(ch_fnas_to_index, false)
 
         //
         // BBMAP ALIGN. Call BBMap with the index once per sample

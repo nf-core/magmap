@@ -13,11 +13,16 @@ input:
       description: |
         The input channel containing genome accessions and their fasta files
         Structure: [ val(meta), list(val(accno)), list(path(fasta)) ]
+  - build_index:
+      description: |
+        Build the BBMap index in its own task. If false, the concatenated fasta
+        file is emitted as index and BBMAP_ALIGN builds the index.
+        Structure: val(boolean)
 output:
   - index:
       description: |
-        The BBMap index directory
-        Structure: [ path(index_dir) ]
+        The BBMap index directory, or the concatenated fasta file if build_index is false
+        Structure: [ val(meta), path(index_dir_or_fasta) ]
   - genome_accnos:
       description: |
         The genome accessions that went into each index

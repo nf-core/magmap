@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- [#304](https://github.com/nf-core/magmap/pull/304) - With `--genomeset_mode sample`, build the BBMap index inside the alignment task of each sample instead of in a separate task, which saves a wait in the queue per sample and the write and read of the index on the shared file system. `--bbmap_save_index` has no effect in this mode. Closes [#282](https://github.com/nf-core/magmap/issues/282) (by @erikrikarddaniel).
 - [#296](https://github.com/nf-core/magmap/pull/296) - Template updated to nf-core/tools 4.2.2 (by @erikrikarddaniel)
 - [#281](https://github.com/nf-core/magmap/pull/281) - Remove two redundant `.first()` calls that made Nextflow warn (by @erikrikarddaniel).
 

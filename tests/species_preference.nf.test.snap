@@ -235,15 +235,12 @@
     },
     "species_preference: gtdb, genomeset_mode: sample": {
         "content": [
-            69,
+            66,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
                 },
                 "BBMAP_ALIGN": {
-                    "bbmap": 39.18
-                },
-                "BBMAP_INDEX": {
                     "bbmap": 39.18
                 },
                 "CATPROKKATSVS": {
@@ -487,7 +484,7 @@
             ],
             1
         ],
-        "timestamp": "2026-10-20T16:35:44.936943",
+        "timestamp": "2026-12-04T08:14:58.731758736",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -495,15 +492,12 @@
     },
     "species_preference: completeness, genomeset_mode: sample": {
         "content": [
-            69,
+            66,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
                 },
                 "BBMAP_ALIGN": {
-                    "bbmap": 39.18
-                },
-                "BBMAP_INDEX": {
                     "bbmap": 39.18
                 },
                 "CATPROKKATSVS": {
@@ -759,7 +753,7 @@
             ],
             1
         ],
-        "timestamp": "2026-10-20T16:18:20.287903",
+        "timestamp": "2026-12-04T08:01:24.008145963",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -1257,15 +1251,12 @@
     },
     "species_preference: local, genomeset_mode: sample": {
         "content": [
-            69,
+            66,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
                 },
                 "BBMAP_ALIGN": {
-                    "bbmap": 39.18
-                },
-                "BBMAP_INDEX": {
                     "bbmap": 39.18
                 },
                 "CATPROKKATSVS": {
@@ -1522,7 +1513,7 @@
             ],
             1
         ],
-        "timestamp": "2026-10-20T16:03:20.895461",
+        "timestamp": "2026-12-04T07:48:41.824350541",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
