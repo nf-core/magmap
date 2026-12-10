@@ -1,7 +1,7 @@
 {
     "multiple indexes": {
         "content": [
-            75,
+            72,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -257,7 +257,7 @@
     },
     "remote only, genomeset_mode: sample": {
         "content": [
-            62,
+            59,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -486,7 +486,7 @@
     },
     "local + remote, genomeset_mode: sample": {
         "content": [
-            73,
+            70,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -760,7 +760,7 @@
     },
     "local + remote": {
         "content": [
-            72,
+            69,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -1013,7 +1013,7 @@
     },
     "remote only": {
         "content": [
-            61,
+            58,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"

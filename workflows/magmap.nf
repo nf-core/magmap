@@ -136,8 +136,10 @@ workflow MAGMAP {
     //
     // MODULE: Run FastQC on the raw reads
     //
-    FASTQC(ch_samplesheet)
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect{ it -> it[1] })
+    if ( !( skip_fastqc || skip_qc ) ) {
+        FASTQC(ch_samplesheet)
+        ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect{ it -> it[1] })
+    }
 
     //
     // MODULE: Concatenate FastQ files from same sample if required
@@ -158,7 +160,6 @@ workflow MAGMAP {
     //
     FASTQC_TRIMGALORE (
         ch_short_reads,
-        skip_fastqc || skip_qc,
         skip_trimming
     )
 

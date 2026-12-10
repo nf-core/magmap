@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#316](https://github.com/nf-core/magmap/pull/316) - `--skip_fastqc` and `--skip_qc` now skip FastQC on both the raw and the trimmed reads. Before, the raw reads were always checked, and twice when FastQC was not skipped. Closes [#313](https://github.com/nf-core/magmap/issues/313) (by @erikrikarddaniel).
 - [#315](https://github.com/nf-core/magmap/pull/315) - Correct the usage and output documentation, parameter help texts, an error message and the tool citations (by @erikrikarddaniel)
 - [#311](https://github.com/nf-core/magmap/pull/311) - With `--species_preference completeness` or `gtdb`, keep genomes whose species is unknown, e.g. because they are missing from the metadata files, instead of dropping them without a message. Also ignore FASTA extensions in the `--gtdbtk_metadata` and `--checkm_metadata` identifiers when comparing species (by @erikrikarddaniel, reviewed by @mashehu).
 - [#310](https://github.com/nf-core/magmap/pull/310) - Give `BBMAP_INDEX` and `BBMAP_ALIGN` 12 cpus, 200 GB and 16 h. Their `label = "process_high_memory"` in `conf/modules.config` never took effect, so they got 72 GB and 36 GB, below the 154 GB and 115 GB peaks measured on a run with 64 samples. With `--genomeset_mode sample` the alignment task also builds the index. Closes [#309](https://github.com/nf-core/magmap/issues/309) (by @erikrikarddaniel).
