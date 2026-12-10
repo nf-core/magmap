@@ -104,4 +104,28 @@ nextflow_pipeline {
             )
         }
     }
+
+    test("-profile test, skip_fastqc") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                skip_fastqc = true
+            }
+        }
+
+        then {
+            // Trimming still runs, so a FastQC report anywhere in the output, or a FASTQC task, means skip_fastqc was ignored.
+            // The task name match excludes TRIMGALORE, which runs inside the FASTQC_TRIMGALORE subworkflow.
+            def fastqc_files = getAllFilesFromDir(params.outdir, relative: true).findAll { f -> f.toLowerCase().contains('fastqc') }
+            def fastqc_tasks = workflow.trace.tasks().findAll { t -> t.name.contains(':FASTQC (') }
+            assertAll(
+                { assert workflow.success },
+                { assert getAllFilesFromDir("${params.outdir}/trimgalore", relative: true).any { f -> f.endsWith('trimming_report.txt') } },
+                { assert fastqc_files == [] },
+                { assert fastqc_tasks == [] },
+                { assert workflow.trace.tasks().findAll { t -> t.name.contains('TRIMGALORE') }.size() > 0 },
+            )
+        }
+    }
 }

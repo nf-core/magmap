@@ -1,7 +1,7 @@
 {
     "species_preference: gtdb": {
         "content": [
-            65,
+            62,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -235,7 +235,7 @@
     },
     "species_preference: gtdb, genomeset_mode: sample": {
         "content": [
-            66,
+            63,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -492,7 +492,7 @@
     },
     "species_preference: completeness, genomeset_mode: sample": {
         "content": [
-            66,
+            63,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -761,7 +761,7 @@
     },
     "species_preference: local": {
         "content": [
-            65,
+            62,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -1006,7 +1006,7 @@
     },
     "completeness": {
         "content": [
-            65,
+            62,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"
@@ -1251,7 +1251,7 @@
     },
     "species_preference: local, genomeset_mode: sample": {
         "content": [
-            66,
+            63,
             {
                 "ASSEMBLYSUMMARY_FILTER": {
                     "gawk": "5.3.1"

@@ -6,17 +6,12 @@ keywords:
   - trimming
   - fastq
 components:
-  - fastqc
   - trimgalore
 input:
   - reads:
       description: |
         The input channel containing fastq read files
         Structure: [ val(meta), [ path(reads) ] ]
-  - skip_fastqc:
-      description: |
-        Boolean deciding if fastqc should be run or not
-        Structure: boolean
   - skip_trimming:
       description: |
         Boolean deciding if trimming should be run or not
@@ -26,14 +21,6 @@ output:
       description: |
         Fastq files after trimming
         Structure: [ val(meta), [ path(fastq) ] ]
-  - fastqc_html:
-      description: |
-        FastQC HTML file
-        Structure: [ val(meta), [ path(html) ] ]
-  - fastqc_zip:
-      description: |
-        FastQC zip file
-        Structure: [ val(meta), [ path(zip) ] ]
   - trim_html:
       description: |
         Trimming HTML file

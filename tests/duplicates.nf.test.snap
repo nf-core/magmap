@@ -1,7 +1,7 @@
 {
     "-profile test_duplicates": {
         "content": [
-            61,
+            58,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18

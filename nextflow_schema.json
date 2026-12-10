@@ -169,12 +169,12 @@
             "properties": {
                 "skip_qc": {
                     "type": "boolean",
-                    "description": "Skip all QC steps except for MultiQC.",
+                    "description": "Skip FastQC on the raw and the trimmed reads. Same effect as `--skip_fastqc`. MultiQC still runs.",
                     "fa_icon": "fas fa-forward"
                 },
                 "skip_fastqc": {
                     "type": "boolean",
-                    "description": "Skip FastQC.",
+                    "description": "Skip FastQC on the raw and the trimmed reads.",
                     "fa_icon": "fas fa-forward"
                 }
             },
