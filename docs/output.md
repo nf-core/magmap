@@ -101,6 +101,7 @@ gffread uses the standard genetic code, so a protein with an alternative start c
 
 - `trimgalore/`: directory containing log files with retained reads, trimming percentage, etc. for each sample.
   - `*trimming_report.txt`: report of read numbers that pass trimgalore.
+  - `*.fq.gz`: trimmed reads. Only saved with `--save_trimmed`.
   - `fastqc/*_fastqc.html`: FastQC reports for the trimmed reads. Not produced with `--skip_fastqc` or `--skip_qc`.
 
 </details>

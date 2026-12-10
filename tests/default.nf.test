@@ -128,4 +128,40 @@ nextflow_pipeline {
             )
         }
     }
+
+    test("-profile test, clipping and save_trimmed") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                // Strings, as they arrive from the command line
+                clip_r1 = "5"
+                clip_r2 = "7"
+                three_prime_clip_r1 = "3"
+                three_prime_clip_r2 = "2"
+                trim_reads = "20"
+                save_trimmed = true
+            }
+        }
+
+        then {
+            // All test reads are 150 bp, so clipping 5 + 3 (read 1) and 7 + 2 (read 2) caps the lengths at 142 and 141
+            def max_length = { String suffix ->
+                getAllFilesFromDir("${params.outdir}/trimgalore", relative: false)
+                    .findAll { f -> f.toString().endsWith(suffix) }
+                    .collect { f ->
+                        path(f.toString()).linesGzip.withIndex().findAll { l, i -> i % 4 == 1 }.collect { l, i -> l.length() }.max()
+                    }
+            }
+            def r1 = max_length('_val_1.fq.gz')
+            def r2 = max_length('_val_2.fq.gz')
+            assertAll(
+                { assert workflow.success },
+                { assert r1.size() == 3 },
+                { assert r2.size() == 3 },
+                { assert r1.every { n -> n <= 142 } },
+                { assert r2.every { n -> n <= 141 } },
+            )
+        }
+    }
 }

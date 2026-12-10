@@ -193,7 +193,7 @@
                 },
                 "clip_r2": {
                     "type": "string",
-                    "description": "Instructs Trim Galore to remove bp from the 5' end of read 2 (or single-end reads).",
+                    "description": "Instructs Trim Galore to remove bp from the 5' end of read 2. Ignored for single-end reads.",
                     "fa_icon": "fas fa-hand-scissors"
                 },
                 "three_prime_clip_r1": {
@@ -203,7 +203,7 @@
                 },
                 "three_prime_clip_r2": {
                     "type": "string",
-                    "description": "Instructs Trim Galore to remove bp from the 3' end of read 2 AFTER adapter/quality trimming has been performed.",
+                    "description": "Instructs Trim Galore to remove bp from the 3' end of read 2 AFTER adapter/quality trimming has been performed. Ignored for single-end reads.",
                     "fa_icon": "far fa-hand-scissors"
                 },
                 "trim_reads": {
@@ -218,7 +218,7 @@
                 },
                 "skip_trimming": {
                     "type": "boolean",
-                    "description": "Skip the adapter trimming step.",
+                    "description": "Skip Trim Galore!, including the read clipping options.",
                     "fa_icon": "fas fa-forward"
                 }
             },
