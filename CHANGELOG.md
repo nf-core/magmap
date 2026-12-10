@@ -3,39 +3,44 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.4.0dev - [YYYY-mm-dd]
+## v1.4.0 - [yyyy-mm-dd]
 
 ### `Added`
 
-- [#300](https://github.com/nf-core/magmap/pull/300) - Annotate the proteins of each genome with KofamScan, one genome at a time with the result stored in `--kofamscan_store_dir`, write all hits to `summary_tables/magmap.kofamscan.tsv.gz` and the best hit of each protein to `summary_tables/magmap.kofamscan_best.tsv.gz`. Skip it with `--skip_kofamscan`, part of [#164](https://github.com/nf-core/magmap/issues/164) (by @erikrikarddaniel).
-- [#279](https://github.com/nf-core/magmap/pull/279) - Search the proteins of the selected genomes with HMM profiles given with `--hmmdir` or `--hmmfiles`, writing ranked hits with genome accessions to `summary_tables/magmap.hmmrank.tsv.gz`, closes [#34](https://github.com/nf-core/magmap/issues/34) (by @danilodileo).
+- [#300](https://github.com/nf-core/magmap/pull/300) - Annotate the proteins of each genome with KofamScan, one genome at a time with the result stored in `--kofamscan_store_dir`, write all hits to `summary_tables/magmap.kofamscan.tsv.gz` and the best hit of each protein to `summary_tables/magmap.kofamscan_best.tsv.gz`. Skip it with `--skip_kofamscan`, part of [#164](https://github.com/nf-core/magmap/issues/164) (by @erikrikarddaniel, reviewed by @piplus2).
+- [#279](https://github.com/nf-core/magmap/pull/279) - Search the proteins of the selected genomes with HMM profiles given with `--hmmdir` or `--hmmfiles`, writing ranked hits with genome accessions to `summary_tables/magmap.hmmrank.tsv.gz`, closes [#34](https://github.com/nf-core/magmap/issues/34) (by @danilodileo, reviewed by @erikrikarddaniel).
 
 ### `Changed`
 
-- [#304](https://github.com/nf-core/magmap/pull/304) - With `--genomeset_mode sample`, build the BBMap index inside the alignment task of each sample instead of in a separate task, which saves a wait in the queue per sample and the write and read of the index on the shared file system. `--bbmap_save_index` has no effect in this mode. Closes [#282](https://github.com/nf-core/magmap/issues/282) (by @erikrikarddaniel).
-- [#296](https://github.com/nf-core/magmap/pull/296) - Template updated to nf-core/tools 4.2.2 (by @erikrikarddaniel)
-- [#281](https://github.com/nf-core/magmap/pull/281) - Remove two redundant `.first()` calls that made Nextflow warn (by @erikrikarddaniel).
+- [#304](https://github.com/nf-core/magmap/pull/304) - With `--genomeset_mode sample`, build the BBMap index inside the alignment task of each sample instead of in a separate task, which saves a wait in the queue per sample and the write and read of the index on the shared file system. `--bbmap_save_index` has no effect in this mode. Closes [#282](https://github.com/nf-core/magmap/issues/282) (by @erikrikarddaniel, reviewed by @Joon-Klaps).
+- [#296](https://github.com/nf-core/magmap/pull/296) - Template updated to nf-core/tools 4.2.2 (by @erikrikarddaniel, reviewed by @mashehu)
+- [#286](https://github.com/nf-core/magmap/pull/286) - Update nf-core modules and subworkflows: FastQC 0.13.0, and new container builds for the hmmer, seqtk, sourmash and samtools modules (by @danilodileo, reviewed by @mashehu).
+- [#281](https://github.com/nf-core/magmap/pull/281) - Remove two redundant `.first()` calls that made Nextflow warn (by @erikrikarddaniel, reviewed by @piplus2).
 
 ### `Fixed`
 
-- [#317](https://github.com/nf-core/magmap/pull/317) - `--clip_r1`, `--clip_r2`, `--three_prime_clip_r1` and `--three_prime_clip_r2` are now passed to Trim Galore!, and `--save_trimmed` saves the trimmed reads in `trimgalore/`. Before, they were accepted but had no effect. `--trim_reads` no longer fails when given on the command line. Closes [#312](https://github.com/nf-core/magmap/issues/312) (by @erikrikarddaniel).
+- [#317](https://github.com/nf-core/magmap/pull/317) - `--clip_r1`, `--clip_r2`, `--three_prime_clip_r1` and `--three_prime_clip_r2` are now passed to Trim Galore!, and `--save_trimmed` saves the trimmed reads in `trimgalore/`. Before, they were accepted but had no effect. `--trim_reads` no longer fails when given on the command line. Closes [#312](https://github.com/nf-core/magmap/issues/312) (by @erikrikarddaniel, reviewed by @FelixKrueger).
 - [#316](https://github.com/nf-core/magmap/pull/316) - `--skip_fastqc` and `--skip_qc` now skip FastQC on both the raw and the trimmed reads. Before, the raw reads were always checked, and twice when FastQC was not skipped. Closes [#313](https://github.com/nf-core/magmap/issues/313) (by @erikrikarddaniel, reviewed by @IceGreb).
-- [#315](https://github.com/nf-core/magmap/pull/315) - Correct the usage and output documentation, parameter help texts, an error message and the tool citations (by @erikrikarddaniel)
+- [#315](https://github.com/nf-core/magmap/pull/315) - Correct the usage and output documentation, parameter help texts, an error message and the tool citations (by @erikrikarddaniel, reviewed by @mashehu)
 - [#311](https://github.com/nf-core/magmap/pull/311) - With `--species_preference completeness` or `gtdb`, keep genomes whose species is unknown, e.g. because they are missing from the metadata files, instead of dropping them without a message. Also ignore FASTA extensions in the `--gtdbtk_metadata` and `--checkm_metadata` identifiers when comparing species (by @erikrikarddaniel, reviewed by @mashehu).
-- [#310](https://github.com/nf-core/magmap/pull/310) - Give `BBMAP_INDEX` and `BBMAP_ALIGN` 12 cpus, 200 GB and 16 h. Their `label = "process_high_memory"` in `conf/modules.config` never took effect, so they got 72 GB and 36 GB, below the 154 GB and 115 GB peaks measured on a run with 64 samples. With `--genomeset_mode sample` the alignment task also builds the index. Closes [#309](https://github.com/nf-core/magmap/issues/309) (by @erikrikarddaniel).
-- [#308](https://github.com/nf-core/magmap/pull/308) - Give `CUSTOM_COLLECTFEATURECOUNTS` 6 cpus, 36 GB and 8 h, the resources of `process_medium`, instead of the 2 cpus, 12 GB and 4 h of `process_low`. On a run with 109M ORFs the CDS step needs 28.9 GB and was killed at 12 GB and again at 24 GB. Closes [#307](https://github.com/nf-core/magmap/issues/307) (by @erikrikarddaniel).
-- [#306](https://github.com/nf-core/magmap/pull/306) - Run `DUCKDB_JOINFEATURECOUNTSACCNO` with the `process_medium` label instead of `process_single`. With 6 GB the join of the CDS counts ran out of memory on a run with 109M ORFs, where it needs 9.3 GB, and DuckDB's own memory limit makes the task exit without a retry. Closes [#303](https://github.com/nf-core/magmap/issues/303) (by @erikrikarddaniel).
-- [#294](https://github.com/nf-core/magmap/pull/294) - Stop passing a genome fasta to the samtools sort and stats steps. With `--genomeset_mode sample` each BAM could get another sample's fasta, which changed on every resume and made `SAMTOOLS_STATS` rerun. The first resume after this change reruns the samtools steps and what depends on them. Closes [#293](https://github.com/nf-core/magmap/issues/293) (by @erikrikarddaniel).
-- [#292](https://github.com/nf-core/magmap/pull/292) - Read `NA` as missing when converting summary tables to Parquet with `--save_parquet`. An `NA` after the first 20480 rows of a numeric column made the conversion fail, and an earlier one made the column text (by @erikrikarddaniel).
-- [#291](https://github.com/nf-core/magmap/pull/291) - Launch the AWS tests with `seqeralabs/action-seqera-launch` and the v2 syntax parser, and stop uploading the debug log as an artifact (by @erikrikarddaniel).
+- [#310](https://github.com/nf-core/magmap/pull/310) - Give `BBMAP_INDEX` and `BBMAP_ALIGN` 12 cpus, 200 GB and 16 h. Their `label = "process_high_memory"` in `conf/modules.config` never took effect, so they got 72 GB and 36 GB, below the 154 GB and 115 GB peaks measured on a run with 64 samples. With `--genomeset_mode sample` the alignment task also builds the index. Closes [#309](https://github.com/nf-core/magmap/issues/309) (by @erikrikarddaniel, reviewed by @FelixKrueger).
+- [#308](https://github.com/nf-core/magmap/pull/308) - Give `CUSTOM_COLLECTFEATURECOUNTS` 6 cpus, 36 GB and 8 h, the resources of `process_medium`, instead of the 2 cpus, 12 GB and 4 h of `process_low`. On a run with 109M ORFs the CDS step needs 28.9 GB and was killed at 12 GB and again at 24 GB. Closes [#307](https://github.com/nf-core/magmap/issues/307) (by @erikrikarddaniel, reviewed by @nictru).
+- [#306](https://github.com/nf-core/magmap/pull/306) - Run `DUCKDB_JOINFEATURECOUNTSACCNO` with the `process_medium` label instead of `process_single`. With 6 GB the join of the CDS counts ran out of memory on a run with 109M ORFs, where it needs 9.3 GB, and DuckDB's own memory limit makes the task exit without a retry. Closes [#303](https://github.com/nf-core/magmap/issues/303) (by @erikrikarddaniel, reviewed by @piplus2).
+- [#294](https://github.com/nf-core/magmap/pull/294) - Stop passing a genome fasta to the samtools sort and stats steps. With `--genomeset_mode sample` each BAM could get another sample's fasta, which changed on every resume and made `SAMTOOLS_STATS` rerun. The first resume after this change reruns the samtools steps and what depends on them. Closes [#293](https://github.com/nf-core/magmap/issues/293) (by @erikrikarddaniel, reviewed by @eduard-watchmaker).
+- [#292](https://github.com/nf-core/magmap/pull/292) - Read `NA` as missing when converting summary tables to Parquet with `--save_parquet`. An `NA` after the first 20480 rows of a numeric column made the conversion fail, and an earlier one made the column text (by @erikrikarddaniel, reviewed by @prototaxites).
+- [#291](https://github.com/nf-core/magmap/pull/291) - Launch the AWS tests with `seqeralabs/action-seqera-launch` and the v2 syntax parser, and stop uploading the debug log as an artifact (by @erikrikarddaniel, reviewed by @piplus2).
 
 ### `Dependencies`
 
 | Tool      | Previous version | New version |
 | --------- | ---------------- | ----------- |
+| awscli    | -                | 2.36.42     |
+| fastqc    | 0.12.1           | 0.13.0      |
+| hmmer     | -                | 3.4         |
 | kofamscan | -                | 1.3.0       |
-
-- [#286](https://github.com/nf-core/magmap/pull/286) - Update nf-core modules and subworkflows: FastQC 0.13.0, and new container builds for the hmmer, seqtk, sourmash and samtools modules (by @danilodileo).
+| nf-schema | 2.7.2            | 2.7.3       |
+| nft-utils | 1.2.0            | 1.2.1       |
+| seqtk     | -                | 1.4         |
 
 ### `Deprecated`
 
