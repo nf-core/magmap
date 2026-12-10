@@ -27,7 +27,7 @@ workflow PIPELINE_INITIALISATION {
 
     take:
     version                 // boolean: Display version and exit
-    validate_params         // boolean: Boolean whether to validate parameters against the schema at runtime
+    validate_params         // boolean: Whether to validate parameters against the schema at runtime
     _monochrome_logs        // boolean: Do not use coloured log outputs
     nextflow_cli_args       //   array: List of positional nextflow CLI args
     outdir                  //  string: The output directory where the results will be saved
@@ -37,7 +37,7 @@ workflow PIPELINE_INITIALISATION {
     show_hidden             // boolean: Show hidden parameters in the help message
     genomeinfo              //  string: Path to user-provided genome sheet
     remote_genome_sources   //  string: Comma-separated list of NCBI-style genome summary files
-    genome_store_dir        //  string: Path to a directory where genome annotation files will be stored
+    genome_store_dir        //  string: Path to a directory where downloaded genomes will be stored
     prokka_store_dir        //  string: Path to a directory where Prokka annotation files will be stored
     annotator               //  string: 'prokka', 'bakta_supported_only' or 'bakta_all' -- which tool(s) to annotate genomes lacking a GFF with
     bakta_db                //  string: Path to a directory where the Bakta database is (or will be) stored
@@ -47,7 +47,7 @@ workflow PIPELINE_INITIALISATION {
     species_preference      //  string: 'all', 'local', 'completeness' or 'gtdb' to indicate preferred genome for a species
     gtdb_metadata           //  string: Paths to GTDB metadata files
     gtdbtk_metadata         //  string: Path to GTDB-Tk metadata file
-    checkm_metadata         //  string: Path to GTDB metadata file
+    checkm_metadata         //  string: Path to CheckM/CheckM2 metadata file
     features                //  string: Comma-separated string of feature types
     hmmdir                  //  string: Directory with HMM files
     hmmpattern              //  string: Pattern selecting the HMM files in hmmdir
@@ -204,7 +204,7 @@ workflow PIPELINE_INITIALISATION {
     // Return error if user asks for sourmash filtering but doesn't provide indexes.
     //
     if (genomeset_mode == 'sample' && !indexes) {
-        error("You have asked to run sourmash sample filtering but have not provided any Sourmash indexes. Please provide --indexes or set --skip_sourmash to true.")
+        error("--genomeset_mode 'sample' requires Sourmash indexes. Please provide --indexes or set --genomeset_mode to 'joint'.")
     }
 
     //
@@ -425,7 +425,11 @@ def toolCitationText() {
             "sourmash (Brown & Irber 2016),",
             "Prokka (Seemann 2014),",
             "Bakta (Schwengers et al. 2021),",
+            "KofamScan (Aramaki et al. 2020),",
             "gffread (Pertea & Pertea 2020),",
+            "HMMER (Eddy 2011),",
+            "seqtk,",
+            "SeqKit (Shen et al. 2016),",
             "BBMap,",
             "Samtools (Li et al. 2009),",
             "GTDB-Tk (Chaumeil et al. 2020),",
@@ -449,7 +453,11 @@ def toolBibliographyText() {
             "<li>Brown, C.T., Irber Junior, L. C. Sourmash: a library for MinHash sketching of DNA. 2016, The Journal of Open Source Software. DOI: 10.21105/joss.00027</li>",
             "<li>Seemann T. Prokka: rapid prokaryotic genome annotation. Bioinformatics 2014 Jul 15;30(14):2068-9. PMID:24642063</li>",
             "<li>Schwengers O., Jelonek L., Dieckmann M. A., Beyvers S., Blom J., Goesmann A. Bakta: rapid and standardized annotation of bacterial genomes via alignment-free sequence identification. Microbial Genomics, 2021;7(11):000685. doi: 10.1099/mgen.0.000685. PMID: 34739369; PMCID: PMC8743544.</li>",
+            "<li>Aramaki T, Blanc-Mathieu R, Endo H, Ohkubo K, Kanehisa M, Goto S, Ogata H. KofamKOALA: KEGG Ortholog assignment based on profile HMM and adaptive score threshold. Bioinformatics. 2020 Apr 1;36(7):2251-2252. doi: 10.1093/bioinformatics/btz859. PMID: 31742321.</li>",
             "<li>Pertea G, Pertea M. GFF Utilities: GffRead and GffCompare. F1000Research 2020, 9:304. doi: 10.12688/f1000research.23297.2.</li>",
+            "<li>Eddy SR. Accelerated Profile HMM Searches. PLoS Comput Biol. 2011 Oct;7(10):e1002195. doi: 10.1371/journal.pcbi.1002195. PMID: 22039361; PMCID: PMC3197634.</li>",
+            "<li>seqtk, URL: https://github.com/lh3/seqtk.</li>",
+            "<li>Shen W, Le S, Li Y, Hu F. SeqKit: A Cross-Platform and Ultrafast Toolkit for FASTA/Q File Manipulation. PLoS One. 2016;11(10):e0163962. doi: 10.1371/journal.pone.0163962.</li>",
             "<li>BBMap, URL: https://sourceforge.net/projects/bbmap/.</li>",
             "<li>Li H, Handsaker B, Wysoker A, Fennell T, Ruan J, Homer N, Marth G, Abecasis G, Durbin R; 1000 Genome Project Data Processing Subgroup. The Sequence Alignment/Map format and SAMtools. Bioinformatics. 2009 Aug 15;25(16):2078-9. doi: 10.1093/bioinformatics/btp352. Epub 2009 Jun 8. PMID: 19505943; PMCID: PMC2723002.</li>",
             "<li>Pierre-Alain Chaumeil, Aaron J Mussig, Philip Hugenholtz, Donovan H Parks, GTDB-Tk: a toolkit to classify genomes with the Genome Taxonomy Database, Bioinformatics, Volume 36, Issue 6, March 2020, Pages 1925–1927</li>",

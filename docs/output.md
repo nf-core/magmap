@@ -82,12 +82,12 @@ gffread uses the standard genetic code, so a protein with an alternative start c
 
 #### FastQC
 
-[FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). FastQC is run as part of Trim galore! therefore its output can be found in Trim galore's folder.
+[FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). The pipeline runs FastQC on the raw reads.
 
 <details markdown="1">
 <summary>Output files</summary>
 
-- `trimgalore/fastqc/`
+- `fastqc/`
   - `*_fastqc.html`: FastQC report containing quality metrics for your untrimmed raw fastq files.
 
 </details>
@@ -101,26 +101,21 @@ gffread uses the standard genetic code, so a protein with an alternative start c
 
 - `trimgalore/`: directory containing log files with retained reads, trimming percentage, etc. for each sample.
   - `*trimming_report.txt`: report of read numbers that pass trimgalore.
+  - `fastqc/*_fastqc.html`: FastQC reports for the trimmed reads.
 
 </details>
 
 #### BBduk
 
-[BBduk](https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/bbnorm-guide/) is a filtering tool that removes specific sequences from the samples using a reference fasta file.
+[BBduk](https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/bbduk-guide/) is a filtering tool that removes specific sequences from the samples using a reference fasta file.
 BBduk is built-in tool from BBmap.
-
-<details markdown="1">
-<summary>Output files</summary>
-
-- `bbmap/`
-  - `*.bbduk.log`: a text file with the results from BBduk analysis. Number of filtered reads can be seen in this log.
-
-</details>
+It runs with [`--sequence_filter`](https://nf-co.re/magmap/parameters/#sequence_filter), and none of its output files are saved.
+The number of reads left after filtering is in the `n_non_contaminated` column of `summary_tables/magmap.overall_stats.tsv.gz`.
 
 ### Filtering genomes
 
 The Sourmash program can be used to prefilter genomes so that only genomes likely to be represented among the reads are passed to mapping.
-In addition, Sourmash can be used to fetch remote genomes, see [usage docs](usage.md#genome-input).
+In addition, Sourmash can be used to fetch remote genomes, see [usage docs](usage.md#genome-index-input).
 No output from Sourmash is saved to `<outdir>` by default; the output is only used to select genomes for further processing.
 Use [`--sourmash_save_sourmash`](https://nf-co.re/magmap/parameters/#sourmash_save_sourmash) to copy the `*.csv.gz` and `*.sbt.zip` output files (`*.sig` and `*.sig.zip` are not saved under `<outdir>` even with this parameter).
 
@@ -217,7 +212,7 @@ Remove the files of the genomes to annotate again, or start from an empty store 
 
 ### Genome fetching
 
-When the pipeline is run with [`--skip_sourmash false`](https://nf-co.re/magmap/parameters/#skip_sourmash) and one or more index files passed to [`--indexes`](https://nf-co.re/magmap/parameters/#indexes), remote genomes will be identified and downloaded to the directory specified by [`--genome_store_dir`](https://nf-co.re/magmap/parameters/#genome_store_dir) (by default `genomes` in the working directory for the pipeline run).
+When the pipeline is run with one or more index files passed to [`--indexes`](https://nf-co.re/magmap/parameters/#indexes), remote genomes will be identified and downloaded to the directory specified by [`--genome_store_dir`](https://nf-co.re/magmap/parameters/#genome_store_dir) (by default `magmap_genomes` in the working directory for the pipeline run).
 The exact behaviour is affected also by [--genomeset_mode](https://nf-co.re/magmap/parameters/#genomeset_mode) and [--species_preference](https://nf-co.re/magmap/parameters/#species_preference).
 
 <details markdown="1">
@@ -265,7 +260,7 @@ With `--genomeset_mode sample`, the index is built inside the alignment task of 
 
 #### Samtools
 
-[Samtools](https://www.htslib.org) is a suite of programs for interacting with high-throughput sequencing data. It provides statistics on alignment quality, coverage, and read duplication. For further reading and documentation see the [Samtools documentation](http://www.htslib.org/doc/). Samtools statistics are provided alongside the alignment files in the BBMap output folder.
+[Samtools](https://www.htslib.org) is a suite of programs for interacting with high-throughput sequencing data. It provides statistics on alignment quality, coverage, and read duplication. For further reading and documentation see the [Samtools documentation](http://www.htslib.org/doc/). The pipeline saves Samtools statistics for each alignment.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -283,10 +278,9 @@ With `--genomeset_mode sample`, the index is built inside the alignment task of 
 <summary>Output files</summary>
 
 - `pipeline_info/`
-  - Reports generated by Nextflow: `execution_report.html`, `execution_timeline.html`, `execution_trace.txt` and `pipeline_dag.dot`/`pipeline_dag.svg`.
-  - Reports generated by the pipeline: `pipeline_report.html`, `pipeline_report.txt` and `software_versions.yml`. The `pipeline_report*` files will only be present if the `--email` / `--email_on_fail` parameter's are used when running the pipeline.
-  - Reformatted samplesheet files used as input to the pipeline: `samplesheet.valid.csv`.
-  - Parameters used by the pipeline run: `params.json`.
+  - Reports generated by Nextflow: `execution_report_<timestamp>.html`, `execution_timeline_<timestamp>.html`, `execution_trace_<timestamp>.txt` and `pipeline_dag_<timestamp>.html`.
+  - Reports generated by the pipeline: `pipeline_report.html`, `pipeline_report.txt` and `nf_core_magmap_software_mqc_versions.yml`. The `pipeline_report*` files will only be present if the `--email` / `--email_on_fail` parameters are used when running the pipeline.
+  - Parameters used by the pipeline run: `params_<timestamp>.json`.
 
 </details>
 

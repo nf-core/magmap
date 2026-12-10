@@ -27,10 +27,6 @@ output:
       description: |
         The genome accessions that went into each index
         Structure: [ val(meta), list(val(accno)) ]
-  - versions:
-      description: |
-        Files containing software versions
-        Structure: [ path(versions.yml) ]
 authors:
   - "@danilodileo"
   - "@erikrikarddaniel"

@@ -1,5 +1,5 @@
 //
-// Read QC, UMI extraction and trimming
+// Read QC and trimming
 //
 
 include { FASTQC           } from '../../../modules/nf-core/fastqc/'

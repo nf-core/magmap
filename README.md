@@ -34,7 +34,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool
 
 1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
 2. Quality trimming and adapters removal for raw reads ([`Trim Galore!`](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/))
-3. Filter reads with [`BBduk`](https://sourceforge.net/projects/bbmap/)
+3. Optionally, remove reads matching a set of sequences, e.g. rRNA, with [`BBduk`](https://sourceforge.net/projects/bbmap/) (`--sequence_filter`)
 4. Select reference genomes based on k-mer signatures in reads with [`sourmash`](https://sourmash.readthedocs.io/en/latest/)
 5. Annotate selected genomes lacking a gff file with [`Prokka`](https://github.com/tseemann/prokka) or [`Bakta`](https://github.com/oschwengers/bakta) ([`--annotator`](https://nf-co.re/magmap/parameters/#annotator))
    and translate the CDSs of genomes with a gff file ([`gffread`](https://github.com/gpertea/gffread)) to produce a protein FASTA of all selected genomes
@@ -44,7 +44,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool
    1. Generate index of assembly ([`BBmap index`](https://sourceforge.net/projects/bbmap/))
    2. Mapping cleaned reads to the assembly for quantification ([`BBmap`](https://sourceforge.net/projects/bbmap/))
    3. Get raw counts per each gene present in the genomes ([`Featurecounts`](http://subread.sourceforge.net)) -> TSV table with collected featurecounts output
-7. Summary statistics table. Collect_stats.R
+7. Collect pipeline statistics per sample in a summary table
 8. Overall summary of tools output, including QC for reads before and after trimming ([`MultiQC`](http://multiqc.info/))
 
 ## Quick Start
@@ -96,7 +96,7 @@ For more details about the output files and reports, please refer to the
 
 ## Credits
 
-nf-core/magmap was originally written by Danilo Di Leo [@danilodileo](https://github.com/danilodileo), Emelie Nilsson [@emnillson](https://github.com/emnilsson) and Daniel Lundin [@erikrikardaniel](https://github.com/erikrikarddaniel).
+nf-core/magmap was originally written by Danilo Di Leo [@danilodileo](https://github.com/danilodileo), Emelie Nilsson [@emnilsson](https://github.com/emnilsson) and Daniel Lundin [@erikrikarddaniel](https://github.com/erikrikarddaniel).
 
 ## Contributions and Support
 

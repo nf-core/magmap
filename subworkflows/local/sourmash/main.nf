@@ -16,7 +16,7 @@ workflow SOURMASH {
         ch_sample_reads             // Fastq files with reads for each sample [ val(meta), [ path(reads) ] ]
         ch_indexes                  // List of Sourmash indexes [ path(index) ]
         index_list                  // Value of the indexes param, used for if clauses
-        ch_user_genomeinfo          // User provided genomes [ path(genome) ]
+        ch_user_genomeinfo          // User provided genomes [ accno:, genome_fna:, genome_gff: ]
         ch_remote_genome_sources    // Paths to genome information in NCBI format, i.e. containing at least the assembly_accession and ftp_path fields: path(csvfile)
         species_preference          // String: 'all', 'local', 'completeness' or 'gtdb' to indicate preferred genome for a species
         ch_gtdb_metadata            // GTDB metadata files, used to resolve remote genome species and completeness/contamination
@@ -89,7 +89,7 @@ workflow SOURMASH {
             // with --genomeinfo, or genomes we need to fetch from NCBI
 
             // 1. Find the remote genomes that were selected
-            // 1.2 Sample-specific set, "sample"
+            // 1.1 Sample-specific set, "sample"
             ch_sample_remote_genomes = GATHER_REMOTE_GENOMES.out.result
                 .splitCsv( sep: ',', header: true, quote: '"')
                 // Strip everything except accession number from NCBI-like names

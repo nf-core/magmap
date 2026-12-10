@@ -67,8 +67,8 @@ workflow NFCORE_MAGMAP {
     genomeinfo                  // channel: genome information sheet read in from --genomeinfo
     remote_genome_sources       // channel: NCBI-style genome summary files read in via --remote_genome_sources
     indexes                     // channel: user-provided Sourmash indexes
-    index_list                  //  string: value of the indexes param, used for excluding certain processes
-    sequence_filter             // channel: fasta file for BBDuk
+    index_list                  //  string: value of the indexes param, used to skip the remote genome steps when empty
+    sequence_filter             //  string: fasta file for BBDuk
     gtdb_metadata               // channel: GTDB metadata files
     gtdbtk_metadata             // channel: GTDB-Tk metadata files
     checkm_metadata             // channel: CheckM/CheckM2 metadata files

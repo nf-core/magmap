@@ -34,7 +34,7 @@
                 "gtdb_metadata": {
                     "type": "string",
                     "description": "Comma-separated list of paths to tab-separated files containing information from GTDB. For column description, see [usage docs](https://nf-co.re/magmap/usage#gtdb-metadata).",
-                    "help_text": "Typically, the files are the standard GTDB metadata files, e.g. `bac120_metadata_r226.tsv.gz`. You will need to use or create a file with information about the genomes' taxonomy you want to map to before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 9 columns, and a header row. Columns are: `accno`, `checkm_completeness`, `checkm_contamination`, `checkm_strain_heterogeneity`, `contig_count`, `genome_size`, `gtdb_genome_representative`, `gtdb_representative` and `gtdb_taxonomy`.",
+                    "help_text": "Typically, the files are the standard GTDB metadata files, e.g. `bac120_metadata_r226.tsv.gz`. You will need to use or create a file with information about the genomes' taxonomy you want to map to before running the pipeline. Use this parameter to specify its location. It has to be a tab-separated file with 9 columns, and a header row. Columns are: `accession`, `checkm_completeness`, `checkm_contamination`, `checkm_strain_heterogeneity`, `contig_count`, `genome_size`, `gtdb_genome_representative`, `gtdb_representative` and `gtdb_taxonomy`.",
                     "fa_icon": "fas fa-table"
                 },
                 "checkm_metadata": {
@@ -246,7 +246,7 @@
                     "default": "best",
                     "description": "Select how BBmap should treat ambiguous mapping",
                     "enum": ["best", "all", "random", "toss"],
-                    "help_text": "Using `all` allows multi-mapping, see [usage docs](https://nf-co.re/magmap/usage#multimapping"
+                    "help_text": "Using `all` allows multi-mapping, see [usage docs](https://nf-co.re/magmap/usage#multimapping)."
                 },
                 "bbmap_save_bam": {
                     "type": "boolean",
@@ -279,8 +279,8 @@
                 },
                 "featurecounts_fraction": {
                     "type": "boolean",
-                    "description": "Allow featureCounts to handle multiple-mapping",
-                    "help_text": "This parameter works best coupled with `--bbmap_ambiguous`. See documentation."
+                    "description": "Count each of a read's n alignments as 1/n instead of as one read",
+                    "help_text": "Only matters when a read has more than one alignment, i.e. with `--bbmap_ambiguous all`."
                 }
             }
         },
@@ -322,7 +322,7 @@
                     "type": "string",
                     "description": "Perform mapping on all genomes for all samples ('joint') or sample-specific selections of genomes ('sample').",
                     "default": "joint",
-                    "help_text": "When you use Sourmash to select genomes, either from remote sources, from your own genomes or both, the pipeline can either map to all identified genomes ('joint') or sample-specific selections of genomes ('sample').",
+                    "help_text": "When you use Sourmash to select genomes, either from remote sources, from your own genomes or both, the pipeline can either map to all identified genomes ('joint') or sample-specific selections of genomes ('sample'). 'sample' requires `--indexes`, and only the remote genomes differ between samples.",
                     "enum": ["joint", "sample"],
                     "fa_icon": "far fa-address-book"
                 },
