@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#317](https://github.com/nf-core/magmap/pull/317) - `--clip_r1`, `--clip_r2`, `--three_prime_clip_r1` and `--three_prime_clip_r2` are now passed to Trim Galore!, and `--save_trimmed` saves the trimmed reads in `trimgalore/`. Before, they were accepted but had no effect. `--trim_reads` no longer fails when given on the command line. Closes [#312](https://github.com/nf-core/magmap/issues/312) (by @erikrikarddaniel).
 - [#316](https://github.com/nf-core/magmap/pull/316) - `--skip_fastqc` and `--skip_qc` now skip FastQC on both the raw and the trimmed reads. Before, the raw reads were always checked, and twice when FastQC was not skipped. Closes [#313](https://github.com/nf-core/magmap/issues/313) (by @erikrikarddaniel, reviewed by @IceGreb).
 - [#315](https://github.com/nf-core/magmap/pull/315) - Correct the usage and output documentation, parameter help texts, an error message and the tool citations (by @erikrikarddaniel)
 - [#311](https://github.com/nf-core/magmap/pull/311) - With `--species_preference completeness` or `gtdb`, keep genomes whose species is unknown, e.g. because they are missing from the metadata files, instead of dropping them without a message. Also ignore FASTA extensions in the `--gtdbtk_metadata` and `--checkm_metadata` identifiers when comparing species (by @erikrikarddaniel, reviewed by @mashehu).
