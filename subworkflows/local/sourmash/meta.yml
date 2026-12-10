@@ -19,13 +19,17 @@ input:
         Structure: [ val(meta), [ path(reads) ] ]
   - ch_indexes:
       description: |
-        List of Sourmash indexs
+        List of Sourmash indexes
         Structure: [ path(index) ]
+  - index_list:
+      description: |
+        Value of --indexes, empty when no remote genomes are to be selected
+        Structure: val(string)
   - ch_user_genomeinfo:
       description: |
         User provided genomes
-        Structure: [ path(genome) ]
-  - ch_ncbi_genomeinfo_files:
+        Structure: [ accno: val(accno), genome_fna: path(genome), genome_gff: path(gff)? ]
+  - ch_remote_genome_sources:
       description: |
         CSV file with paths to genome information in NCBI format, i.e. containing at least the assembly_accession and ftp_path fields
         Structure: path(csvfile)
@@ -47,23 +51,11 @@ input:
         Structure: [ path(tsv) ]
   - ksize:
       description: |
-        K-mere size to use
+        K-mer size to use
         Structure: val(odd_int)
-  - save_unassigned:
+  - skip_sourmash:
       description: |
-        Boolean value passed to sourmash/gather
-        Structure: val(boolean)
-  - save_matches_sig:
-      description: |
-        Boolean value passed to sourmash/gather
-        Structure: val(boolean)
-  - save_prefetch:
-      description: |
-        Boolean value passed to sourmash/gather
-        Structure: val(boolean)
-  - save_prefetch_csv:
-      description: |
-        Boolean value passed to sourmash/gather
+        Do not filter the user provided genomes with Sourmash
         Structure: val(boolean)
 output:
   - joint_filtered_genomes:

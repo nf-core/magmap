@@ -120,7 +120,7 @@ workflow MAGMAP {
         .mix(ch_genomes_pre_renaming.names_ok)
 
     //
-    // SUBWORKFLOW: Read in samplesheet, validate and stage input files
+    // Group the runs of each sample, to concatenate samples with several
     //
     ch_short_reads_forcat = ch_samplesheet
         .map { meta, reads ->
@@ -359,7 +359,7 @@ workflow MAGMAP {
             .groupTuple()
 
         //
-        // SUBWORKFLOW: Concatenate the genome fasta files and create a BBMap index
+        // SUBWORKFLOW: Concatenate the genome fasta files of each sample; BBMAP_ALIGN builds the index
         //
         CREATE_BBMAP_INDEX(ch_fnas_to_index, false)
 
@@ -549,7 +549,7 @@ workflow MAGMAP {
     //
     CUSTOM_COLLECTSTATS(
         ch_collect_stats.map { meta, samples, trimlogs, bblogs, idxstats, fcs ->
-            [ meta, samples, trimlogs, bblogs, idxstats, fcs, [] ] // The trailing [] is a value for the `mergetab` that we have in metatdenovo (which shares the swf)
+            [ meta, samples, trimlogs, bblogs, idxstats, fcs, [] ] // The trailing [] is the optional mergetab input, unused here
         }
     )
 

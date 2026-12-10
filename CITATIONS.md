@@ -42,6 +42,10 @@
 
 - [seqtk](https://github.com/lh3/seqtk)
 
+- [SeqKit](https://github.com/shenwei356/seqkit)
+
+> Shen W, Le S, Li Y, Hu F. SeqKit: A Cross-Platform and Ultrafast Toolkit for FASTA/Q File Manipulation. PLoS One. 2016;11(10):e0163962. doi: 10.1371/journal.pone.0163962.
+
 - [BBmap](https://sourceforge.net/projects/bbmap/)
 
 - [samtools](http://www.htslib.org)

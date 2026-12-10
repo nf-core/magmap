@@ -24,6 +24,7 @@
     - [Selection of genomes per species](#selection-of-genomes-per-species)
   - [Genome annotation](#genome-annotation)
     - [Choosing an annotator: Prokka or Bakta](#choosing-an-annotator-prokka-or-bakta)
+  - [KofamScan](#kofamscan)
   - [HMM profile search](#hmm-profile-search)
   - [Multimapping](#Multimapping)
   - [Feature quantification](#feature-quantification)
@@ -145,7 +146,8 @@ Particular examples of Sourmash index files are those prepared by the authors of
 
 By default, all genomes identified from indices will be mapped to for all samples.
 Particularly in cases where a lot of genomes are identified and they differ considerably between samples, it can be beneficial to instead map to only the genomes identified for each sample.
-This is determined by the `--genomeset_mode` parameter that can be set to either `joint` (default, map to all samples) or `sample` (map to sample-specific sets of genomes).
+This is determined by the `--genomeset_mode` parameter that can be set to either `joint` (default, every sample is mapped to the same set of genomes) or `sample` (every sample is mapped to its own set of genomes).
+`sample` requires `--indexes`, and only the remote genomes differ between samples: all genomes from `--genomeinfo` that are used in the run are mapped to by every sample.
 
 #### Remote genome sources
 
@@ -163,7 +165,7 @@ Note, more than one index file can be provided, separated by commas.
 
 #### Genome data will be directed to a specific directory
 
-All genomes potentially downloaded as part of the Sourmash process, will be output in the directory specified with [`--genome_store_dir`](https://nf-co.re/magmap/parameters/#genome_store_dir) (set to `genomes` by default).  
+All genomes potentially downloaded as part of the Sourmash process, will be output in the directory specified with [`--genome_store_dir`](https://nf-co.re/magmap/parameters/#genome_store_dir) (`magmap_genomes` by default).  
 Similarly, the output from Prokka annotation of genomes will be stored in the directory specified with [`--prokka_store_dir`](https://nf-co.re/magmap/parameters/#prokka_store_dir) (`magmap_prokka` by default), and the output from Bakta annotation in [`--bakta_store_dir`](https://nf-co.re/magmap/parameters/#bakta_store_dir) (`magmap_bakta` by default); see [Choosing an annotator: Prokka or Bakta](#choosing-an-annotator-prokka-or-bakta).
 The output from KofamScan is stored in [`--kofamscan_store_dir`](https://nf-co.re/magmap/parameters/#kofamscan_store_dir) (`magmap_kofamscan` by default) in the same way.
 On subsequent runs, any genome file or Prokka/Bakta/KofamScan annotation files found in the specified directories will be skipped from download and/or annotation.
@@ -201,7 +203,8 @@ These files are large, and the check reads them on the machine running Nextflow,
 
 With the `--gtdb_metadata` parameter, you can supply a file like the GTDB metadata files provided on their official [website](https://gtdb.ecogenomic.org/), e.g. [`bac120_metadata_r220.tsv.gz`](https://data.ace.uq.edu.au/public/gtdb/data/releases/release220/220.0/bac120_metadata_r220.tsv.gz).
 You can either use their files directly or make a custom one.
-If you want make your own table, fill up the following columns: `accno`, `checkm_completeness`, `checkm_contamination`, `checkm_strain_heterogeneity`, `contig_count`, `genome_size`, `gtdb_genome_representative`, `gtdb_representative`, `gtdb_taxonomy`.
+If you want to make your own table, make it tab-separated with the following columns: `accession`, `checkm_completeness`, `checkm_contamination`, `checkm_strain_heterogeneity`, `contig_count`, `genome_size`, `gtdb_genome_representative`, `gtdb_representative`, `gtdb_taxonomy`.
+The pipeline removes GTDB's `RS_`/`GB_` prefixes from `accession`, and in fact any two leading characters followed by `_`, before matching it with `accno`.
 
 #### (2) GTDB-Tk metadata
 
@@ -236,9 +239,9 @@ See [Multimapping](#multimapping) below for how the pipeline handles that.
 
 ### Check duplicates
 
-The pipeline will perform validation checks to see if there are any duplicate names among the genomes that the user provides.
-If there are duplicates, the pipeline will stop and return a file with the contig names that needs to be changed in their name in order to work.
-This is done to avoid overlapping in the following steps (e.g. same prokka output for the protein sequences and the gffs).
+The pipeline checks for contig names that occur more than once among the genomes given with `--genomeinfo`, since they would make counts ambiguous.
+In a genome with such a name, every contig gets a prefix derived from the genome's `accno`.
+A gff file given for a renamed genome no longer matches its contigs, so the pipeline ignores it and annotates the genome again.
 
 ### Remove contaminants from samples
 
@@ -261,7 +264,8 @@ With [Sourmash](https://sourmash.readthedocs.io/en/latest/index.html) you can fi
 This function is optional but can speed up the process and is controlled by the [`--skip_sourmash` parameter](parameters/#skip_sourmash) (true by default).
 It can also allow identification of remote genomes that match samples in the run, see [Genome index input](#genome-index-input) above.
 
-> [!NOTE] > `--skip_sourmash` only affects filtering of user-provided genomes. One or more provided indexes will always be evaluated with Sourmash.
+> [!NOTE]
+> `--skip_sourmash` only affects filtering of user-provided genomes. One or more provided indexes will always be evaluated with Sourmash.
 
 ```bash
 nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.csv --genomeinfo localgenomes.csv --skip_sourmash false
@@ -307,6 +311,13 @@ If a genome's domain can't be determined (e.g. it's missing from both), it's rou
 nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.csv --genomeinfo localgenomes.csv --annotator bakta_supported_only --bakta_db /path/to/bakta_db
 ```
 
+### KofamScan
+
+By default, the pipeline assigns KEGG Orthology (KO) identifiers to the proteins of every selected genome with [KofamScan](https://github.com/takaram/kofam_scan).
+The first run downloads the KOfam database into [`--kofam_dbpath`](https://nf-co.re/magmap/parameters/#kofam_dbpath) (`magmap_kofam_db` by default), and later runs reuse it.
+Skip the step with [`--skip_kofamscan`](https://nf-co.re/magmap/parameters/#skip_kofamscan).
+See [the output docs](output.md#kofamscan) for the results.
+
 ### HMM profile search
 
 The pipeline can search the proteins of all selected genomes with HMM profiles, for example from [Pfam](https://www.ebi.ac.uk/interpro/entry/pfam/).
@@ -345,8 +356,8 @@ The pipeline supports all four possible BBMap values for this option:
 | all             | Retain all top-scoring sites         |
 
 The default is 'best'.
-In the featureCounts step multiple matches are by default counted as fractions.
-If you prefer to count them all individually, set `--featurecounts_fraction false`.
+With `all`, featureCounts by default counts each alignment of a read as one read.
+With [`--featurecounts_fraction`](https://nf-co.re/magmap/parameters/#featurecounts_fraction), each of a read's _n_ alignments counts as 1/_n_.
 A typical command line for multiple alignment will then look like:
 
 ```bash
@@ -387,11 +398,13 @@ Note that the pipeline will create the following files in your working directory
 ```bash
 work                # Directory containing the nextflow working files
 <OUTDIR>            # Finished results in specified location (defined with --outdir)
-.nextflow_log       # Log file from Nextflow
+.nextflow.log       # Log file from Nextflow
 magmap_genomes/     # Directory with downloaded genomes; the path can be changed with `--genome_store_dir`
 magmap_prokka/      # Directory with Prokka-annotated genomes; the path can be changed with `--prokka_store_dir`
 magmap_bakta/       # Directory with Bakta-annotated genomes; the path can be changed with `--bakta_store_dir`
 magmap_bakta_db/    # Directory with the Bakta database; the path can be changed with `--bakta_db`
+magmap_kofamscan/   # Directory with KofamScan results; the path can be changed with `--kofamscan_store_dir`
+magmap_kofam_db/    # Directory with the KOfam database; the path can be changed with `--kofam_dbpath`
 # Other nextflow hidden files, eg. history of pipeline runs and old logs.
 ```
 
@@ -495,6 +508,9 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 ### Resource requests
 
 Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
+
+BBMap is sized for large genome collections: indexing and alignment each request 200 GB of memory, 12 CPUs and 16 hours.
+If your computer or cluster has less, cap the requests with `resourceLimits` in a custom config.
 
 To change the resource requests, please see the [max resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#set-max-resources) and [customise process resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#customize-process-resources) section of the nf-core website.
 
