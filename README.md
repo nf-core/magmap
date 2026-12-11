@@ -45,7 +45,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool
    2. Mapping cleaned reads to the assembly for quantification ([`BBmap`](https://sourceforge.net/projects/bbmap/))
    3. Get raw counts per each gene present in the genomes ([`Featurecounts`](http://subread.sourceforge.net)) -> TSV table with collected featurecounts output
 7. Collect pipeline statistics per sample in a summary table
-8. Overall summary of tools output, including QC for reads before and after trimming ([`MultiQC`](http://multiqc.info/))
+8. Overall summary of tools output, including QC of the raw reads ([`MultiQC`](http://multiqc.info/))
 
 ## Quick Start
 
