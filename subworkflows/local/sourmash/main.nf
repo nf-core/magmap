@@ -32,8 +32,7 @@ workflow SOURMASH {
             ch_sample_sigs = SAMPLE_SKETCH.out.signatures
         }
 
-        // Skip sketching and indexing of user-provided genomes if skip_sourmash is set
-        ch_joint_user_genomes = ch_user_genomeinfo   // Will be set to selected genomes if sourmash is _not_ skipped, since sourmash will then be used to select matching genomes
+        ch_joint_user_genomes = ch_user_genomeinfo   // Narrowed to the Sourmash matches unless skip_sourmash
         if ( ! skip_sourmash ) {
             GENOME_SKETCH(ch_user_genomeinfo.map { it -> [ [ id: it.accno ], it.genome_fna ] }, true)
 
@@ -45,7 +44,6 @@ workflow SOURMASH {
 
             GATHER_USER_GENOMES(ch_sample_sigs, ch_genome_sigs, true, true, true, true)
 
-            // Collect matching user genomes
             ch_joint_user_genomes = ch_user_genomeinfo
                 .map { genome -> [ [ genome.accno ], genome ] }
                 .join(
@@ -62,23 +60,18 @@ workflow SOURMASH {
         // in which case a local genome can lose out to a better-scoring remote one
         ch_joint_user_genomes_kept = ch_joint_user_genomes
 
-        // Populate both the joint and sample-filtered return channels with all matching user genomes
         ch_joint_filtered_genomes  = ch_joint_user_genomes_kept
         ch_sample_filtered_genomes = ch_joint_user_genomes_kept
 
-        // Call Sourmash with indices for remote genomes if present
         if ( index_list ) {
-            // To make sure that all combinations of sample signatures and indexes are gathered below,
-            // combine the two channels.
-            // (In theory, this should not be required as the command supposedly can take multiple samples
-            // and multiple indexes. In our experience, this does not return the full set of hits however.)
+            // One gather per sample and index: a single call with several samples and indexes
+            // does not return the full set of hits.
             def i = -1
             ch_gather = ch_sample_sigs
                 .combine(
                     ch_indexes.map { index -> i += 1; [ [ id: String.format("remoteidx_%02d", i) ], index ] }
                 )
 
-            // Do only the remote-genome index gathering here
             GATHER_REMOTE_GENOMES(
                 ch_gather.map { it -> [ it[0], it[1] ] },
                 ch_gather.map { it -> [ it[2], it[3] ] },
@@ -92,7 +85,6 @@ workflow SOURMASH {
             // 1.1 Sample-specific set, "sample"
             ch_sample_remote_genomes = GATHER_REMOTE_GENOMES.out.result
                 .splitCsv( sep: ',', header: true, quote: '"')
-                // Strip everything except accession number from NCBI-like names
                 .map { meta, genome ->
                     def matcher = ( genome.name =~ /^(GC[A-Z]_[0-9]+\.[0-9]+)/ )
                     return matcher ?
