@@ -315,6 +315,8 @@ nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.cs
 
 By default, the pipeline assigns KEGG Orthology (KO) identifiers to the proteins of every selected genome with [KofamScan](https://github.com/takaram/kofam_scan).
 The first run downloads the KOfam database into [`--kofam_dbpath`](https://nf-co.re/magmap/parameters/#kofam_dbpath) (`magmap_kofam_db` by default), and later runs reuse it.
+Changing `--kofam_ko_list_url` or `--kofam_profiles_url` does not replace a database that is already there, and results in `--kofamscan_store_dir` are reused too.
+To use another database, give a new directory to both `--kofam_dbpath` and `--kofamscan_store_dir`.
 Skip the step with [`--skip_kofamscan`](https://nf-co.re/magmap/parameters/#skip_kofamscan).
 See [the output docs](output.md#kofamscan) for the results.
 
@@ -443,7 +445,7 @@ nextflow pull nf-core/magmap
 
 It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
 
-First, go to the [nf-core/magmap releases page](https://github.com/nf-core/magmap/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
+First, go to the [nf-core/magmap releases page](https://github.com/nf-core/magmap/releases) and find the latest pipeline version - numeric only (eg. `1.4.0`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.4.0`. Of course, you can switch to another version by changing the number after the `-r` flag.
 
 This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
 
