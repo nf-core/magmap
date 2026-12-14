@@ -61,12 +61,12 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/magmap.tRNA.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["count"].sum() > 5 },
                 { assert path("${params.outdir}/summary_tables/magmap.genomes2orfs.tsv.gz").linesGzip.size() > 400 },
                 { assert path("${params.outdir}/summary_tables/magmap.prokka-annotations.tsv.gz").linesGzip.size() > 400 },
-                { assert path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition' },
+                { assert path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold' },
                 { assert path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip.drop(1).collect { l -> l.split('\t')[1] }.containsAll([ 'K04079', 'K02968' ]) },
                 {
                     def best = path("${params.outdir}/summary_tables/magmap.kofamscan_best.tsv.gz").linesGzip
                     def orfs = path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip.drop(1).collect { l -> l.split('\t')[0] }.unique().sort()
-                    assert best[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition'
+                    assert best[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold'
                     assert best.drop(1).collect { l -> l.split('\t')[0] } == orfs
                 },
                 // The stored result is named by genome and by the tool that made its proteins, here the user's GFF

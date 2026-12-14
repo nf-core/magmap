@@ -1,13 +1,13 @@
 {
-    "the hit with the highest score is kept, with or without reaching its threshold": {
+    "a hit above its threshold wins over a higher score below one, then the highest score": {
         "content": [
             [
                 [
-                    "orf\tko\tthrshld\tscore\tevalue\tko_definition",
-                    "o1\tK00003\t100.0\t300.1\t1e-50\tdef3",
-                    "o2\tK00001\t50.0\t80.0\t1e-9\tdef1",
-                    "o3\tK00007\t200.0\t30.0\t1e-4\tdef7",
-                    "o4\tK00008\t-\t30.0\t1e-3\tdef8"
+                    "orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold",
+                    "o1\tK00004\t100.0\t120.0\t1e-20\tdef4\ttrue",
+                    "o2\tK00001\t50.0\t80.0\t1e-9\tdef1\ttrue",
+                    "o3\tK00007\t200.0\t30.0\t1e-4\tdef7\tfalse",
+                    "o4\tK00008\t\t30.0\t1e-3\tdef8\tfalse"
                 ]
             ],
             {
@@ -20,7 +20,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-17T09:28:13.033937762",
+        "timestamp": "2026-12-14T14:14:31.498819949",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

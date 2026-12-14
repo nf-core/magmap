@@ -7,7 +7,7 @@
                         {
                             "id": "magmap"
                         },
-                        "magmap.kofamscan_best.tsv.gz:md5,a94bdbfc88808e66fcd1addd6483d05a"
+                        "magmap.kofamscan_best.tsv.gz:md5,28fad63968d3bd06d6934650b39ff84a"
                     ]
                 ],
                 "tsv": [
@@ -15,12 +15,12 @@
                         {
                             "id": "magmap"
                         },
-                        "magmap.kofamscan.tsv.gz:md5,e9fdc2bf9187e1cc27d1a05b18f5ccf2"
+                        "magmap.kofamscan.tsv.gz:md5,b7b05840b013aea79ff2aba5ec84fd16"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-17T09:29:57.651239456",
+        "timestamp": "2026-12-14T14:15:34.268076302",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

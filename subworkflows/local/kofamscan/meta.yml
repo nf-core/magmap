@@ -35,7 +35,7 @@ output:
   - best_tsv:
       type: file
       description: |
-        One row per protein: the KO hit with the highest score, whether or not it reaches the KO's threshold
+        One row per protein: the KO hit with the highest score among those above the KO's threshold, or among all its hits if none is above
         Structure: [ val(meta), path(tsv) ]
       pattern: "*.kofamscan_best.tsv.gz"
 authors:

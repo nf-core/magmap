@@ -31,7 +31,7 @@ process KOFAMSCAN_BEST {
         COPY (
             SELECT *
             FROM read_csv(${sqlq(tsv)}, delim='\\t', header=true, all_varchar=true)
-            QUALIFY row_number() OVER (PARTITION BY orf ORDER BY CAST(score AS DOUBLE) DESC, ko) = 1
+            QUALIFY row_number() OVER (PARTITION BY orf ORDER BY above_threshold DESC, CAST(score AS DOUBLE) DESC, ko) = 1
             ORDER BY orf
         ) TO ${sqlq("${prefix}.kofamscan_best.tsv.gz")} (FORMAT csv, DELIMITER '\\t', HEADER);
 """
@@ -45,6 +45,6 @@ ${sql}${tag}
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    echo "orf\tko\tthrshld\tscore\tevalue\tko_definition" | gzip -c > ${prefix}.kofamscan_best.tsv.gz
+    echo "orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold" | gzip -c > ${prefix}.kofamscan_best.tsv.gz
     """
 }
