@@ -60,6 +60,8 @@ nextflow_pipeline {
             }
             assertAll(
                 { assert workflow.success},
+                // Without nodisk=t BBMap writes each sample's index to the task directory
+                { assert path("${params.outdir}/bbmap/logs/arc00.bbmap.log").text.contains('nodisk=t') },
                 { assert samtoolsScripts.size() == 6 },
                 // A per-sample fasta would pair with another sample's BAM and change the task hash on every resume
                 { assert samtoolsScripts.every { s -> !s.contains('--reference') } },
@@ -151,6 +153,7 @@ nextflow_pipeline {
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
             assertAll(
                 { assert workflow.success},
+                { assert path("${params.outdir}/bbmap/logs/arc00.bbmap.log").text.contains('nodisk=t') },
                 { assert snapshot(
                     workflow.trace.succeeded().size(),
                     removeNextflowVersion("$outputDir/pipeline_info/nf_core_magmap_software_mqc_versions.yml"),
@@ -232,6 +235,7 @@ nextflow_pipeline {
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
             assertAll(
                 { assert workflow.success},
+                { assert path("${params.outdir}/bbmap/logs/arc00.bbmap.log").text.contains('nodisk=t') },
                 { assert snapshot(
                     workflow.trace.succeeded().size(),
                     removeNextflowVersion("$outputDir/pipeline_info/nf_core_magmap_software_mqc_versions.yml"),

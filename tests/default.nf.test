@@ -46,6 +46,11 @@ nextflow_pipeline {
                     path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip,
                     path("${params.outdir}/summary_tables/magmap.kofamscan_best.tsv.gz").linesGzip,
                 ).match() },
+                // The joint index is built once and read from disk, which nodisk=t would skip
+                {
+                    def logs = getAllFilesFromDir("${params.outdir}/bbmap/logs")
+                    assert logs && logs.every { log -> !log.text.contains('nodisk') }
+                },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.size() > 500 },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["count"].sum() > 500 },
                 { assert path("${params.outdir}/summary_tables/magmap.rRNA.counts.tsv.gz").linesGzip.size() > 5 },
