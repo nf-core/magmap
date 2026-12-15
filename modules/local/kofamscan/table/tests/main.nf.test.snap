@@ -1,0 +1,54 @@
+{
+    "stub": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.kofamscan.tsv.gz:md5,15ef5d6375b48a2956832fc23a63b6e6"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "KOFAMSCAN_TABLE",
+                        "gzip",
+                        "1.11"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-14T14:15:18.246350659",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "hits of two genomes - the asterisk becomes the above_threshold column": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.kofamscan.tsv.gz:md5,592ec7345934db744a7dfd9bbcffaba6"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "KOFAMSCAN_TABLE",
+                        "gzip",
+                        "1.11"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-14T14:15:06.524583694",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

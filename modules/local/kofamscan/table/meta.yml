@@ -34,7 +34,7 @@ output:
             e.g. `[ id:'magmap' ]`
       - "*.kofamscan.tsv.gz":
           type: file
-          description: One row per protein and KO hit, with the columns orf, ko, thrshld, score, evalue and ko_definition
+          description: One row per protein and KO hit, with the columns orf, ko, thrshld, score, evalue, ko_definition and above_threshold (true for the hits KofamScan marks with an asterisk)
           pattern: "*.kofamscan.tsv.gz"
   versions_gzip:
     - - "${task.process}":

@@ -20,21 +20,19 @@ process KOFAMSCAN_TABLE {
     script:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    echo "orf\tko\tthrshld\tscore\tevalue\tko_definition" | gzip -c > ${prefix}.kofamscan.tsv.gz
+    echo "orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold" | gzip -c > ${prefix}.kofamscan.tsv.gz
 
     find tsvs -name "*.tsv.gz" -print0 \\
         | sort -z \\
         | xargs -0 zcat \\
         | { grep -v '^#' || true; } \\
-        | cut -f 2-7 \\
-        | sed 's/\\t"/\\t/' \\
-        | sed 's/"\$//' \\
+        | awk -F'\\t' -v OFS='\\t' '{ gsub(/^"|"\$/, "", \$7); print \$2, \$3, \$4, \$5, \$6, \$7, (\$1 == "*" ? "true" : "false") }' \\
         | gzip -c >> ${prefix}.kofamscan.tsv.gz
     """
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    echo "orf\tko\tthrshld\tscore\tevalue\tko_definition" | gzip -c > ${prefix}.kofamscan.tsv.gz
+    echo "orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold" | gzip -c > ${prefix}.kofamscan.tsv.gz
     """
 }

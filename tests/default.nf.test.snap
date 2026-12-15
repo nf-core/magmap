@@ -334,29 +334,29 @@
                 "orf\tftype\tlength\tgene\tec_number\tcog\tproduct"
             ],
             [
-                "orf\tko\tthrshld\tscore\tevalue\tko_definition",
-                "FEPJFJGK_00023\tK04079\t91.23\t35.6\t5.7e-11\tmolecular chaperone HtpG",
-                "FEPJFJGK_00024\tK04079\t91.23\t38.3\t8.8e-12\tmolecular chaperone HtpG",
-                "FEPJFJGK_00025\tK04079\t91.23\t63.7\t1.8e-19\tmolecular chaperone HtpG",
-                "FEPJFJGK_00026\tK04079\t91.23\t194.3\t6.9e-59\tmolecular chaperone HtpG",
-                "FEPJFJGK_00087\tK02968\t26.47\t65.5\t1.4e-19\tsmall subunit ribosomal protein S20",
-                "FEPJFJGK_00145\tK04079\t91.23\t10.2\t0.0028\tmolecular chaperone HtpG",
-                "FEPJFJGK_00250\tK06142\t39.40\t28.2\t2.9e-08\touter membrane protein",
-                "FEPJFJGK_00267\tK07042\t65.60\t65.9\t8.9e-20\tprobable rRNA maturation factor"
+                "orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold",
+                "FEPJFJGK_00023\tK04079\t91.23\t35.6\t5.7e-11\tmolecular chaperone HtpG\tfalse",
+                "FEPJFJGK_00024\tK04079\t91.23\t38.3\t8.8e-12\tmolecular chaperone HtpG\tfalse",
+                "FEPJFJGK_00025\tK04079\t91.23\t63.7\t1.8e-19\tmolecular chaperone HtpG\tfalse",
+                "FEPJFJGK_00026\tK04079\t91.23\t194.3\t6.9e-59\tmolecular chaperone HtpG\ttrue",
+                "FEPJFJGK_00087\tK02968\t26.47\t65.5\t1.4e-19\tsmall subunit ribosomal protein S20\ttrue",
+                "FEPJFJGK_00145\tK04079\t91.23\t10.2\t0.0028\tmolecular chaperone HtpG\tfalse",
+                "FEPJFJGK_00250\tK06142\t39.40\t28.2\t2.9e-08\touter membrane protein\tfalse",
+                "FEPJFJGK_00267\tK07042\t65.60\t65.9\t8.9e-20\tprobable rRNA maturation factor\ttrue"
             ],
             [
-                "orf\tko\tthrshld\tscore\tevalue\tko_definition",
-                "FEPJFJGK_00023\tK04079\t91.23\t35.6\t5.7e-11\tmolecular chaperone HtpG",
-                "FEPJFJGK_00024\tK04079\t91.23\t38.3\t8.8e-12\tmolecular chaperone HtpG",
-                "FEPJFJGK_00025\tK04079\t91.23\t63.7\t1.8e-19\tmolecular chaperone HtpG",
-                "FEPJFJGK_00026\tK04079\t91.23\t194.3\t6.9e-59\tmolecular chaperone HtpG",
-                "FEPJFJGK_00087\tK02968\t26.47\t65.5\t1.4e-19\tsmall subunit ribosomal protein S20",
-                "FEPJFJGK_00145\tK04079\t91.23\t10.2\t0.0028\tmolecular chaperone HtpG",
-                "FEPJFJGK_00250\tK06142\t39.40\t28.2\t2.9e-08\touter membrane protein",
-                "FEPJFJGK_00267\tK07042\t65.60\t65.9\t8.9e-20\tprobable rRNA maturation factor"
+                "orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold",
+                "FEPJFJGK_00023\tK04079\t91.23\t35.6\t5.7e-11\tmolecular chaperone HtpG\tfalse",
+                "FEPJFJGK_00024\tK04079\t91.23\t38.3\t8.8e-12\tmolecular chaperone HtpG\tfalse",
+                "FEPJFJGK_00025\tK04079\t91.23\t63.7\t1.8e-19\tmolecular chaperone HtpG\tfalse",
+                "FEPJFJGK_00026\tK04079\t91.23\t194.3\t6.9e-59\tmolecular chaperone HtpG\ttrue",
+                "FEPJFJGK_00087\tK02968\t26.47\t65.5\t1.4e-19\tsmall subunit ribosomal protein S20\ttrue",
+                "FEPJFJGK_00145\tK04079\t91.23\t10.2\t0.0028\tmolecular chaperone HtpG\tfalse",
+                "FEPJFJGK_00250\tK06142\t39.40\t28.2\t2.9e-08\touter membrane protein\tfalse",
+                "FEPJFJGK_00267\tK07042\t65.60\t65.9\t8.9e-20\tprobable rRNA maturation factor\ttrue"
             ]
         ],
-        "timestamp": "2026-11-17T09:33:33.214156776",
+        "timestamp": "2026-12-14T15:53:18.212337427",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

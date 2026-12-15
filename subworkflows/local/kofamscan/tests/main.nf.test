@@ -47,15 +47,21 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success },
                 { assert workflow.trace.tasks().findAll { t -> t.name.startsWith('KOFAMSCAN:KOFAMSCAN_SCAN') }.size() == 3 },
-                { assert rows[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition' },
+                { assert rows[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold' },
                 // 29 hits when all proteins are searched in one run, split across g1 and g2 here
                 { assert rows.drop(1).size() == 29 },
                 { assert rows.drop(1).collect { l -> l.split('\t')[0..1].join(' ') }.containsAll([ 'k141_479_4 K07483', 'k141_1034_23 K07483' ]) },
                 { assert !rows.any { l -> l.contains('g3_orf_1') } },
-                { assert best[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition' },
-                // one row per protein with a hit, sorted by ORF, and each is the highest score of that protein in the full table
+                { assert best[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold' },
+                // KofamScan marks a hit that reaches its KO's threshold
+                { assert rows.drop(1).collect { l -> l.split('\t') }.every { f -> f[6] == (f[2] && (f[3] as double) >= (f[2] as double) ? 'true' : 'false') } },
+                // one row per protein with a hit, sorted by ORF: the highest score among its hits above threshold, or among all of them
                 { assert best.drop(1).collect { l -> l.split('\t')[0] } == scoresByOrf.keySet().sort() },
-                { assert best.drop(1).every { l -> def f = l.split('\t'); (f[3] as double) == scoresByOrf[f[0]].collect { h -> h[3] as double }.max() } },
+                { assert best.drop(1).every { l ->
+                    def f = l.split('\t')
+                    def above = scoresByOrf[f[0]].findAll { h -> h[6] == 'true' }
+                    f[6] == (above ? 'true' : 'false') && (f[3] as double) == (above ?: scoresByOrf[f[0]]).collect { h -> h[3] as double }.max()
+                } },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
@@ -83,8 +89,8 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert path(workflow.out.tsv[0][1]).linesGzip == [ 'orf\tko\tthrshld\tscore\tevalue\tko_definition' ] },
-                { assert path(workflow.out.best_tsv[0][1]).linesGzip == [ 'orf\tko\tthrshld\tscore\tevalue\tko_definition' ] }
+                { assert path(workflow.out.tsv[0][1]).linesGzip == [ 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold' ] },
+                { assert path(workflow.out.best_tsv[0][1]).linesGzip == [ 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold' ] }
             )
         }
     }

@@ -1,0 +1,79 @@
+nextflow_process {
+
+    name "Test Process KOFAMSCAN_TABLE"
+    script "../main.nf"
+    process "KOFAMSCAN_TABLE"
+
+    tag "modules"
+    tag "modules_local"
+    tag "kofamscan"
+    tag "kofamscan/table"
+
+    // The inputs are built inline and have the shape of KofamScan detail-tsv output.
+
+    test("hits of two genomes - the asterisk becomes the above_threshold column") {
+
+        when {
+            process {
+                """
+                def gz = { name, rows ->
+                    def f = file("\${workDir}/\${name}")
+                    new java.util.zip.GZIPOutputStream(new FileOutputStream(f.toString())).withWriter { w ->
+                        w << '#\\tgene name\\tKO\\tthrshld\\tscore\\tE-value\\tKO definition\\n'
+                        w << '#\\t---------\\t--\\t-------\\t-----\\t-------\\t-------------\\n'
+                        rows.each { r -> w << r.join('\\t') + '\\n' }
+                    }
+                    f
+                }
+
+                input[0] = [ [ id:'test' ], [
+                    gz.call('g1.tsv.gz', [
+                        ['*', 'o1', 'K00001', '100.00', '250.0', '1e-50', '"first definition"'],
+                        ['',  'o1', 'K00002', '500.00', '300.0', '1e-60', '"a * in the definition"']
+                    ]),
+                    gz.call('g2.tsv.gz', [
+                        ['',  'o2', 'K00003', '',       '12.0',  '0.1',   '"no threshold"']
+                    ])
+                ] ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.tsv[0][1]).linesGzip
+            assertAll(
+                { assert process.success },
+                { assert lines == [
+                    ['orf', 'ko', 'thrshld', 'score', 'evalue', 'ko_definition', 'above_threshold'],
+                    ['o1', 'K00001', '100.00', '250.0', '1e-50', 'first definition', 'true'],
+                    ['o1', 'K00002', '500.00', '300.0', '1e-60', 'a * in the definition', 'false'],
+                    ['o2', 'K00003', '', '12.0', '0.1', 'no threshold', 'false']
+                ].collect { r -> r.join('\t') } },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def tsv = file("\${workDir}/g1.tsv.gz")
+                tsv.text = ''
+
+                input[0] = [ [ id:'test' ], tsv ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

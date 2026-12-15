@@ -1,5 +1,5 @@
 name: "kofamscan_best"
-description: Keep the KofamScan hit with the highest score for each protein
+description: Keep the best KofamScan hit of each protein, preferring hits above the KO's threshold
 keywords:
   - kofamscan
   - kegg
@@ -23,7 +23,7 @@ input:
           e.g. `[ id:'magmap' ]`
     - tsv:
         type: file
-        description: Table with one row per protein and KO hit, with the columns orf, ko, thrshld, score, evalue and ko_definition
+        description: Table with one row per protein and KO hit, with the columns orf, ko, thrshld, score, evalue, ko_definition and above_threshold
         pattern: "*.kofamscan.tsv.gz"
         ontologies:
           - edam: "http://edamontology.org/format_3475" # TSV
@@ -37,7 +37,8 @@ output:
       - "${prefix}.kofamscan_best.tsv.gz":
           type: file
           description: |
-            One row per protein: the hit with the highest score, whether or not it reaches the KO's threshold.
+            One row per protein: the hit with the highest score among those above the KO's threshold,
+            or among all its hits if none is above.
             A tie goes to the KO with the lowest identifier.
             Rows are sorted by `orf`, the columns are those of the input.
           pattern: "*.kofamscan_best.tsv.gz"

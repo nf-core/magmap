@@ -48,11 +48,13 @@ With [`--save_parquet`](https://nf-co.re/magmap/parameters/#save_parquet), the s
   - `magmap.genomes2orfs.tsv.gz`: Translation table from ORF identifiers to genome identifiers.
   - `magmap.prokka-annotations.tsv.gz`: Annotation details extracted from GFF files.
   - `magmap.kofamscan.tsv.gz`: Unless `--skip_kofamscan` is used, one row per protein and KEGG Orthology (KO) hit, from [KofamScan](https://github.com/takaram/kofam_scan).
-    The columns are the ORF identifier, KO, the KO's score threshold, score, e-value and KO definition.
-    A hit scoring above the threshold has an `*` in KofamScan's own output; this table also keeps the hits below it, so compare `score` with `thrshld`.
-  - `magmap.kofamscan_best.tsv.gz`: The same columns, with one row per protein: the hit with the highest `score`, whether or not it reaches the threshold.
+    The columns are the ORF identifier, KO, the KO's score threshold, score, e-value, KO definition and `above_threshold`.
+    `above_threshold` is `true` for the hits KofamScan marks with an `*`, i.e. those that reach the KO's threshold.
+    The table also keeps the other hits.
+  - `magmap.kofamscan_best.tsv.gz`: The same columns, with one row per protein: the hit with the highest `score` among those above threshold.
+    A protein without such a hit keeps its highest-scoring hit, with `above_threshold` set to `false`.
     A tie goes to the KO with the lowest identifier.
-    No threshold is applied, so filter on `score` and `thrshld` to suit your data, e.g. when the proteins are partial.
+    Keep the rows with `above_threshold` set to `true` to use only the assignments KofamScan considers significant.
   - `magmap.hmmrank.tsv.gz`: With `--hmmdir` or `--hmmfiles`, one row per protein and HMM profile with a hit.
     The columns are the genome accession (`accno`), genome name, ORF identifier, profile, profile name from the HMM file, e-value, score and rank.
     `rank` is 1 for the profile with the highest score for that protein.
