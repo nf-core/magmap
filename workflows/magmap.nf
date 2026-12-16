@@ -22,6 +22,7 @@ include { CUSTOM_COLLECTSTATS                    } from '../modules/nf-core/cust
 include { DUCKDB_JOINFEATURECOUNTSACCNO          } from '../modules/local/duckdb/joinfeaturecountsaccno'
 include { DUCKDB_SPLITFEATURECOUNTS              } from '../modules/local/duckdb/splitfeaturecounts'
 include { DUCKDB_TABLE2PARQUET                   } from '../modules/nf-core/duckdb/table2parquet'
+include { FASTA_HMMSEARCH_RANK_FASTAS            } from '../subworkflows/nf-core/fasta_hmmsearch_rank_fastas'
 include { FASTQC                                 } from '../modules/nf-core/fastqc'
 include { FASTQC_TRIMGALORE                      } from '../subworkflows/local/fastqc_trimgalore'
 include { GFFREAD                                } from '../modules/nf-core/gffread'
@@ -36,8 +37,10 @@ include { PROKKA_VERSION                         } from '../modules/local/prokka
 include { PROKKAGFF2TSV                          } from '../modules/local/prokkagff2tsv'
 include { RENAME_CONTIGS                         } from '../modules/local/rename_contigs'
 include { softwareVersionsToYAML                 } from '../subworkflows/nf-core/utils_nfcore_pipeline'
+include { KOFAMSCAN                              } from '../subworkflows/local/kofamscan'
 include { SOURMASH                               } from '../subworkflows/local/sourmash'
 include { SUBREAD_FEATURECOUNTS as FEATURECOUNTS } from '../modules/nf-core/subread/featurecounts'
+include { TIDYVERSE_JOINHMMRANKACCNO             } from '../modules/local/tidyverse/joinhmmrankaccno'
 include { TIDYVERSE_JOINMETADATA                 } from '../modules/local/tidyverse/joinmetadata/'
 include { TIDYVERSE_SELECTANNOTATOR              } from '../modules/local/tidyverse/selectannotator/'
 include { validateInputSamplesheet               } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
@@ -64,8 +67,12 @@ workflow MAGMAP {
     species_preference          //  string: 'all' to select all genomes for a species or 'local', 'completeness' or 'gtdb' to prefer one according to different criteria
     annotator                   //  string: 'prokka', 'bakta_supported_only' or 'bakta_all'; which tool(s) to annotate genomes lacking a GFF with
     skip_sourmash               // boolean: run Sourmash or not
+    skip_kofamscan              // boolean: skip the KofamScan annotation of the proteins
+    kofam_ko_list_url           //  string: URL or path of the KOfam ko_list.gz file
+    kofam_profiles_url          //  string: URL or path of the KOfam profiles.tar.gz archive
     sourmash_ksize              // integer
     ch_features                 // channel: list of feature types to call
+    ch_hmms                     // channel: [ val(meta), path(hmm) ]: HMM profiles to search the proteins with
     skip_fastqc                 // boolean
     skip_qc                     // boolean
     skip_trimming               // boolean
@@ -113,7 +120,7 @@ workflow MAGMAP {
         .mix(ch_genomes_pre_renaming.names_ok)
 
     //
-    // SUBWORKFLOW: Read in samplesheet, validate and stage input files
+    // Group the runs of each sample, to concatenate samples with several
     //
     ch_short_reads_forcat = ch_samplesheet
         .map { meta, reads ->
@@ -129,8 +136,10 @@ workflow MAGMAP {
     //
     // MODULE: Run FastQC on the raw reads
     //
-    FASTQC(ch_samplesheet)
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect{ it -> it[1] })
+    if ( !( skip_fastqc || skip_qc ) ) {
+        FASTQC(ch_samplesheet)
+        ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect{ it -> it[1] })
+    }
 
     //
     // MODULE: Concatenate FastQ files from same sample if required
@@ -151,7 +160,6 @@ workflow MAGMAP {
     //
     FASTQC_TRIMGALORE (
         ch_short_reads,
-        skip_fastqc || skip_qc,
         skip_trimming
     )
 
@@ -335,7 +343,8 @@ workflow MAGMAP {
             ch_collected_genomes
                 .map { it -> [ it.accno, it.genome_fna ] }
                 .toList()
-                .map { pairs -> [ [ id: 'all' ], pairs.collect { it[0] }, pairs.collect { it[1] } ] }
+                .map { pairs -> [ [ id: 'all' ], pairs.collect { it[0] }, pairs.collect { it[1] } ] },
+            true
         )
 
         //
@@ -351,9 +360,9 @@ workflow MAGMAP {
             .groupTuple()
 
         //
-        // SUBWORKFLOW: Concatenate the genome fasta files and create a BBMap index
+        // SUBWORKFLOW: Concatenate the genome fasta files of each sample; BBMAP_ALIGN builds the index
         //
-        CREATE_BBMAP_INDEX(ch_fnas_to_index)
+        CREATE_BBMAP_INDEX(ch_fnas_to_index, false)
 
         //
         // BBMAP ALIGN. Call BBMap with the index once per sample
@@ -405,14 +414,24 @@ workflow MAGMAP {
         }
         .set { ch_gffread }
     GFFREAD(ch_gffread.gff, ch_gffread.fasta)
+    ch_genome_proteins = PROKKA.out.faa.map { meta, faa -> [ meta + [ source: 'prokka' ], faa ] }
+        .mix(ch_bakta_faa.map { meta, faa -> [ meta + [ source: 'bakta' ], faa ] })
+        .mix(GFFREAD.out.gffread_fasta.map { meta, faa -> [ meta + [ source: 'gffread' ], faa ] })
     CAT_FAA(
         [ id: 'magmap.proteins.faa' ],
-        PROKKA.out.faa
-            .mix(ch_bakta_faa)
-            .mix(GFFREAD.out.gffread_fasta)
-            .map { _meta, faa -> faa }
-            .collect()
+        ch_genome_proteins.map { _meta, faa -> faa }.collect()
     )
+
+    //
+    // SUBWORKFLOW: Annotate the proteins of each genome with KofamScan
+    //
+    ch_kofamscan_tsv = channel.empty()
+    ch_kofamscan_best_tsv = channel.empty()
+    if ( !skip_kofamscan ) {
+        KOFAMSCAN( ch_genome_proteins, kofam_ko_list_url, kofam_profiles_url )
+        ch_kofamscan_tsv = KOFAMSCAN.out.tsv.map { _meta, tsv -> tsv }
+        ch_kofamscan_best_tsv = KOFAMSCAN.out.best_tsv.map { _meta, tsv -> tsv }
+    }
 
     //
     // MODULE: Create an index file from genome accnos to feature prefixes
@@ -420,12 +439,26 @@ workflow MAGMAP {
     GENOMES2ORFS(ch_collected_genomes.map { genome -> genome.genome_gff }.collect().map { genomes -> [ [ id: 'genomes' ], genomes ] })
 
     //
+    // SUBWORKFLOW: Search the proteins with HMM profiles
+    //
+    FASTA_HMMSEARCH_RANK_FASTAS(
+        ch_hmms,
+        CAT_FAA.out.concatenated_files.map { _meta, faa -> faa },
+        false
+    )
+
+    TIDYVERSE_JOINHMMRANKACCNO(
+        FASTA_HMMSEARCH_RANK_FASTAS.out.hmmrank,
+        GENOMES2ORFS.out.genomes2orfs.map { _meta, g2orfs -> g2orfs }
+    )
+
+    //
     // SUBWORKFLOW: sort bam file and produce statistics
     //
-    ch_fasta_fai = CREATE_BBMAP_INDEX.out.genome_fnas
-        .map { meta, fna -> [ meta, fna, [] ] }
+    // No reference: a per-sample fasta would pair with another sample's BAM, and the stats do not use it.
+    ch_no_reference = channel.value([ [:], [], [] ])
 
-    BAM_SORT_STATS_SAMTOOLS(BBMAP_ALIGN.out.bam, ch_fasta_fai)
+    BAM_SORT_STATS_SAMTOOLS(BBMAP_ALIGN.out.bam, ch_no_reference)
 
     ch_stage_counts = BAM_SORT_STATS_SAMTOOLS.out.bam
         .combine(CAT_GFF.out.concatenated_files.map { it -> it[1] })
@@ -468,10 +501,9 @@ workflow MAGMAP {
 
     // Split the combined FeatureCounts output into per-feature-type files using the
     // CATPROKKATSVS orf-to-ftype mapping.
-    // .first() makes the single CATPROKKATSVS emission pair with every sample.
     DUCKDB_SPLITFEATURECOUNTS(
         FEATURECOUNTS.out.counts,
-        CATPROKKATSVS.out.tsv.map { _meta, tsv -> tsv }.first()
+        CATPROKKATSVS.out.tsv.map { _meta, tsv -> tsv }
     )
 
     //
@@ -502,10 +534,9 @@ workflow MAGMAP {
     CUSTOM_COLLECTFEATURECOUNTS(ch_collect_featurecounts)
 
     // CUSTOM_COLLECTFEATURECOUNTS is shared with other pipelines, so the accno join stays a separate local step.
-    // .first() makes the single GENOMES2ORFS emission pair with every per-feature-type emission.
     DUCKDB_JOINFEATURECOUNTSACCNO(
         CUSTOM_COLLECTFEATURECOUNTS.out.counts,
-        GENOMES2ORFS.out.genomes2orfs.map { _m, g2orfs -> g2orfs }.first()
+        GENOMES2ORFS.out.genomes2orfs.map { _m, g2orfs -> g2orfs }
     )
     ch_fcs_for_stats      = DUCKDB_JOINFEATURECOUNTSACCNO.out.counts
         .map { _meta, tsv -> tsv }
@@ -519,7 +550,7 @@ workflow MAGMAP {
     //
     CUSTOM_COLLECTSTATS(
         ch_collect_stats.map { meta, samples, trimlogs, bblogs, idxstats, fcs ->
-            [ meta, samples, trimlogs, bblogs, idxstats, fcs, [] ] // The trailing [] is a value for the `mergetab` that we have in metatdenovo (which shares the swf)
+            [ meta, samples, trimlogs, bblogs, idxstats, fcs, [] ] // The trailing [] is the optional mergetab input, unused here
         }
     )
 
@@ -534,6 +565,9 @@ workflow MAGMAP {
                 .mix(CATPROKKATSVS.out.tsv.map { _meta, tsv -> tsv })
                 .mix(DUCKDB_JOINFEATURECOUNTSACCNO.out.counts.map { _meta, tsv -> tsv })
                 .mix(CUSTOM_COLLECTSTATS.out.overall_stats.map { _meta, tsv -> tsv })
+                .mix(TIDYVERSE_JOINHMMRANKACCNO.out.hmmrank.map { _meta, tsv -> tsv })
+                .mix(ch_kofamscan_tsv)
+                .mix(ch_kofamscan_best_tsv)
                 .map { tsv -> [ [ id: tsv.name.replaceAll(/\.tsv(\.gz)?$/, '') ], tsv ] }
         )
     }

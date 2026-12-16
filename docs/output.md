@@ -21,6 +21,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and the results
     - [Sourmash](#sourmash) - Output from Sourmash filtering of genomes.
   - [Prokka](#prokka) - Output from Prokka
   - [Bakta](#bakta) - Output from Bakta
+  - [KofamScan](#kofamscan) - Output from KofamScan
+  - [HMMER](#hmmer) - Output from the HMM profile search (optional)
   - [Genome fetching](#genome-fetching) - Genomes fetched from remote sources
   - [Quantification of genome features](#quantification-of-genome-features)
     - [BBmap](#bbmap) - Output from BBmap
@@ -45,6 +47,17 @@ With [`--save_parquet`](https://nf-co.re/magmap/parameters/#save_parquet), the s
   - `magmap.genome_selection.tsv.gz`: Per genome set (one per sample when `--genomeset_mode sample` is used, a single set otherwise), which genomes were selected and whether each originated from `--genomeinfo` (local) or was fetched from NCBI (remote).
   - `magmap.genomes2orfs.tsv.gz`: Translation table from ORF identifiers to genome identifiers.
   - `magmap.prokka-annotations.tsv.gz`: Annotation details extracted from GFF files.
+  - `magmap.kofamscan.tsv.gz`: Unless `--skip_kofamscan` is used, one row per protein and KEGG Orthology (KO) hit, from [KofamScan](https://github.com/takaram/kofam_scan).
+    The columns are the ORF identifier, KO, the KO's score threshold, score, e-value, KO definition and `above_threshold`.
+    `above_threshold` is `true` for the hits KofamScan marks with an `*`, i.e. those that reach the KO's threshold.
+    The table also keeps the other hits.
+  - `magmap.kofamscan_best.tsv.gz`: The same columns, with one row per protein: the hit with the highest `score` among those above threshold.
+    A protein without such a hit keeps its highest-scoring hit, with `above_threshold` set to `false`.
+    A tie goes to the KO with the lowest identifier.
+    Keep the rows with `above_threshold` set to `true` to use only the assignments KofamScan considers significant.
+  - `magmap.hmmrank.tsv.gz`: With `--hmmdir` or `--hmmfiles`, one row per protein and HMM profile with a hit.
+    The columns are the genome accession (`accno`), genome name, ORF identifier, profile, profile name from the HMM file, e-value, score and rank.
+    `rank` is 1 for the profile with the highest score for that protein.
   - `*.parquet`: with `--save_parquet`, a Parquet copy of each of the above (same basename, `.parquet` extension instead of `.tsv.gz`).
 
 </details>
@@ -71,12 +84,12 @@ gffread uses the standard genetic code, so a protein with an alternative start c
 
 #### FastQC
 
-[FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). FastQC is run as part of Trim galore! therefore its output can be found in Trim galore's folder.
+[FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). The pipeline runs FastQC on the raw reads, once per input fastq file or pair, unless `--skip_fastqc` or `--skip_qc` is set.
 
 <details markdown="1">
 <summary>Output files</summary>
 
-- `trimgalore/fastqc/`
+- `fastqc/`
   - `*_fastqc.html`: FastQC report containing quality metrics for your untrimmed raw fastq files.
 
 </details>
@@ -90,26 +103,22 @@ gffread uses the standard genetic code, so a protein with an alternative start c
 
 - `trimgalore/`: directory containing log files with retained reads, trimming percentage, etc. for each sample.
   - `*trimming_report.txt`: report of read numbers that pass trimgalore.
+  - `*.fq.gz`: trimmed reads. Only saved with `--save_trimmed`.
+  - `fastqc/*_fastqc.html`: FastQC reports for the trimmed reads. Not produced with `--skip_fastqc` or `--skip_qc`.
 
 </details>
 
 #### BBduk
 
-[BBduk](https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/bbnorm-guide/) is a filtering tool that removes specific sequences from the samples using a reference fasta file.
+[BBduk](https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/bbduk-guide/) is a filtering tool that removes specific sequences from the samples using a reference fasta file.
 BBduk is built-in tool from BBmap.
-
-<details markdown="1">
-<summary>Output files</summary>
-
-- `bbmap/`
-  - `*.bbduk.log`: a text file with the results from BBduk analysis. Number of filtered reads can be seen in this log.
-
-</details>
+It runs with [`--sequence_filter`](https://nf-co.re/magmap/parameters/#sequence_filter), and none of its output files are saved.
+The number of reads left after filtering is in the `n_non_contaminated` column of `summary_tables/magmap.overall_stats.tsv.gz`.
 
 ### Filtering genomes
 
 The Sourmash program can be used to prefilter genomes so that only genomes likely to be represented among the reads are passed to mapping.
-In addition, Sourmash can be used to fetch remote genomes, see [usage docs](usage.md#genome-input).
+In addition, Sourmash can be used to fetch remote genomes, see [usage docs](usage.md#genome-index-input).
 No output from Sourmash is saved to `<outdir>` by default; the output is only used to select genomes for further processing.
 Use [`--sourmash_save_sourmash`](https://nf-co.re/magmap/parameters/#sourmash_save_sourmash) to copy the `*.csv.gz` and `*.sbt.zip` output files (`*.sig` and `*.sig.zip` are not saved under `<outdir>` even with this parameter).
 
@@ -167,9 +176,46 @@ There is currently no automated check or report of per-genome annotation tool ve
 If consistent annotation-tool versions across your whole genome collection matters, either start from an empty store directory, or track outside the pipeline which version annotated which genome.
 :::
 
+### HMMER
+
+With `--hmmdir` or `--hmmfiles`, [HMMER](http://hmmer.org/) `hmmsearch` searches the proteins of all selected genomes with each HMM profile.
+The ranked hits are in `summary_tables/magmap.hmmrank.tsv.gz`, see [Summary tables](#summary-tables).
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `hmmer/`
+  - `<PROFILE>.tbl.gz`: hmmsearch per-sequence hit table for each profile.
+  - `hits/<PROFILE>.fa.gz`: Protein FASTA, written with [seqtk](https://github.com/lh3/seqtk), with the proteins for which the profile has the highest score (`rank` 1 in `magmap.hmmrank.tsv.gz`).
+    A protein with hits to several profiles is only in the file of its best profile.
+
+</details>
+
+### KofamScan
+
+[KofamScan](https://github.com/takaram/kofam_scan) searches the proteins of each selected genome with the KOfam HMM profiles to assign KEGG Orthology (KO) identifiers.
+It runs for every genome, also those that came with a gff file, and is skipped with [`--skip_kofamscan`](https://nf-co.re/magmap/parameters/#skip_kofamscan).
+As for Prokka, the output of each genome is directed to the directory specified with [`--kofamscan_store_dir`](https://nf-co.re/magmap/parameters/#kofamscan_store_dir) (by default `magmap_kofamscan`), and genomes already found there are skipped.
+The KOfam database is downloaded once into [`--kofam_dbpath`](https://nf-co.re/magmap/parameters/#kofam_dbpath) (by default `magmap_kofam_db`) and reused on subsequent runs.
+The table with the hits of all genomes is in `summary_tables/magmap.kofamscan.tsv.gz`, see [Summary tables](#summary-tables).
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `magmap_kofamscan/`
+  - `<accno>.<source>.kofamscan.tsv.gz`: KofamScan's `detail-tsv` output for one genome, where `<source>` is `prokka`, `bakta` or `gffread`, the tool that made the proteins.
+
+</details>
+
+:::warning
+Genomes found in `--kofamscan_store_dir` are not annotated again, also after the KOfam database has been updated or the proteins of a genome have changed, for example after editing its GFF.
+The file name holds the tool that made the proteins, so switching between Prokka, Bakta and a GFF given with `--genomeinfo` annotates the genome again.
+Remove the files of the genomes to annotate again, or start from an empty store directory.
+:::
+
 ### Genome fetching
 
-When the pipeline is run with [`--skip_sourmash false`](https://nf-co.re/magmap/parameters/#skip_sourmash) and one or more index files passed to [`--indexes`](https://nf-co.re/magmap/parameters/#indexes), remote genomes will be identified and downloaded to the directory specified by [`--genome_store_dir`](https://nf-co.re/magmap/parameters/#genome_store_dir) (by default `genomes` in the working directory for the pipeline run).
+When the pipeline is run with one or more index files passed to [`--indexes`](https://nf-co.re/magmap/parameters/#indexes), remote genomes will be identified and downloaded to the directory specified by [`--genome_store_dir`](https://nf-co.re/magmap/parameters/#genome_store_dir) (by default `magmap_genomes` in the working directory for the pipeline run).
 The exact behaviour is affected also by [--genomeset_mode](https://nf-co.re/magmap/parameters/#genomeset_mode) and [--species_preference](https://nf-co.re/magmap/parameters/#species_preference).
 
 <details markdown="1">
@@ -188,6 +234,7 @@ The exact behaviour is affected also by [--genomeset_mode](https://nf-co.re/magm
 
 Only logs and a manifest of the genome accessions included in each index are saved by default from the BBmap step.
 To save the `.bam` files, use `--bbmap_save_bam`; to save the index, use `--bbmap_save_index`.
+With `--genomeset_mode sample`, the index is built inside the alignment task of each sample and is not saved, so `--bbmap_save_index` has no effect.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -216,7 +263,7 @@ To save the `.bam` files, use `--bbmap_save_bam`; to save the index, use `--bbma
 
 #### Samtools
 
-[Samtools](https://www.htslib.org) is a suite of programs for interacting with high-throughput sequencing data. It provides statistics on alignment quality, coverage, and read duplication. For further reading and documentation see the [Samtools documentation](http://www.htslib.org/doc/). Samtools statistics are provided alongside the alignment files in the BBMap output folder.
+[Samtools](https://www.htslib.org) is a suite of programs for interacting with high-throughput sequencing data. It provides statistics on alignment quality, coverage, and read duplication. For further reading and documentation see the [Samtools documentation](http://www.htslib.org/doc/). The pipeline saves Samtools statistics for each alignment.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -234,10 +281,9 @@ To save the `.bam` files, use `--bbmap_save_bam`; to save the index, use `--bbma
 <summary>Output files</summary>
 
 - `pipeline_info/`
-  - Reports generated by Nextflow: `execution_report.html`, `execution_timeline.html`, `execution_trace.txt` and `pipeline_dag.dot`/`pipeline_dag.svg`.
-  - Reports generated by the pipeline: `pipeline_report.html`, `pipeline_report.txt` and `software_versions.yml`. The `pipeline_report*` files will only be present if the `--email` / `--email_on_fail` parameter's are used when running the pipeline.
-  - Reformatted samplesheet files used as input to the pipeline: `samplesheet.valid.csv`.
-  - Parameters used by the pipeline run: `params.json`.
+  - Reports generated by Nextflow: `execution_report_<timestamp>.html`, `execution_timeline_<timestamp>.html`, `execution_trace_<timestamp>.txt` and `pipeline_dag_<timestamp>.html`.
+  - Reports generated by the pipeline: `pipeline_report.html`, `pipeline_report.txt` and `nf_core_magmap_software_mqc_versions.yml`. The `pipeline_report*` files will only be present if the `--email` / `--email_on_fail` parameters are used when running the pipeline.
+  - Parameters used by the pipeline run: `params_<timestamp>.json`.
 
 </details>
 

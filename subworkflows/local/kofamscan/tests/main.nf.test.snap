@@ -1,0 +1,29 @@
+{
+    "proteins of three genomes - one table with the hits of all of them": {
+        "content": [
+            {
+                "best_tsv": [
+                    [
+                        {
+                            "id": "magmap"
+                        },
+                        "magmap.kofamscan_best.tsv.gz:md5,28fad63968d3bd06d6934650b39ff84a"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "magmap"
+                        },
+                        "magmap.kofamscan.tsv.gz:md5,b7b05840b013aea79ff2aba5ec84fd16"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-14T14:15:34.268076302",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

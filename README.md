@@ -11,7 +11,7 @@
 [![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)
 
 [![Nextflow](https://img.shields.io/badge/version-%E2%89%A526.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
-[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.1.0-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.1.0)
+[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.2-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.2)
 [![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
 [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
 [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
@@ -34,16 +34,18 @@ The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool
 
 1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
 2. Quality trimming and adapters removal for raw reads ([`Trim Galore!`](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/))
-3. Filter reads with [`BBduk`](https://sourceforge.net/projects/bbmap/)
+3. Optionally, remove reads matching a set of sequences, e.g. rRNA, with [`BBduk`](https://sourceforge.net/projects/bbmap/) (`--sequence_filter`)
 4. Select reference genomes based on k-mer signatures in reads with [`sourmash`](https://sourmash.readthedocs.io/en/latest/)
 5. Annotate selected genomes lacking a gff file with [`Prokka`](https://github.com/tseemann/prokka) or [`Bakta`](https://github.com/oschwengers/bakta) ([`--annotator`](https://nf-co.re/magmap/parameters/#annotator))
    and translate the CDSs of genomes with a gff file ([`gffread`](https://github.com/gpertea/gffread)) to produce a protein FASTA of all selected genomes
+   and annotate the proteins of each genome with KEGG Orthology ([`KofamScan`](https://github.com/takaram/kofam_scan), skipped with [`--skip_kofamscan`](https://nf-co.re/magmap/parameters/#skip_kofamscan))
+   and, optionally, search the proteins with HMM profiles ([`HMMER`](http://hmmer.org/), [`--hmmdir`](https://nf-co.re/magmap/parameters/#hmmdir) or [`--hmmfiles`](https://nf-co.re/magmap/parameters/#hmmfiles))
 6. Quantification of genes identified in selected reference genomes:
    1. Generate index of assembly ([`BBmap index`](https://sourceforge.net/projects/bbmap/))
    2. Mapping cleaned reads to the assembly for quantification ([`BBmap`](https://sourceforge.net/projects/bbmap/))
    3. Get raw counts per each gene present in the genomes ([`Featurecounts`](http://subread.sourceforge.net)) -> TSV table with collected featurecounts output
-7. Summary statistics table. Collect_stats.R
-8. Overall summary of tools output, including QC for reads before and after trimming ([`MultiQC`](http://multiqc.info/))
+7. Collect pipeline statistics per sample in a summary table
+8. Overall summary of tools output, including QC of the raw reads ([`MultiQC`](http://multiqc.info/))
 
 ## Quick Start
 
@@ -94,7 +96,7 @@ For more details about the output files and reports, please refer to the
 
 ## Credits
 
-nf-core/magmap was originally written by Danilo Di Leo [@danilodileo](https://github.com/danilodileo), Emelie Nilsson [@emnillson](https://github.com/emnilsson) and Daniel Lundin [@erikrikardaniel](https://github.com/erikrikarddaniel).
+nf-core/magmap was originally written by Danilo Di Leo [@danilodileo](https://github.com/danilodileo), Emelie Nilsson [@emnilsson](https://github.com/emnilsson) and Daniel Lundin [@erikrikarddaniel](https://github.com/erikrikarddaniel).
 
 ## Contributions and Support
 

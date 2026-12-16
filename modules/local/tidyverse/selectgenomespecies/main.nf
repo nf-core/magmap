@@ -36,6 +36,7 @@ process TIDYVERSE_SELECTGENOMESPECIES {
     library(purrr)
 
     species_preference <- '${species_preference}'
+    fasta_extension    <- '(?i)[.](fa|fna|fasta)([.]gz)?\$'
 
     local_accessions  <- read_lines('${local_accessions}')
     remote_candidates <- read_lines('${remote_candidates}')
@@ -44,7 +45,7 @@ process TIDYVERSE_SELECTGENOMESPECIES {
         c('${gtdbtk_metadata.join('\', \'')}'),
         show_col_types = FALSE
     ) %>%
-        transmute(accno = user_genome, species = str_extract(classification, '(?<=s__).+\$')) %>%
+        transmute(accno = str_remove(user_genome, fasta_extension), species = str_extract(classification, '(?<=s__).+\$')) %>%
         filter(accno %in% local_accessions)
 
     remote_meta <- read_tsv(
@@ -88,7 +89,7 @@ process TIDYVERSE_SELECTGENOMESPECIES {
                 tibble::add_column(!!!checkm_cols[setdiff(names(checkm_cols), names(.))]) %>%
                     rename(accno = 1) %>%
                     transmute(
-                        accno,
+                        accno = str_remove(accno, fasta_extension),
                         checkm_completeness = as.double(Completeness),
                         checkm_contamination = as.double(Contamination)
                     )
@@ -106,11 +107,10 @@ process TIDYVERSE_SELECTGENOMESPECIES {
                     checkm_completeness
             )
 
-        # Keep genomes without a species or score.
-        unevaluable <- candidates %>% filter(is.na(species) | species == '' | is.na(score)) %>% pull(accno)
+        # Only a genome with a species and a score can lose: all others are kept.
+        evaluable <- candidates %>% filter(!is.na(species), species != '', !is.na(score))
 
-        best <- candidates %>%
-            filter(!is.na(species), species != '', !is.na(score)) %>%
+        best <- evaluable %>%
             group_by(species) %>%
             filter(score == max(score)) %>%
             # Ties go to the local genome.
@@ -118,10 +118,10 @@ process TIDYVERSE_SELECTGENOMESPECIES {
             ungroup() %>%
             pull(accno)
 
-        kept_accnos <- union(unevaluable, best)
+        dropped <- setdiff(evaluable\$accno, best)
 
-        kept_remote <- intersect(remote_candidates, kept_accnos)
-        kept_local  <- intersect(local_accessions, kept_accnos)
+        kept_remote <- setdiff(remote_candidates, dropped)
+        kept_local  <- setdiff(local_accessions, dropped)
     }
 
     writeLines(kept_remote, "${outfile_remote}")

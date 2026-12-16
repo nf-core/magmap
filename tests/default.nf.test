@@ -43,7 +43,14 @@ nextflow_pipeline {
                     path("${params.outdir}/summary_tables/magmap.genome_metadata.tsv.gz").linesGzip.findAll { l -> l.contains('GCA') },
                     path("${params.outdir}/summary_tables/magmap.genomes2orfs.tsv.gz").linesGzip.findAll { l -> l.contains('accno') },
                     path("${params.outdir}/summary_tables/magmap.prokka-annotations.tsv.gz").linesGzip.findAll { l -> l.contains('orf') },
+                    path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip,
+                    path("${params.outdir}/summary_tables/magmap.kofamscan_best.tsv.gz").linesGzip,
                 ).match() },
+                // The joint index is built once and read from disk, which nodisk=t would skip
+                {
+                    def logs = getAllFilesFromDir("${params.outdir}/bbmap/logs")
+                    assert logs && logs.every { log -> !log.text.contains('nodisk') }
+                },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.size() > 500 },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["count"].sum() > 500 },
                 { assert path("${params.outdir}/summary_tables/magmap.rRNA.counts.tsv.gz").linesGzip.size() > 5 },
@@ -54,6 +61,111 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/magmap.tRNA.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["count"].sum() > 5 },
                 { assert path("${params.outdir}/summary_tables/magmap.genomes2orfs.tsv.gz").linesGzip.size() > 400 },
                 { assert path("${params.outdir}/summary_tables/magmap.prokka-annotations.tsv.gz").linesGzip.size() > 400 },
+                { assert path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold' },
+                { assert path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip.drop(1).collect { l -> l.split('\t')[1] }.containsAll([ 'K04079', 'K02968' ]) },
+                {
+                    def best = path("${params.outdir}/summary_tables/magmap.kofamscan_best.tsv.gz").linesGzip
+                    def orfs = path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip.drop(1).collect { l -> l.split('\t')[0] }.unique().sort()
+                    assert best[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold'
+                    assert best.drop(1).collect { l -> l.split('\t')[0] } == orfs
+                },
+                // The stored result is named by genome and by the tool that made its proteins, here the user's GFF
+                { assert file("${launchDir}/magmap_kofamscan_test/GCA_002688505.1.gffread.kofamscan.tsv.gz").exists() },
+                // The ORF identifiers are those of the Prokka annotation, which the other tables join on
+                {
+                    def orfs = path("${params.outdir}/summary_tables/magmap.prokka-annotations.tsv.gz").linesGzip.drop(1).collect { l -> l.split('\t')[0] }
+                    assert path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip.drop(1).every { l -> l.split('\t')[0] in orfs }
+                },
+            )
+        }
+    }
+
+    test("-profile test, hmmfiles") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                save_parquet = true
+                // params.pipelines_testdata_base_path is null here, so the URLs are literal.
+                // Keep in sync with pipelines_testdata_base_path in nextflow.config.
+                hmmfiles = "https://raw.githubusercontent.com/nf-core/test-datasets/magmap/testdata/PF00006.hmm,https://raw.githubusercontent.com/nf-core/test-datasets/magmap/testdata/PF00009.hmm,https://raw.githubusercontent.com/nf-core/test-datasets/magmap/testdata/PF00154.hmm"
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    getAllFilesFromDir("${params.outdir}/hmmer", relative: true, includeDir: true),
+                    path("${params.outdir}/summary_tables/magmap.hmmrank.tsv.gz").linesGzip,
+                    path("${params.outdir}/hmmer/hits/PF00006.fa.gz").linesGzip,
+                    path("${params.outdir}/hmmer/hits/PF00009.fa.gz").linesGzip,
+                    path("${params.outdir}/hmmer/hits/PF00154.fa.gz").linesGzip,
+                ).match() },
+                { assert path("${params.outdir}/summary_tables/magmap.hmmrank.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["accno"].every { a -> a == 'GCA_002688505.1' } },
+                { assert path("${params.outdir}/summary_tables/magmap.hmmrank.parquet").size() > 0 },
+                { assert path("${params.outdir}/summary_tables/magmap.kofamscan.parquet").size() > 0 },
+                { assert path("${params.outdir}/summary_tables/magmap.kofamscan_best.parquet").size() > 0 },
+            )
+        }
+    }
+
+    test("-profile test, skip_fastqc") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                skip_fastqc = true
+            }
+        }
+
+        then {
+            // Trimming still runs, so a FastQC report anywhere in the output, or a FASTQC task, means skip_fastqc was ignored.
+            // The task name match excludes TRIMGALORE, which runs inside the FASTQC_TRIMGALORE subworkflow.
+            def fastqc_files = getAllFilesFromDir(params.outdir, relative: true).findAll { f -> f.toLowerCase().contains('fastqc') }
+            def fastqc_tasks = workflow.trace.tasks().findAll { t -> t.name.contains(':FASTQC (') }
+            assertAll(
+                { assert workflow.success },
+                { assert getAllFilesFromDir("${params.outdir}/trimgalore", relative: true).any { f -> f.endsWith('trimming_report.txt') } },
+                { assert fastqc_files == [] },
+                { assert fastqc_tasks == [] },
+                { assert workflow.trace.tasks().findAll { t -> t.name.contains('TRIMGALORE') }.size() > 0 },
+            )
+        }
+    }
+
+    test("-profile test, clipping and save_trimmed") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                // Strings, as they arrive from the command line
+                clip_r1 = "5"
+                clip_r2 = "7"
+                three_prime_clip_r1 = "3"
+                three_prime_clip_r2 = "2"
+                trim_reads = "20"
+                save_trimmed = true
+            }
+        }
+
+        then {
+            // All test reads are 150 bp, so clipping 5 + 3 (read 1) and 7 + 2 (read 2) caps the lengths at 142 and 141
+            def max_length = { String suffix ->
+                getAllFilesFromDir("${params.outdir}/trimgalore", relative: false)
+                    .findAll { f -> f.toString().endsWith(suffix) }
+                    .collect { f ->
+                        path(f.toString()).linesGzip.withIndex().findAll { l, i -> i % 4 == 1 }.collect { l, i -> l.length() }.max()
+                    }
+            }
+            def r1 = max_length('_val_1.fq.gz')
+            def r2 = max_length('_val_2.fq.gz')
+            assertAll(
+                { assert workflow.success },
+                { assert r1.size() == 3 },
+                { assert r2.size() == 3 },
+                { assert r1.every { n -> n <= 142 } },
+                { assert r2.every { n -> n <= 141 } },
             )
         }
     }

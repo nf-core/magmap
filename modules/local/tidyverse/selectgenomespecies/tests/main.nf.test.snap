@@ -1,0 +1,36 @@
+{
+    "completeness: only genomes that lose to a better one of the same species are dropped": {
+        "content": [
+            [
+                "bin_ext",
+                "bin_unmatched",
+                "bin_win"
+            ],
+            [
+                "GCF_000002.1",
+                "GCF_000004.1"
+            ]
+        ],
+        "timestamp": "2026-12-07T19:40:29.181339943",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "local: a GTDB-Tk identifier with a FASTA extension still replaces the remote genome": {
+        "content": [
+            [
+                "bin_ext",
+                "bin_unmatched"
+            ],
+            [
+                "GCF_000004.1"
+            ]
+        ],
+        "timestamp": "2026-12-07T19:40:36.64185206",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

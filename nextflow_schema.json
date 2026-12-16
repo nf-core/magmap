@@ -34,7 +34,7 @@
                 "gtdb_metadata": {
                     "type": "string",
                     "description": "Comma-separated list of paths to tab-separated files containing information from GTDB. For column description, see [usage docs](https://nf-co.re/magmap/usage#gtdb-metadata).",
-                    "help_text": "Typically, the files are the standard GTDB metadata files, e.g. `bac120_metadata_r226.tsv.gz`. You will need to use or create a file with information about the genomes' taxonomy you want to map to before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 9 columns, and a header row. Columns are: `accno`, `checkm_completeness`, `checkm_contamination`, `checkm_strain_heterogeneity`, `contig_count`, `genome_size`, `gtdb_genome_representative`, `gtdb_representative` and `gtdb_taxonomy`.",
+                    "help_text": "Typically, the files are the standard GTDB metadata files, e.g. `bac120_metadata_r226.tsv.gz`. You will need to use or create a file with information about the genomes' taxonomy you want to map to before running the pipeline. Use this parameter to specify its location. It has to be a tab-separated file with 9 columns, and a header row. Columns are: `accession`, `checkm_completeness`, `checkm_contamination`, `checkm_strain_heterogeneity`, `contig_count`, `genome_size`, `gtdb_genome_representative`, `gtdb_representative` and `gtdb_taxonomy`.",
                     "fa_icon": "fas fa-table"
                 },
                 "checkm_metadata": {
@@ -102,6 +102,40 @@
                     "description": "Path to a directory where Bakta annotation output is stored.",
                     "help_text": "Bakta annotation files created by the pipeline will be stored in this directory for potential later use."
                 },
+                "skip_kofamscan": {
+                    "type": "boolean",
+                    "description": "Skip the KofamScan annotation of the genome proteins.",
+                    "help_text": "KofamScan assigns KEGG Orthology (KO) identifiers to the proteins of each genome. The result is written to `summary_tables/magmap.kofamscan.tsv.gz`.",
+                    "fa_icon": "fas fa-forward"
+                },
+                "kofamscan_store_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "default": "magmap_kofamscan",
+                    "fa_icon": "fas fa-dna",
+                    "description": "Path to a directory where KofamScan output is stored.",
+                    "help_text": "The KofamScan output of each genome is stored in this directory and reused by later runs, also with other genome sets. Remove a genome's file to annotate it again, for example after updating the KOfam database."
+                },
+                "kofam_dbpath": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "default": "magmap_kofam_db",
+                    "fa_icon": "fas fa-database",
+                    "description": "Path to a directory where the KOfam database is stored.",
+                    "help_text": "The pipeline downloads the KO list and the HMM profiles into this directory and reuses them in later runs."
+                },
+                "kofam_ko_list_url": {
+                    "type": "string",
+                    "default": "https://www.genome.jp/ftp/db/kofam/ko_list.gz",
+                    "fa_icon": "fas fa-link",
+                    "description": "URL or path of the gzipped KOfam ko_list file."
+                },
+                "kofam_profiles_url": {
+                    "type": "string",
+                    "default": "https://www.genome.jp/ftp/db/kofam/profiles.tar.gz",
+                    "fa_icon": "fas fa-link",
+                    "description": "URL or path of the KOfam HMM profiles archive (a tar.gz file)."
+                },
                 "save_parquet": {
                     "type": "boolean",
                     "description": "Also write the summary tables in Parquet format, alongside the default gzipped TSV.",
@@ -135,12 +169,12 @@
             "properties": {
                 "skip_qc": {
                     "type": "boolean",
-                    "description": "Skip all QC steps except for MultiQC.",
+                    "description": "Skip FastQC on the raw and the trimmed reads. Same effect as `--skip_fastqc`. MultiQC still runs.",
                     "fa_icon": "fas fa-forward"
                 },
                 "skip_fastqc": {
                     "type": "boolean",
-                    "description": "Skip FastQC.",
+                    "description": "Skip FastQC on the raw and the trimmed reads.",
                     "fa_icon": "fas fa-forward"
                 }
             },
@@ -159,7 +193,7 @@
                 },
                 "clip_r2": {
                     "type": "string",
-                    "description": "Instructs Trim Galore to remove bp from the 5' end of read 2 (or single-end reads).",
+                    "description": "Instructs Trim Galore to remove bp from the 5' end of read 2. Ignored for single-end reads.",
                     "fa_icon": "fas fa-hand-scissors"
                 },
                 "three_prime_clip_r1": {
@@ -169,7 +203,7 @@
                 },
                 "three_prime_clip_r2": {
                     "type": "string",
-                    "description": "Instructs Trim Galore to remove bp from the 3' end of read 2 AFTER adapter/quality trimming has been performed.",
+                    "description": "Instructs Trim Galore to remove bp from the 3' end of read 2 AFTER adapter/quality trimming has been performed. Ignored for single-end reads.",
                     "fa_icon": "far fa-hand-scissors"
                 },
                 "trim_reads": {
@@ -184,7 +218,7 @@
                 },
                 "skip_trimming": {
                     "type": "boolean",
-                    "description": "Skip the adapter trimming step.",
+                    "description": "Skip Trim Galore!, including the read clipping options.",
                     "fa_icon": "fas fa-forward"
                 }
             },
@@ -212,7 +246,7 @@
                     "default": "best",
                     "description": "Select how BBmap should treat ambiguous mapping",
                     "enum": ["best", "all", "random", "toss"],
-                    "help_text": "Using `all` allows multi-mapping, see [usage docs](https://nf-co.re/magmap/usage#multimapping"
+                    "help_text": "Using `all` allows multi-mapping, see [usage docs](https://nf-co.re/magmap/usage#multimapping)."
                 },
                 "bbmap_save_bam": {
                     "type": "boolean",
@@ -221,7 +255,7 @@
                 },
                 "bbmap_save_index": {
                     "type": "boolean",
-                    "description": "Save ref folder containing the reference index",
+                    "description": "Save ref folder containing the reference index. Only with --genomeset_mode joint.",
                     "fa_icon": "fas fa-save"
                 },
                 "save_concatenated_genomes": {
@@ -245,8 +279,36 @@
                 },
                 "featurecounts_fraction": {
                     "type": "boolean",
-                    "description": "Allow featureCounts to handle multiple-mapping",
-                    "help_text": "This parameter works best coupled with `--bbmap_ambiguous`. See documentation."
+                    "description": "Count each of a read's n alignments as 1/n instead of as one read",
+                    "help_text": "Only matters when a read has more than one alignment, i.e. with `--bbmap_ambiguous all`."
+                }
+            }
+        },
+        "hmm_options": {
+            "title": "HMM search options",
+            "type": "object",
+            "fa_icon": "fas fa-search",
+            "description": "Search the proteins of the selected genomes with HMM profiles.",
+            "help_text": "Give either `--hmmdir` or `--hmmfiles`. Each profile is searched with hmmsearch against all proteins of the selected genomes. The ranked hits, with the genome accession of each protein, are written to `summary_tables/magmap.hmmrank.tsv.gz`.",
+            "properties": {
+                "hmmdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Directory with HMM files to search the proteins with.",
+                    "help_text": "All files in the directory matching `--hmmpattern` are used.",
+                    "fa_icon": "fas fa-folder-open"
+                },
+                "hmmpattern": {
+                    "type": "string",
+                    "default": "*.hmm",
+                    "description": "Pattern that selects the HMM files in `--hmmdir`.",
+                    "fa_icon": "fas fa-filter"
+                },
+                "hmmfiles": {
+                    "type": "string",
+                    "pattern": "^\\S+hmm(\\.gz)?(,\\S+hmm(\\.gz)?)*$",
+                    "description": "Comma-separated list of HMM files to search the proteins with.",
+                    "fa_icon": "far fa-file-code"
                 }
             }
         },
@@ -260,7 +322,7 @@
                     "type": "string",
                     "description": "Perform mapping on all genomes for all samples ('joint') or sample-specific selections of genomes ('sample').",
                     "default": "joint",
-                    "help_text": "When you use Sourmash to select genomes, either from remote sources, from your own genomes or both, the pipeline can either map to all identified genomes ('joint') or sample-specific selections of genomes ('sample').",
+                    "help_text": "When you use Sourmash to select genomes, either from remote sources, from your own genomes or both, the pipeline can either map to all identified genomes ('joint') or sample-specific selections of genomes ('sample'). 'sample' requires `--indexes`, and only the remote genomes differ between samples.",
                     "enum": ["joint", "sample"],
                     "fa_icon": "far fa-address-book"
                 },
@@ -423,7 +485,7 @@
                 },
                 "trace_report_suffix": {
                     "type": "string",
-                    "fa_icon": "far calendar",
+                    "fa_icon": "far fa-calendar",
                     "description": "Suffix to add to the trace report filename. Default is the date and time in the format yyyy-MM-dd_HH-mm-ss.",
                     "hidden": true
                 },
@@ -457,6 +519,9 @@
         },
         {
             "$ref": "#/$defs/featurecounts_option"
+        },
+        {
+            "$ref": "#/$defs/hmm_options"
         },
         {
             "$ref": "#/$defs/sourmash_options"

@@ -28,9 +28,23 @@
 
 > Schwengers O., Jelonek L., Dieckmann M. A., Beyvers S., Blom J., Goesmann A. Bakta: rapid and standardized annotation of bacterial genomes via alignment-free sequence identification. Microbial Genomics, 2021;7(11):000685. doi: 10.1099/mgen.0.000685. PMID: 34739369; PMCID: PMC8743544.
 
+- [KofamScan](https://github.com/takaram/kofam_scan)
+
+> Aramaki T, Blanc-Mathieu R, Endo H, Ohkubo K, Kanehisa M, Goto S, Ogata H. KofamKOALA: KEGG Ortholog assignment based on profile HMM and adaptive score threshold. Bioinformatics. 2020 Apr 1;36(7):2251-2252. doi: 10.1093/bioinformatics/btz859. PMID: 31742321.
+
 - [gffread](https://github.com/gpertea/gffread)
 
 > Pertea G, Pertea M. GFF Utilities: GffRead and GffCompare. F1000Research 2020, 9:304. doi: 10.12688/f1000research.23297.2.
+
+- [HMMER](http://hmmer.org/)
+
+> Eddy SR. Accelerated Profile HMM Searches. PLoS Comput Biol. 2011 Oct;7(10):e1002195. doi: 10.1371/journal.pcbi.1002195. PMID: 22039361; PMCID: PMC3197634.
+
+- [seqtk](https://github.com/lh3/seqtk)
+
+- [SeqKit](https://github.com/shenwei356/seqkit)
+
+> Shen W, Le S, Li Y, Hu F. SeqKit: A Cross-Platform and Ultrafast Toolkit for FASTA/Q File Manipulation. PLoS One. 2016;11(10):e0163962. doi: 10.1371/journal.pone.0163962.
 
 - [BBmap](https://sourceforge.net/projects/bbmap/)
 
