@@ -226,4 +226,29 @@ nextflow_function {
             )
         }
     }
+
+    test("custom GTDB metadata: a prefix other than RS_ and GB_ is kept") {
+
+        when {
+            function {
+                """
+                file('genomeinfo.csv').text = 'accno,genome_fna\\nAB_bin1,AB_bin1.fa.gz\\nbin2,bin2.fa.gz\\n'
+                file('gtdbtk.tsv').text = 'user_genome\\tclassification\\nother\\td__Bacteria\\n'
+                file('gtdb.tsv').text = 'accession\\tgtdb_taxonomy\\nAB_bin1\\td__Bacteria\\nAB_bin2\\td__Bacteria\\n'
+                input[0] = 'genomeinfo.csv'
+                input[1] = 'gtdb.tsv'
+                input[2] = 'gtdbtk.tsv'
+                input[3] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.size() == 1 },
+                { assert function.result[0].startsWith('1 genome(s) in --genomeinfo not found in --gtdbtk_metadata or --gtdb_metadata: bin2. ') }
+            )
+        }
+    }
 }
