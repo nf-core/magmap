@@ -71,4 +71,35 @@ nextflow_process {
             )
         }
     }
+
+    test("local: a custom GTDB accession keeps its leading characters") {
+
+        when {
+            process {
+                """
+                file('local.txt').text = 'bin_1\\n'
+                file('remote.txt').text = 'ab_x1\\nab_x2\\n'
+                file('gtdbtk.tsv').text = 'user_genome\\tclassification\\nbin_1\\td__Bacteria;s__C\\n'
+                file('gtdb.tsv').text = 'accession\\tcheckm_completeness\\tcheckm_contamination\\tgtdb_taxonomy\\nab_x1\\t60\\t1\\td__Bacteria;s__C\\nab_x2\\t60\\t1\\td__Bacteria;s__D\\n'
+                input[0] = file('local.txt')
+                input[1] = file('remote.txt')
+                input[2] = [ file('gtdbtk.tsv') ]
+                input[3] = [ file('gtdb.tsv') ]
+                input[4] = []
+                input[5] = 'local'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def kept_local  = path(process.out.kept_local[0]).readLines().sort()
+            def kept_remote = path(process.out.kept_remote[0]).readLines().sort()
+            assertAll(
+                { assert kept_local == ['bin_1'] },
+                { assert kept_remote == ['ab_x2'] },
+                { assert snapshot(kept_local, kept_remote).match() }
+            )
+        }
+    }
 }
