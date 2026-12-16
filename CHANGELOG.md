@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
-- [#328](https://github.com/nf-core/magmap/pull/328) - A custom `--gtdb_metadata` table now loses only GTDB's `RS_` or `GB_` prefix from its accessions, not any two leading characters followed by `_`, so e.g. `my_bin1` matches the `accno` in `--genomeinfo`. Closes [#314](https://github.com/nf-core/magmap/issues/314) (by @erikrikarddaniel).
+- [#328](https://github.com/nf-core/magmap/pull/328) - A custom `--gtdb_metadata` table now loses only GTDB's `RS_` or `GB_` prefix from its accessions, not any two leading characters followed by `_`, so e.g. `my_bin1` matches the `accno` in `--genomeinfo`. A table that relied on another two-character prefix being removed must now include it in `accno`. Closes [#314](https://github.com/nf-core/magmap/issues/314) (by @erikrikarddaniel).
 
 ### `Dependencies`
 
