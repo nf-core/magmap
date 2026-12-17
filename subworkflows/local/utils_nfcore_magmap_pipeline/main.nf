@@ -369,7 +369,7 @@ def validateGenomeMetadataIds(genomeinfo, gtdb_metadata, gtdbtk_metadata, checkm
         if ( missing && gtdb_metadata ) {
             // GTDB metadata files are large, so only read them when needed
             if ( gtdb_ids == null ) {
-                gtdb_ids = metadataIds(gtdb_metadata).collect { id -> id.replaceFirst(/^.._/, '') } as Set
+                gtdb_ids = metadataIds(gtdb_metadata).collect { id -> id.replaceFirst(/^(RS|GB)_/, '') } as Set
             }
             missing = missing - gtdb_ids
         }

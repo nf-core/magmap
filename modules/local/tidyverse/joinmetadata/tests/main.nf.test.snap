@@ -25,6 +25,19 @@
             "nextflow": "26.04.6"
         }
     },
+    "GTDB metadata: a custom accession keeps its leading characters": {
+        "content": [
+            [
+                "accno\tcheckm_completeness\tcheckm_contamination\tcheckm_strain_heterogeneity\tcontig_count\tgenome_size\tgtdb_genome_representative\tgtdb_representative\tgtdb_taxonomy\tsource\tpriority",
+                "my_bin1\t99.9\t0.1\t0\t1\t4000000\tmy_bin1\tTRUE\td__Bacteria;p__Custom\tGTDB metadata\t10"
+            ]
+        ],
+        "timestamp": "2026-12-16T17:59:04.733368587",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
     "GTDB-Tk and CheckM identifiers with FASTA extensions": {
         "content": [
             [

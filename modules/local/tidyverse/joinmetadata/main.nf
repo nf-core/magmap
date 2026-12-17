@@ -45,7 +45,7 @@ process TIDYVERSE_JOINMETADATA {
                 )
             ) %>%
                 transmute(
-                    accno = str_remove(accession, '^.._'),
+                    accno = str_remove(accession, '^(RS|GB)_'),
                     checkm_completeness, checkm_contamination, checkm_strain_heterogeneity,
                     contig_count, genome_size, gtdb_genome_representative, gtdb_representative,
                     gtdb_taxonomy, source = 'GTDB metadata', priority = 10

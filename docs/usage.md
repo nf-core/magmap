@@ -204,7 +204,8 @@ These files are large, and the check reads them on the machine running Nextflow,
 With the `--gtdb_metadata` parameter, you can supply a file like the GTDB metadata files provided on their official [website](https://gtdb.ecogenomic.org/), e.g. [`bac120_metadata_r220.tsv.gz`](https://data.ace.uq.edu.au/public/gtdb/data/releases/release220/220.0/bac120_metadata_r220.tsv.gz).
 You can either use their files directly or make a custom one.
 If you want to make your own table, make it tab-separated with the following columns: `accession`, `checkm_completeness`, `checkm_contamination`, `checkm_strain_heterogeneity`, `contig_count`, `genome_size`, `gtdb_genome_representative`, `gtdb_representative`, `gtdb_taxonomy`.
-The pipeline removes GTDB's `RS_`/`GB_` prefixes from `accession`, and in fact any two leading characters followed by `_`, before matching it with `accno`.
+The pipeline removes GTDB's `RS_`/`GB_` prefixes from `accession` before matching it with `accno`.
+Any other prefix is kept, so give it in `accno` as well.
 
 #### (2) GTDB-Tk metadata
 

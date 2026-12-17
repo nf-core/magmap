@@ -56,7 +56,7 @@ process TIDYVERSE_SELECTGENOMESPECIES {
         )
     ) %>%
         transmute(
-            accno = str_remove(accession, '^.._'),
+            accno = str_remove(accession, '^(RS|GB)_'),
             species = str_extract(gtdb_taxonomy, '(?<=s__).+\$'),
             checkm_completeness, checkm_contamination
         ) %>%
