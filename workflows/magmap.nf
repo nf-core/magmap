@@ -162,6 +162,10 @@ workflow MAGMAP {
         ch_short_reads,
         skip_trimming
     )
+    // A custom MultiQC config has no raw/trimmed filters, so trimmed reports would be mixed into the raw section
+    if ( !multiqc_config ) {
+        ch_multiqc_files = ch_multiqc_files.mix(FASTQC_TRIMGALORE.out.trim_zip.collect{ it -> it[1] })
+    }
 
     ch_collect_stats = ch_short_reads
         .collect { meta, _fasta -> meta }

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- [#NN](https://github.com/nf-core/magmap/pull/NN) - MultiQC now shows the FastQC results of the trimmed reads in a section "FastQC (trimmed)", beside the raw reads in "FastQC (raw)". Before, the report held only the raw reads, which is still the case with a custom `--multiqc_config`. Closes [#320](https://github.com/nf-core/magmap/issues/320) (by @erikrikarddaniel).
+
 ### `Fixed`
 
 - [#328](https://github.com/nf-core/magmap/pull/328) - A custom `--gtdb_metadata` table now loses only GTDB's `RS_` or `GB_` prefix from its accessions, not any two leading characters followed by `_`, so e.g. `my_bin1` matches the `accno` in `--genomeinfo`. A table that relied on another two-character prefix being removed must now include it in `accno`. Closes [#314](https://github.com/nf-core/magmap/issues/314) (by @erikrikarddaniel).
@@ -16,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Dependencies`
 
 ### `Deprecated`
+
+- [#NN](https://github.com/nf-core/magmap/pull/NN) - `--skip_qc` is deprecated in favour of `--skip_fastqc`, which has the same effect. `--skip_qc` is removed in 2.0. Closes [#319](https://github.com/nf-core/magmap/issues/319) (by @erikrikarddaniel).
 
 ## v1.4.0 - [2026-12-16]
 

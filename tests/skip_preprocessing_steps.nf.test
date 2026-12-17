@@ -73,6 +73,8 @@ nextflow_pipeline {
                 { assert workflow.success },
                 { assert new File("${params.outdir}/fastqc").listFiles()?.any { it.name.endsWith('_fastqc.html') } },
                 { assert !new File("${params.outdir}/trimgalore").exists() },
+                { assert new File("${params.outdir}/multiqc/multiqc_data/multiqc_fastqc_fastqc_raw.txt").exists() },
+                { assert !new File("${params.outdir}/multiqc/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt").exists() },
             )
         }
     }
