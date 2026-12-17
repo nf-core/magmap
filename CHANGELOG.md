@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
-- [#NN](https://github.com/nf-core/magmap/pull/NN) - MultiQC now shows the FastQC results of the trimmed reads in a section "FastQC (trimmed)", beside the raw reads in "FastQC (raw)". Before, the report held only the raw reads, which is still the case with a custom `--multiqc_config`. Closes [#320](https://github.com/nf-core/magmap/issues/320) (by @erikrikarddaniel).
+- [#329](https://github.com/nf-core/magmap/pull/329) - MultiQC now shows the FastQC results of the trimmed reads in a section "FastQC (trimmed)", beside the raw reads in "FastQC (raw)". Before, the report held only the raw reads, which is still the case with a custom `--multiqc_config`. Closes [#320](https://github.com/nf-core/magmap/issues/320) (by @erikrikarddaniel).
 
 ### `Fixed`
 
@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Deprecated`
 
-- [#NN](https://github.com/nf-core/magmap/pull/NN) - `--skip_qc` is deprecated in favour of `--skip_fastqc`, which has the same effect. `--skip_qc` is removed in 2.0. Closes [#319](https://github.com/nf-core/magmap/issues/319) (by @erikrikarddaniel).
+- [#329](https://github.com/nf-core/magmap/pull/329) - `--skip_qc` is deprecated in favour of `--skip_fastqc`, which has the same effect. `--skip_qc` is removed in 2.0. Closes [#319](https://github.com/nf-core/magmap/issues/319) (by @erikrikarddaniel).
 
 ## v1.4.0 - [2026-12-16]
 
