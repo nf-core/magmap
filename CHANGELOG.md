@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
-- [#329](https://github.com/nf-core/magmap/pull/329) - MultiQC now shows the FastQC results of the trimmed reads in a section "FastQC (trimmed)", beside the raw reads in "FastQC (raw)". Before, the report held only the raw reads, which is still the case with a custom `--multiqc_config`. Closes [#320](https://github.com/nf-core/magmap/issues/320) (by @erikrikarddaniel).
+- [#329](https://github.com/nf-core/magmap/pull/329) - MultiQC now shows the FastQC results of the trimmed reads in a section "FastQC (trimmed)", beside the raw reads in "FastQC (raw)". Before, the report held only the raw reads. Closes [#320](https://github.com/nf-core/magmap/issues/320) (by @erikrikarddaniel).
 
 ### `Fixed`
 

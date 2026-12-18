@@ -310,7 +310,7 @@ The report has one FastQC section for the raw reads, "FastQC (raw)", and one for
 The raw reads may contain adapter sequence and regions with low quality.
 Neither section is present with `--skip_fastqc`, and the trimmed section is also absent with `--skip_trimming`.
 The sections are split by the file names Trim Galore gives its FastQC reports, so a sample id that ends in `_trimmed` or `_val` can end up in the wrong section.
-With a custom `--multiqc_config` only the raw reads are reported, because the config has no such split.
+A custom `--multiqc_config` is applied on top of the pipeline's own config, so the split stays.
 :::
 
 The report also includes a "Genome selection" table with the number of local (user-provided) and remote (NCBI-fetched) genomes selected per genome set: one row per sample when `--genomeset_mode sample` is used, a single row for the whole run otherwise.

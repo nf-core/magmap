@@ -133,6 +133,10 @@ workflow MAGMAP {
             skip_cat: true
         }
 
+    if ( skip_qc ) {
+        log.warn("--skip_qc is deprecated and will be removed in 2.0, use --skip_fastqc instead")
+    }
+
     //
     // MODULE: Run FastQC on the raw reads
     //
@@ -162,10 +166,7 @@ workflow MAGMAP {
         ch_short_reads,
         skip_trimming
     )
-    // A custom MultiQC config has no raw/trimmed filters, so trimmed reports would be mixed into the raw section
-    if ( !multiqc_config ) {
-        ch_multiqc_files = ch_multiqc_files.mix(FASTQC_TRIMGALORE.out.trim_zip.collect{ it -> it[1] })
-    }
+    ch_multiqc_files = ch_multiqc_files.mix(FASTQC_TRIMGALORE.out.trim_zip.collect{ it -> it[1] })
 
     ch_collect_stats = ch_short_reads
         .collect { meta, _fasta -> meta }
@@ -622,9 +623,7 @@ workflow MAGMAP {
             [
                 [id: 'magmap'],
                 files,
-                multiqc_config
-                    ? file(multiqc_config, checkIfExists: true)
-                    : file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true),
+                [file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true)] + (multiqc_config ? [file(multiqc_config, checkIfExists: true)] : []),
                 multiqc_logo ? file(multiqc_logo, checkIfExists: true) : [],
                 [],
                 [],
