@@ -12,5 +12,36 @@ disable_version_detection: true
 extra_fn_clean_exts:
   - .featureCounts.tsv
   - .featureCounts.tsv.summary
+  - _val_1
+  - _val_2
 featurecounts:
   use_filename_as_sample_name: true
+# Trim Galore names its FastQC reports *_val_1/*_val_2 for paired reads and *_trimmed for single reads
+module_order:
+  - fastqc:
+      anchor: "fastqc_raw"
+      name: "FastQC (raw)"
+      info: "FastQC results of the input reads."
+      path_filters_exclude:
+        - "*_val_[12]_fastqc.zip"
+        - "*_trimmed_fastqc.zip"
+  - fastqc:
+      anchor: "fastqc_trimmed"
+      name: "FastQC (trimmed)"
+      info: "FastQC results after adapter trimming."
+      path_filters:
+        - "*_val_[12]_fastqc.zip"
+        - "*_trimmed_fastqc.zip"
+table_columns_name:
+  "FastQC (raw)":
+    percent_gc: "GC (raw)"
+    avg_sequence_length: "Avg len (raw)"
+    median_sequence_length: "Median len (raw)"
+    percent_fails: "Failed (raw)"
+    total_sequences: "Seqs (raw)"
+  "FastQC (trimmed)":
+    percent_gc: "GC (trim)"
+    avg_sequence_length: "Avg len (trim)"
+    median_sequence_length: "Median len (trim)"
+    percent_fails: "Failed (trim)"
+    total_sequences: "Seqs (trim)"

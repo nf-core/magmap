@@ -41,6 +41,12 @@ nextflow_pipeline {
                     path("${params.outdir}/summary_tables/magmap.genomes2orfs.tsv.gz").linesGzip.findAll { l -> l.contains('accno') },
                     path("${params.outdir}/summary_tables/magmap.prokka-annotations.tsv.gz").linesGzip.findAll { l -> l.contains('orf') },
                 ).match() },
+                // FastQC of the raw and the trimmed reads are separate MultiQC sections, with the _val_1/_val_2 suffix of the trimmed samples removed
+                {
+                    def samples = { section -> new File("${params.outdir}/multiqc/multiqc_data/multiqc_fastqc_fastqc_${section}.txt").readLines().drop(1).collect { l -> l.split('\t')[0] }.sort() }
+                    assert samples('raw') == ['s0', 's1_1', 's1_2', 's2']
+                    assert samples('trimmed') == ['s0', 's1_1', 's1_2', 's2']
+                },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.size() > 400 },
                 { assert path("${params.outdir}/summary_tables/magmap.rRNA.counts.tsv.gz").linesGzip.size() > 5 },
                 { assert path("${params.outdir}/summary_tables/magmap.tmRNA.counts.tsv.gz").linesGzip.size() > 1 },

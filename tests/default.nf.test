@@ -51,6 +51,12 @@ nextflow_pipeline {
                     def logs = getAllFilesFromDir("${params.outdir}/bbmap/logs")
                     assert logs && logs.every { log -> !log.text.contains('nodisk') }
                 },
+                // FastQC of the raw and the trimmed reads are separate MultiQC sections, with the _val_1/_val_2 suffix of the trimmed samples removed
+                {
+                    def samples = { section -> new File("${params.outdir}/multiqc/multiqc_data/multiqc_fastqc_fastqc_${section}.txt").readLines().drop(1).collect { l -> l.split('\t')[0] }.sort() }
+                    assert samples('raw') == ['s0_1', 's0_2', 's1_1', 's1_2', 's2_1', 's2_2']
+                    assert samples('trimmed') == ['s0_1', 's0_2', 's1_1', 's1_2', 's2_1', 's2_2']
+                },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.size() > 500 },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["count"].sum() > 500 },
                 { assert path("${params.outdir}/summary_tables/magmap.rRNA.counts.tsv.gz").linesGzip.size() > 5 },
@@ -106,6 +112,26 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/magmap.hmmrank.parquet").size() > 0 },
                 { assert path("${params.outdir}/summary_tables/magmap.kofamscan.parquet").size() > 0 },
                 { assert path("${params.outdir}/summary_tables/magmap.kofamscan_best.parquet").size() > 0 },
+            )
+        }
+    }
+
+    test("-profile test, custom multiqc_config") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                multiqc_config = File.createTempFile('multiqc_config', '.yml').with { f -> f.text = 'disable_version_detection: true\n'; f.absolutePath }
+            }
+        }
+
+        then {
+            // The custom config is applied on top of the pipeline's, which holds the raw/trimmed split
+            def samples = { section -> new File("${params.outdir}/multiqc/multiqc_data/multiqc_fastqc_fastqc_${section}.txt").readLines().drop(1).collect { l -> l.split('\t')[0] }.sort() }
+            assertAll(
+                { assert workflow.success },
+                { assert samples('raw') == ['s0_1', 's0_2', 's1_1', 's1_2', 's2_1', 's2_2'] },
+                { assert samples('trimmed') == ['s0_1', 's0_2', 's1_1', 's1_2', 's2_1', 's2_2'] },
             )
         }
     }
