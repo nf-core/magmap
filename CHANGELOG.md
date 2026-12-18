@@ -9,12 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
-- [#NN](https://github.com/nf-core/magmap/pull/NN) - Memory use for `summary_tables/magmap.overall_stats.tsv.gz` no longer grows with the size of the counts table (by @erikrikarddaniel)
+- [#330](https://github.com/nf-core/magmap/pull/330) - Memory use for `summary_tables/magmap.overall_stats.tsv.gz` no longer grows with the size of the counts table (by @erikrikarddaniel)
 - [#329](https://github.com/nf-core/magmap/pull/329) - MultiQC now shows the FastQC results of the trimmed reads in a section "FastQC (trimmed)", beside the raw reads in "FastQC (raw)". Before, the report held only the raw reads. Closes [#320](https://github.com/nf-core/magmap/issues/320) (by @erikrikarddaniel).
 
 ### `Fixed`
 
-- [#NN](https://github.com/nf-core/magmap/pull/NN) - With `--featurecounts_fraction`, the read count per feature type in `summary_tables/magmap.overall_stats.tsv.gz` is the sum of the fractional counts, instead of `NA` (by @erikrikarddaniel)
+- [#330](https://github.com/nf-core/magmap/pull/330) - With `--featurecounts_fraction`, the read count per feature type in `summary_tables/magmap.overall_stats.tsv.gz` is the sum of the fractional counts, instead of `NA` (by @erikrikarddaniel)
 - [#328](https://github.com/nf-core/magmap/pull/328) - A custom `--gtdb_metadata` table now loses only GTDB's `RS_` or `GB_` prefix from its accessions, not any two leading characters followed by `_`, so e.g. `my_bin1` matches the `accno` in `--genomeinfo`. A table that relied on another two-character prefix being removed must now include it in `accno`. Closes [#314](https://github.com/nf-core/magmap/issues/314) (by @erikrikarddaniel).
 
 ### `Dependencies`
