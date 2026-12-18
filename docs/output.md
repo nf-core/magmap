@@ -130,6 +130,18 @@ Use [`--sourmash_save_sourmash`](https://nf-co.re/magmap/parameters/#sourmash_sa
 
 </details>
 
+A remote genome selected by Sourmash is fetched only if the NCBI assembly summaries in [`--remote_genome_sources`](https://nf-co.re/magmap/parameters/#remote_genome_sources) hold a row for it with an `ftp_path`.
+A genome without one is left out of the run, with a warning, and listed in `assemblysummary/missing_accessions.tsv`.
+Typical causes are an index that is older than the summaries, accession names that are not from NCBI, and an index with `GCA_` accessions while `--remote_genome_sources` lists only the RefSeq (`GCF_`) summary, or the reverse.
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `assemblysummary/`
+  - `missing_accessions.tsv`: Tab-separated file with the columns `accno` and `reason` for each selected remote genome with no usable row in the assembly summaries. Holds only the header if all were found.
+
+</details>
+
 ### Prokka
 
 [Prokka](https://github.com/tseemann/prokka) identifies ORFs in genomes for which a gff file is not provided and [`--annotator`](https://nf-co.re/magmap/parameters/#annotator) routes to it.

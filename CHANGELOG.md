@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#NN](https://github.com/nf-core/magmap/pull/NN) - Remote genomes selected by Sourmash that are missing from the NCBI assembly summaries, or lack an `ftp_path` there, are now reported with a warning and in `assemblysummary/missing_accessions.tsv`. Before, they were left out of the run without notice. Closes [#263](https://github.com/nf-core/magmap/issues/263) (by @erikrikarddaniel).
+
 ### `Changed`
 
 - [#329](https://github.com/nf-core/magmap/pull/329) - MultiQC now shows the FastQC results of the trimmed reads in a section "FastQC (trimmed)", beside the raw reads in "FastQC (raw)". Before, the report held only the raw reads. Closes [#320](https://github.com/nf-core/magmap/issues/320) (by @erikrikarddaniel).

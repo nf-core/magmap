@@ -144,6 +144,15 @@ workflow SOURMASH {
                 ch_remote_genome_sources.collect()
             )
 
+            ASSEMBLYSUMMARY_FILTER.out.missing
+                .splitCsv(header: true, sep: '\t')
+                .toList()
+                .filter { rows -> rows }
+                .subscribe { rows ->
+                    def shown = rows.take(10).collect { row -> "${row.accno} (${row.reason})" }.join(', ')
+                    log.warn("${rows.size()} selected remote genome(s) have no usable row in the NCBI assembly summaries and are left out: ${shown}${rows.size() > 10 ? ', ...' : ''}. All are listed in assemblysummary/missing_accessions.tsv in the output directory.")
+                }
+
             ch_ncbi_genomeinfo = ASSEMBLYSUMMARY_FILTER.out.tsv
                 .splitCsv(header: true, sep: '\t')
                 .map { row ->
