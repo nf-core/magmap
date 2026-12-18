@@ -37,6 +37,9 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.size() > 8000 },
                 { assert path("${params.outdir}/summary_tables/magmap.genomes2orfs.tsv.gz").linesGzip.size() > 15000 },
                 { assert path("${params.outdir}/summary_tables/magmap.prokka-annotations.tsv.gz").linesGzip.size() > 8000 },
+                // Every selected remote genome is in the summaries, so none is reported missing
+                { assert path("${params.outdir}/assemblysummary/missing_accessions.tsv").readLines() == ['accno\treason'] },
+                { assert !new File("${launchDir}/meta/nextflow.log").text.contains('have no usable row in the NCBI assembly summaries') },
             )
         }
     }
@@ -188,6 +191,31 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/magmap.genome_metadata.tsv.gz").linesGzip.size() == 6 },
                 { assert path("${params.outdir}/sourmash/arc00_remoteidx_00_prefetch.csv.gz").linesGzip.size() > 0 },
                 { assert path("${params.outdir}/sourmash/arc00_remoteidx_01_prefetch.csv.gz").linesGzip.size() > 0 },
+            )
+        }
+    }
+
+    test("selected remote genomes missing from the assembly summaries") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                remote_genome_sources = File.createTempFile('assembly_summary', '.txt').with { f -> f.text = '#assembly_accession\tftp_path\nGCF_999999999.1\thttps://host/GCF_999999999.1_ASM1/\n'; f.absolutePath }
+            }
+        }
+
+        then {
+            def missing = path("${params.outdir}/assemblysummary/missing_accessions.tsv").readLines()
+            assertAll(
+                { assert workflow.success },
+                // The two local genomes are kept, the three selected remote genomes are not in the summary
+                { assert missing[0] == 'accno\treason' },
+                { assert missing.size() == 4 },
+                { assert missing.drop(1).every { l -> l.startsWith('GC') && l.endsWith('\tnot in the assembly summaries') } },
+                { assert path("${params.outdir}/summary_tables/magmap.genome_metadata.tsv.gz").linesGzip.findAll { l -> l.contains('local_') }.size() == 2 },
+                { assert path("${params.outdir}/summary_tables/magmap.genome_metadata.tsv.gz").linesGzip.size() == 3 },
+                { assert workflow.trace.tasks().findAll { t -> t.name.contains('WGET_GENOME') }.size() == 0 },
+                { assert new File("${launchDir}/meta/nextflow.log").text.contains('3 selected remote genome(s) have no usable row in the NCBI assembly summaries') },
             )
         }
     }

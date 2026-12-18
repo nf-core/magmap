@@ -29,8 +29,15 @@ output:
   tsv:
     - ncbi_genomeinfo.tsv:
         type: file
-        description: Tab-separated file with the columns `accno` and `ftp_path`, one row per selected accession found in the summaries
+        description: Tab-separated file with the columns `accno` and `ftp_path`, one row per selected accession found in the summaries with a usable `ftp_path`
         pattern: "ncbi_genomeinfo.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475
+  missing:
+    - missing_accessions.tsv:
+        type: file
+        description: Tab-separated file with the columns `accno` and `reason`, one row per selected accession without a usable `ftp_path`, either absent from the summaries or with an empty or `na` `ftp_path`. Only the header if all were found.
+        pattern: "missing_accessions.tsv"
         ontologies:
           - edam: http://edamontology.org/format_3475
   versions_gawk:

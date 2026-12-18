@@ -130,6 +130,8 @@
                 }
             },
             [
+                "assemblysummary",
+                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/all.genomes.txt",
                 "bbmap/logs",
@@ -218,6 +220,7 @@
                 "summary_tables/magmap.tRNA.counts.tsv.gz"
             ],
             [
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "all.genomes.txt:md5,490ddf3e5f47b0a3a6863f1fcfbf077c",
                 "fastqc_raw-status-check-heatmap.txt:md5,2d048bc683af06a44639099eb03dd92a",
                 "fastqc_raw_per_base_n_content_plot.txt:md5,644236c3a2aa8cac95222c0e60ae368d",
@@ -249,7 +252,7 @@
                 "orf\tftype\tlength\tgene\tec_number\tcog\tproduct"
             ]
         ],
-        "timestamp": "2026-12-17T15:52:38.442677869",
+        "timestamp": "2026-12-18T12:04:00.462401092",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -360,6 +363,8 @@
                 }
             },
             [
+                "assemblysummary",
+                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/arc00.genomes.txt",
                 "bbmap/arc01.genomes.txt",
@@ -437,6 +442,7 @@
                 "summary_tables/magmap.tRNA.counts.tsv.gz"
             ],
             [
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "arc00.genomes.txt:md5,f67f8647d336ef62f8d26dbe162a1fdd",
                 "arc01.genomes.txt:md5,a09e428c97fa6d6f3256c894becb3f39",
                 "arc02.genomes.txt:md5,dcb37b5a2d352f1276b952e93f269ffa",
@@ -478,7 +484,7 @@
                 "orf\tftype\tlength\tgene\tec_number\tcog\tproduct"
             ]
         ],
-        "timestamp": "2026-12-17T15:44:34.067243899",
+        "timestamp": "2026-12-18T11:56:03.415291142",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -612,6 +618,8 @@
                 }
             },
             [
+                "assemblysummary",
+                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/arc00.genomes.txt",
                 "bbmap/arc01.genomes.txt",
@@ -696,6 +704,7 @@
                 "summary_tables/magmap.tRNA.counts.tsv.gz"
             ],
             [
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "arc00.genomes.txt:md5,2d20626da3e56e7f41c8ed13617781b3",
                 "arc01.genomes.txt:md5,775c4b1392064c7a55181061312b8dd7",
                 "arc02.genomes.txt:md5,db3be4a7930d51e5c636de7da06d600d",
@@ -752,7 +761,7 @@
                 "orf\tftype\tlength\tgene\tec_number\tcog\tproduct"
             ]
         ],
-        "timestamp": "2026-12-17T15:28:59.111410636",
+        "timestamp": "2026-12-18T11:40:53.443759257",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -889,6 +898,8 @@
                 }
             },
             [
+                "assemblysummary",
+                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/all.genomes.txt",
                 "bbmap/logs",
@@ -971,6 +982,7 @@
                 "summary_tables/magmap.tRNA.counts.tsv.gz"
             ],
             [
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "all.genomes.txt:md5,490ddf3e5f47b0a3a6863f1fcfbf077c",
                 "fastqc_raw-status-check-heatmap.txt:md5,2d048bc683af06a44639099eb03dd92a",
                 "fastqc_raw_per_base_n_content_plot.txt:md5,644236c3a2aa8cac95222c0e60ae368d",
@@ -1005,7 +1017,7 @@
                 "orf\tftype\tlength\tgene\tec_number\tcog\tproduct"
             ]
         ],
-        "timestamp": "2026-12-17T15:20:46.14678988",
+        "timestamp": "2026-12-18T11:32:30.910437811",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -1119,6 +1131,8 @@
                 }
             },
             [
+                "assemblysummary",
+                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/all.genomes.txt",
                 "bbmap/logs",
@@ -1194,6 +1208,7 @@
                 "summary_tables/magmap.tRNA.counts.tsv.gz"
             ],
             [
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "all.genomes.txt:md5,59212416cfaf722dad2e0fb30852298f",
                 "fastqc_raw-status-check-heatmap.txt:md5,2d048bc683af06a44639099eb03dd92a",
                 "fastqc_raw_per_base_n_content_plot.txt:md5,644236c3a2aa8cac95222c0e60ae368d",
@@ -1225,7 +1240,7 @@
                 "orf\tftype\tlength\tgene\tec_number\tcog\tproduct"
             ]
         ],
-        "timestamp": "2026-12-17T15:36:53.149279918",
+        "timestamp": "2026-12-18T11:48:30.949427775",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
