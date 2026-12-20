@@ -1,9 +1,9 @@
 nextflow_process {
 
     name "Test DUCKDB_TABLE2PARQUET with the pipeline's modules.config"
-    script "../../modules/nf-core/duckdb/table2parquet/main.nf"
+    script "../modules/nf-core/duckdb/table2parquet/main.nf"
     process "DUCKDB_TABLE2PARQUET"
-    config "../../conf/modules.config"
+    config "../conf/modules.config"
 
     tag "modules"
     tag "duckdb/table2parquet"
@@ -40,6 +40,7 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.parquet[0][1].toString().endsWith('na.parquet') },
                 { assert path(process.out.parquet[0][1].toString()).size() > 0 },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
             )
         }
     }
@@ -68,6 +69,7 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert !new String(new File(process.out.parquet[0][1].toString()).bytes, 'ISO-8859-1').contains('NA') },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
             )
         }
     }

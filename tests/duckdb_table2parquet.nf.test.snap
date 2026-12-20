@@ -1,0 +1,54 @@
+{
+    "NA beyond the type-detection sample does not fail the conversion": {
+        "content": [
+            {
+                "parquet": [
+                    [
+                        {
+                            "id": "na"
+                        },
+                        "na.parquet:md5,09872814cab3980827144bdf38d3d810"
+                    ]
+                ],
+                "versions_duckdb": [
+                    [
+                        "DUCKDB_TABLE2PARQUET",
+                        "duckdb",
+                        "1.5.5"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-18T14:54:02.208263305",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "NA in the first rows keeps a numeric column numeric": {
+        "content": [
+            {
+                "parquet": [
+                    [
+                        {
+                            "id": "early_na"
+                        },
+                        "early_na.parquet:md5,e62ef13355bed47870962bbdafa6f215"
+                    ]
+                ],
+                "versions_duckdb": [
+                    [
+                        "DUCKDB_TABLE2PARQUET",
+                        "duckdb",
+                        "1.5.5"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-18T14:53:45.476275879",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

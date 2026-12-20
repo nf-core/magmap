@@ -8,6 +8,9 @@ lint:
   nextflow_config:
     - config_defaults:
         - params.ncbi_genome_infos
+  nf_test_content:
+    # process test: versions are in the snapshot of the outputs, not in a versions.yml file
+    - tests/duckdb_table2parquet.nf.test
 nf_core_version: 4.2.2
 repository_type: pipeline
 template:
