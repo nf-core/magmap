@@ -126,8 +126,6 @@
                 }
             },
             [
-                "assemblysummary",
-                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/all.genomes.txt",
                 "bbmap/logs",
@@ -185,6 +183,8 @@
                 "samtools/arc02.flagstat",
                 "samtools/arc02.idxstats",
                 "samtools/arc02.stats",
+                "sourmash",
+                "sourmash/missing_accessions.tsv",
                 "summary_tables",
                 "summary_tables/magmap.CDS.counts.tsv.gz",
                 "summary_tables/magmap.genome_metadata.tsv.gz",
@@ -194,7 +194,6 @@
                 "summary_tables/magmap.prokka-annotations.tsv.gz"
             ],
             [
-                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "all.genomes.txt:md5,59212416cfaf722dad2e0fb30852298f",
                 "fastqc_raw-status-check-heatmap.txt:md5,2d048bc683af06a44639099eb03dd92a",
                 "fastqc_raw_per_base_n_content_plot.txt:md5,644236c3a2aa8cac95222c0e60ae368d",
@@ -207,7 +206,8 @@
                 "multiqc_citations.txt:md5,31ebda00f4c076224028ba5760113b5f",
                 "multiqc_fastqc_fastqc_raw.txt:md5,9aa71633288bf0af3b206bfc4e310b9b",
                 "multiqc_genome_selection.txt:md5,9c60cc58c7947ca4b3ea3ecdf576566c",
-                "magmap.proteins.faa.gz:md5,8ae424e881f890a1ae0aa42c9ebd708c"
+                "magmap.proteins.faa.gz:md5,8ae424e881f890a1ae0aa42c9ebd708c",
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd"
             ],
             [
                 "sample\tn_post_trimming\tidxs_n_mapped\tidxs_n_unmapped\tCDS\tUnassigned_Ambiguity\tUnassigned_NoFeatures"
@@ -230,7 +230,7 @@
             ],
             1
         ],
-        "timestamp": "2026-12-18T12:42:13.667326937",
+        "timestamp": "2026-12-20T09:35:08.155545747",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -360,8 +360,6 @@
                 }
             },
             [
-                "assemblysummary",
-                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/arc00.genomes.txt",
                 "bbmap/arc01.genomes.txt",
@@ -421,6 +419,8 @@
                 "samtools/arc02.flagstat",
                 "samtools/arc02.idxstats",
                 "samtools/arc02.stats",
+                "sourmash",
+                "sourmash/missing_accessions.tsv",
                 "summary_tables",
                 "summary_tables/magmap.CDS.counts.tsv.gz",
                 "summary_tables/magmap.genome_metadata.tsv.gz",
@@ -430,7 +430,6 @@
                 "summary_tables/magmap.prokka-annotations.tsv.gz"
             ],
             [
-                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "arc00.genomes.txt:md5,f67f8647d336ef62f8d26dbe162a1fdd",
                 "arc01.genomes.txt:md5,a09e428c97fa6d6f3256c894becb3f39",
                 "arc02.genomes.txt:md5,dcb37b5a2d352f1276b952e93f269ffa",
@@ -445,7 +444,8 @@
                 "multiqc_citations.txt:md5,31ebda00f4c076224028ba5760113b5f",
                 "multiqc_fastqc_fastqc_raw.txt:md5,9aa71633288bf0af3b206bfc4e310b9b",
                 "multiqc_genome_selection.txt:md5,3e9c9004b3067ba0cb71f8cd9b413ddd",
-                "magmap.proteins.faa.gz:md5,8ae424e881f890a1ae0aa42c9ebd708c"
+                "magmap.proteins.faa.gz:md5,8ae424e881f890a1ae0aa42c9ebd708c",
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd"
             ],
             [
                 "sample\tn_post_trimming\tidxs_n_mapped\tidxs_n_unmapped\tCDS\tUnassigned_Ambiguity\tUnassigned_NoFeatures"
@@ -490,7 +490,7 @@
             ],
             1
         ],
-        "timestamp": "2026-12-18T12:50:08.324774609",
+        "timestamp": "2026-12-20T09:44:07.936815743",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -631,8 +631,6 @@
                 }
             },
             [
-                "assemblysummary",
-                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/arc00.genomes.txt",
                 "bbmap/arc01.genomes.txt",
@@ -692,6 +690,8 @@
                 "samtools/arc02.flagstat",
                 "samtools/arc02.idxstats",
                 "samtools/arc02.stats",
+                "sourmash",
+                "sourmash/missing_accessions.tsv",
                 "summary_tables",
                 "summary_tables/magmap.CDS.counts.tsv.gz",
                 "summary_tables/magmap.genome_metadata.tsv.gz",
@@ -701,7 +701,6 @@
                 "summary_tables/magmap.prokka-annotations.tsv.gz"
             ],
             [
-                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "arc00.genomes.txt:md5,d43664f0f969e5778da44b4f6e7e7a89",
                 "arc01.genomes.txt:md5,81a840a694eacfeb21e04acfe66c03ef",
                 "arc02.genomes.txt:md5,919cc246c0db6ddc8f6e87bc7198cff3",
@@ -716,7 +715,8 @@
                 "multiqc_citations.txt:md5,31ebda00f4c076224028ba5760113b5f",
                 "multiqc_fastqc_fastqc_raw.txt:md5,9aa71633288bf0af3b206bfc4e310b9b",
                 "multiqc_genome_selection.txt:md5,593916795e7f1d3c772f8fa2306ca9c3",
-                "magmap.proteins.faa.gz:md5,b4e08876f0bcb6895921efff2833d9f9"
+                "magmap.proteins.faa.gz:md5,b4e08876f0bcb6895921efff2833d9f9",
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd"
             ],
             [
                 "sample\tn_post_trimming\tidxs_n_mapped\tidxs_n_unmapped\tCDS\tUnassigned_Ambiguity\tUnassigned_NoFeatures"
@@ -762,7 +762,7 @@
             ],
             1
         ],
-        "timestamp": "2026-12-18T12:34:19.68181207",
+        "timestamp": "2026-12-20T09:17:29.720192035",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -906,8 +906,6 @@
                 }
             },
             [
-                "assemblysummary",
-                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/all.genomes.txt",
                 "bbmap/logs",
@@ -965,6 +963,8 @@
                 "samtools/arc02.flagstat",
                 "samtools/arc02.idxstats",
                 "samtools/arc02.stats",
+                "sourmash",
+                "sourmash/missing_accessions.tsv",
                 "summary_tables",
                 "summary_tables/magmap.CDS.counts.tsv.gz",
                 "summary_tables/magmap.genome_metadata.tsv.gz",
@@ -974,7 +974,6 @@
                 "summary_tables/magmap.prokka-annotations.tsv.gz"
             ],
             [
-                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "all.genomes.txt:md5,671d0ddcbcab7f53dad15a0188b72710",
                 "fastqc_raw-status-check-heatmap.txt:md5,2d048bc683af06a44639099eb03dd92a",
                 "fastqc_raw_per_base_n_content_plot.txt:md5,644236c3a2aa8cac95222c0e60ae368d",
@@ -987,7 +986,8 @@
                 "multiqc_citations.txt:md5,31ebda00f4c076224028ba5760113b5f",
                 "multiqc_fastqc_fastqc_raw.txt:md5,9aa71633288bf0af3b206bfc4e310b9b",
                 "multiqc_genome_selection.txt:md5,363b85ce65173237c415607b7a791511",
-                "magmap.proteins.faa.gz:md5,f669263f7e72259f79e9caed442cc139"
+                "magmap.proteins.faa.gz:md5,f669263f7e72259f79e9caed442cc139",
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd"
             ],
             [
                 "sample\tn_post_trimming\tidxs_n_mapped\tidxs_n_unmapped\tCDS\tUnassigned_Ambiguity\tUnassigned_NoFeatures"
@@ -1010,7 +1010,7 @@
             ],
             1
         ],
-        "timestamp": "2026-12-18T12:13:39.309225416",
+        "timestamp": "2026-12-20T08:37:32.976117826",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -1154,8 +1154,6 @@
                 }
             },
             [
-                "assemblysummary",
-                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/all.genomes.txt",
                 "bbmap/logs",
@@ -1213,6 +1211,8 @@
                 "samtools/arc02.flagstat",
                 "samtools/arc02.idxstats",
                 "samtools/arc02.stats",
+                "sourmash",
+                "sourmash/missing_accessions.tsv",
                 "summary_tables",
                 "summary_tables/magmap.CDS.counts.tsv.gz",
                 "summary_tables/magmap.genome_metadata.tsv.gz",
@@ -1222,7 +1222,6 @@
                 "summary_tables/magmap.prokka-annotations.tsv.gz"
             ],
             [
-                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "all.genomes.txt:md5,919cc246c0db6ddc8f6e87bc7198cff3",
                 "fastqc_raw-status-check-heatmap.txt:md5,2d048bc683af06a44639099eb03dd92a",
                 "fastqc_raw_per_base_n_content_plot.txt:md5,644236c3a2aa8cac95222c0e60ae368d",
@@ -1235,7 +1234,8 @@
                 "multiqc_citations.txt:md5,31ebda00f4c076224028ba5760113b5f",
                 "multiqc_fastqc_fastqc_raw.txt:md5,9aa71633288bf0af3b206bfc4e310b9b",
                 "multiqc_genome_selection.txt:md5,96f8bcbd23f6b0055d7e04e9c8220e0e",
-                "magmap.proteins.faa.gz:md5,b4e08876f0bcb6895921efff2833d9f9"
+                "magmap.proteins.faa.gz:md5,b4e08876f0bcb6895921efff2833d9f9",
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd"
             ],
             [
                 "sample\tn_post_trimming\tidxs_n_mapped\tidxs_n_unmapped\tCDS\tUnassigned_Ambiguity\tUnassigned_NoFeatures"
@@ -1258,7 +1258,7 @@
             ],
             1
         ],
-        "timestamp": "2026-12-18T12:27:24.438322685",
+        "timestamp": "2026-12-20T09:03:14.373760458",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -1399,8 +1399,6 @@
                 }
             },
             [
-                "assemblysummary",
-                "assemblysummary/missing_accessions.tsv",
                 "bbmap",
                 "bbmap/arc00.genomes.txt",
                 "bbmap/arc01.genomes.txt",
@@ -1460,6 +1458,8 @@
                 "samtools/arc02.flagstat",
                 "samtools/arc02.idxstats",
                 "samtools/arc02.stats",
+                "sourmash",
+                "sourmash/missing_accessions.tsv",
                 "summary_tables",
                 "summary_tables/magmap.CDS.counts.tsv.gz",
                 "summary_tables/magmap.genome_metadata.tsv.gz",
@@ -1469,7 +1469,6 @@
                 "summary_tables/magmap.prokka-annotations.tsv.gz"
             ],
             [
-                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd",
                 "arc00.genomes.txt:md5,671d0ddcbcab7f53dad15a0188b72710",
                 "arc01.genomes.txt:md5,75c151419492772a34fb5a46d162817f",
                 "arc02.genomes.txt:md5,671d0ddcbcab7f53dad15a0188b72710",
@@ -1484,7 +1483,8 @@
                 "multiqc_citations.txt:md5,31ebda00f4c076224028ba5760113b5f",
                 "multiqc_fastqc_fastqc_raw.txt:md5,9aa71633288bf0af3b206bfc4e310b9b",
                 "multiqc_genome_selection.txt:md5,e01ac7cf3a1a5d6d922c88856fe6d184",
-                "magmap.proteins.faa.gz:md5,f669263f7e72259f79e9caed442cc139"
+                "magmap.proteins.faa.gz:md5,f669263f7e72259f79e9caed442cc139",
+                "missing_accessions.tsv:md5,e83fbe1eef48067fc4b9b18f19141cdd"
             ],
             [
                 "sample\tn_post_trimming\tidxs_n_mapped\tidxs_n_unmapped\tCDS\tUnassigned_Ambiguity\tUnassigned_NoFeatures"
@@ -1531,7 +1531,7 @@
             ],
             1
         ],
-        "timestamp": "2026-12-18T12:20:14.915007635",
+        "timestamp": "2026-12-20T08:51:24.740688069",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
