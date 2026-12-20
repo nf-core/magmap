@@ -23,8 +23,8 @@ process CHECK_DUPLICATES {
     outfile = "${prefix}.genomes_with_duplicates.txt"
 
     """
-    zgrep -h '>' $fnas | sed 's/>//' | sort | uniq -d > dupl_contig_names.txt
-    zgrep -l -F -f dupl_contig_names.txt $fnas | sed 's:contigs/::' | sort -u > ${outfile} || touch ${outfile}
+    zgrep -h '>' $fnas | sort | uniq -d > dupl_contig_names.txt
+    zgrep -l -x -F -f dupl_contig_names.txt $fnas | sed 's:contigs/::' | sort -u > ${outfile} || touch ${outfile}
     cat ${outfile}
     """
 

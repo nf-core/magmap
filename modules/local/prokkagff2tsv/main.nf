@@ -34,7 +34,8 @@ process PROKKAGFF2TSV {
     dir.create('${prefix}')
 
     fread(
-        cmd = "zgrep -P '\\t' $gff",
+        cmd = "zgrep -P '^[^#].*\\t' $gff",
+        header = FALSE,
         col.names = c('contig', 'gene_caller', 'feature', 'start', 'end', 'a', 'strand', 'b', 'c')
     ) %>%
         separate_rows(c, sep = ';') %>%

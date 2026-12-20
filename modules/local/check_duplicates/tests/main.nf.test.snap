@@ -1,0 +1,50 @@
+{
+    "no shared contig names": {
+        "content": [
+            {
+                "duplicate_genomes": [
+                    
+                ],
+                "genomes_with_duplicates": [
+                    "genomes.genomes_with_duplicates.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "versions_zgrep": [
+                    [
+                        "CHECK_DUPLICATES",
+                        "zgrep",
+                        "1.5"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T15:38:46.063220832",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "only genomes sharing a whole contig name are reported": {
+        "content": [
+            {
+                "duplicate_genomes": [
+                    "a.fna.gz\nb.fna.gz\n"
+                ],
+                "genomes_with_duplicates": [
+                    "genomes.genomes_with_duplicates.txt:md5,9b838ea0be7c9e0b9508b69a2bfd2def"
+                ],
+                "versions_zgrep": [
+                    [
+                        "CHECK_DUPLICATES",
+                        "zgrep",
+                        "1.5"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T15:38:30.112064476",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

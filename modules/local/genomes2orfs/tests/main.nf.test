@@ -1,0 +1,45 @@
+nextflow_process {
+
+    name "Test Process GENOMES2ORFS"
+    script "../main.nf"
+    process "GENOMES2ORFS"
+
+    tag "modules"
+    tag "modules_local"
+    tag "genomes2orfs"
+
+    test("whole feature ids from Prokka and Bakta gff files") {
+
+        when {
+            process {
+                """
+                def prokka = file("\${workDir}/GCF_000001.1_ASM1.gff.gz")
+                prokka.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
+                    '##gff-version 3\\n' +
+                    'gnl|X|PNONOEPC_1\\tprokka\\tgene\\t8071\\t8889\\t.\\t+\\t.\\tID=PNONOEPC_00007_gene;locus_tag=PNONOEPC_00007\\n' +
+                    'gnl|X|PNONOEPC_1\\tProdigal:v2.6\\tCDS\\t8071\\t8889\\t.\\t+\\t0\\tID=PNONOEPC_00007;Parent=PNONOEPC_00007_gene;locus_tag=PNONOEPC_00007;protein_id=gnl|X|PNONOEPC_00007\\n' +
+                    '##FASTA\\n>gnl|X|PNONOEPC_1\\nACGTACGT\\n'
+                } }
+                def bakta = file("\${workDir}/local_bakta.gff")
+                bakta.text = 'ABB2002FA0CAC7341A13_1\\tPyrodigal\\tCDS\\t9574\\t10110\\t.\\t+\\t0\\tID=ABB2002FA0CAC7341A13_00015;Name=hypothetical protein\\n' +
+                    'contig_1\\tother\\tCDS\\t1\\t90\\t.\\t+\\t0\\tID=cds-WP_000001.1\\r\\n'
+                input[0] = [ [ id: 'genomes' ], [ prokka, bakta ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.genomes2orfs[0][1]).linesGzip == [
+                    'accno\tgenome\torf',
+                    'GCF_000001.1\tGCF_000001.1_ASM1\tPNONOEPC_00007_gene',
+                    'GCF_000001.1\tGCF_000001.1_ASM1\tPNONOEPC_00007',
+                    'local_bakta\tlocal_bakta\tABB2002FA0CAC7341A13_00015',
+                    'local_bakta\tlocal_bakta\tcds-WP_000001.1'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}
