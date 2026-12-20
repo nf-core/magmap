@@ -37,6 +37,9 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.size() > 8000 },
                 { assert path("${params.outdir}/summary_tables/magmap.genomes2orfs.tsv.gz").linesGzip.size() > 15000 },
                 { assert path("${params.outdir}/summary_tables/magmap.prokka-annotations.tsv.gz").linesGzip.size() > 8000 },
+                // Every selected remote genome is in the summaries and downloads, so none is reported missing
+                { assert path("${params.outdir}/sourmash/missing_accessions.tsv").readLines() == ['accno\treason'] },
+                { assert !new File("${launchDir}/meta/nextflow.log").text.contains('selected remote genome(s) are left out') },
             )
         }
     }
@@ -188,6 +191,38 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/magmap.genome_metadata.tsv.gz").linesGzip.size() == 6 },
                 { assert path("${params.outdir}/sourmash/arc00_remoteidx_00_prefetch.csv.gz").linesGzip.size() > 0 },
                 { assert path("${params.outdir}/sourmash/arc00_remoteidx_01_prefetch.csv.gz").linesGzip.size() > 0 },
+            )
+        }
+    }
+
+    test("selected remote genomes missing from the assembly summaries or failing to download") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                // Of the three selected remote genomes, one is also a --genomeinfo genome, so it is in the results,
+                // and one has a row, twice, with an ftp_path that does not exist (HTTP 404, which wget does not retry)
+                genomeinfo = File.createTempFile('genomes', '.csv').with { f ->
+                    def testdata = 'https://raw.githubusercontent.com/nf-core/test-datasets/magmap/testdata'
+                    f.text = 'accno,genome_fna,genome_gff\n' +
+                        "GCF_022064045.1,${testdata}/local_GCF_004323575.1.fna.gz,${testdata}/local_GCF_004323575.1.gff.gz\n" +
+                        "local_GCA_023269755.1,${testdata}/local_GCA_023269755.1.fna.gz,${testdata}/local_GCA_023269755.1.gff.gz\n"
+                    f.absolutePath
+                }
+                remote_genome_sources = File.createTempFile('assembly_summary', '.txt').with { f -> f.text = '#assembly_accession\tftp_path\n' + 'GCF_000011125.1\thttps://raw.githubusercontent.com/nf-core/test-datasets/magmap/testdata/no_such_genome/GCF_000011125.1_ASM1112v1/\n' * 2; f.absolutePath }
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert path("${params.outdir}/sourmash/missing_accessions.tsv").readLines() == [
+                    'accno\treason',
+                    'GCF_000011125.1\tdownload failed',
+                    'GCF_030186535.1\tnot in the assembly summaries'
+                ] },
+                { assert path("${params.outdir}/summary_tables/magmap.genome_metadata.tsv.gz").linesGzip.size() == 3 },
+                { assert new File("${launchDir}/meta/nextflow.log").text.contains('2 selected remote genome(s) are left out') },
             )
         }
     }

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#331](https://github.com/nf-core/magmap/pull/331) - Remote genomes selected by Sourmash that are missing from the NCBI assembly summaries, lack an `ftp_path` there or fail to download are now reported with a warning and in `sourmash/missing_accessions.tsv`. Before, they were left out of the run without notice. Closes [#263](https://github.com/nf-core/magmap/issues/263) (by @erikrikarddaniel).
+
 ### `Changed`
 
 - [#330](https://github.com/nf-core/magmap/pull/330) - Memory use for `summary_tables/magmap.overall_stats.tsv.gz` no longer grows with the size of the counts table (by @erikrikarddaniel)

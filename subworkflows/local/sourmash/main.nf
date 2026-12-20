@@ -24,6 +24,7 @@ workflow SOURMASH {
         ch_checkm_metadata          // CheckM/CheckM2 output files, used to resolve local genome completeness/contamination
         ksize                       // K-mer size to use: val(odd_int)
         skip_sourmash               // Boolean that controls whether user-provided genomes are sketched, indexed and used in gathering genomes
+        outdir                      // String: output directory
 
     main:
         ch_sample_sigs = channel.empty()
@@ -163,6 +164,35 @@ workflow SOURMASH {
                     )
                     .map { genome -> [ [ id: genome[1].accno ], genome[1].genome_fna ] }
             )
+
+            // WGET_GENOME ignores a download that keeps failing, so compare what was asked for with what arrived.
+            // unique(): an accession found in two summaries has two rows, which the join would count as one failure.
+            ch_failed_downloads = ch_ncbi_genomeinfo
+                .map { genome -> [ genome.accno, true ] }
+                .unique()
+                .join(WGET_GENOME.out.outfile.map { meta, _fna -> [ meta.id, true ] }, remainder: true)
+                .filter { row -> !row[2] }
+                .map { row -> [ accno: row[0], reason: 'download failed' ] }
+
+            // An index can hit a --genomeinfo genome too. That one is in the results although there is nothing to fetch.
+            ch_missing_genomes = ASSEMBLYSUMMARY_FILTER.out.missing
+                .splitCsv(header: true, sep: '\t')
+                .mix(ch_failed_downloads)
+                .combine(ch_joint_user_genomes_kept.map { g -> g.accno }.toList().map { accnos -> [ accnos.toSet() ] })
+                .filter { row, local_accnos -> !(row.accno in local_accnos) }
+                .map { row, _local_accnos -> row }
+                .toList()
+
+            ch_missing_genomes
+                .map { rows -> ([ 'accno\treason' ] + rows.collect { row -> "${row.accno}\t${row.reason}" }.sort()).join('\n') + '\n' }
+                .collectFile(name: 'missing_accessions.tsv', storeDir: "${outdir}/sourmash")
+
+            ch_missing_genomes
+                .filter { rows -> rows }
+                .subscribe { rows ->
+                    def shown = rows.take(10).collect { row -> "${row.accno} (${row.reason})" }.join(', ')
+                    log.warn("${rows.size()} selected remote genome(s) are left out: ${shown}${rows.size() > 10 ? ', ...' : ''}. All are listed in sourmash/missing_accessions.tsv in the output directory.")
+                }
 
             // Make a cartesian product of samples and the (possibly species-filtered) user
             // genomes, i.e. surviving user genomes are provided to all samples

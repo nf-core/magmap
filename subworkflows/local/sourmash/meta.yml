@@ -57,6 +57,10 @@ input:
       description: |
         Do not filter the user provided genomes with Sourmash
         Structure: val(boolean)
+  - outdir:
+      description: |
+        Output directory, for the list of selected remote genomes that are left out
+        Structure: val(string)
 output:
   - joint_filtered_genomes:
       description: |
