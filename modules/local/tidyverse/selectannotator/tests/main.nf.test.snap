@@ -1,0 +1,71 @@
+{
+    "bakta_all sends every genome to Bakta": {
+        "content": [
+            {
+                "bakta_accessions": [
+                    "magmap.bakta_accessions.txt:md5,9b617274f302ef108bfb645a62695688"
+                ],
+                "prokka_accessions": [
+                    "magmap.prokka_accessions.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "unclassified_accessions": [
+                    "magmap.unclassified_accessions.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "versions": [
+                    "versions.yml:md5,6a0f65ffd97395fd3785eb5cb6ec71c9"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:44:47.629232326",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "bakta_supported_only sends Bacteria to Bakta, the rest to Prokka and reports genomes without a domain": {
+        "content": [
+            {
+                "bakta_accessions": [
+                    "magmap.bakta_accessions.txt:md5,f52aa08afe09b3b33964e611099b2428"
+                ],
+                "prokka_accessions": [
+                    "magmap.prokka_accessions.txt:md5,42160accb27a94964372f1f3b5535795"
+                ],
+                "unclassified_accessions": [
+                    "magmap.unclassified_accessions.txt:md5,89f579e8e7ebf6fb8d65842c3fa0c00f"
+                ],
+                "versions": [
+                    "versions.yml:md5,6a0f65ffd97395fd3785eb5cb6ec71c9"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:45:05.310960407",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "prokka sends every genome to Prokka": {
+        "content": [
+            {
+                "bakta_accessions": [
+                    "magmap.bakta_accessions.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "prokka_accessions": [
+                    "magmap.prokka_accessions.txt:md5,9b617274f302ef108bfb645a62695688"
+                ],
+                "unclassified_accessions": [
+                    "magmap.unclassified_accessions.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "versions": [
+                    "versions.yml:md5,6a0f65ffd97395fd3785eb5cb6ec71c9"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:44:27.738082541",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

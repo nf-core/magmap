@@ -1,0 +1,43 @@
+nextflow_process {
+
+    name "Test Process CAT_MANY"
+    script "../main.nf"
+    process "CAT_MANY"
+
+    tag "modules"
+    tag "modules_local"
+    tag "cat"
+    tag "cat/many"
+
+    test("gzipped and plain files are concatenated in file name order into one gzipped file") {
+
+        when {
+            process {
+                """
+                def a = file("\${workDir}/a.gff.gz")
+                a.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
+                    'contig_1\\tprokka\\tCDS\\t1\\t90\\t.\\t+\\t0\\tID=A_00001\\n' } }
+                def b = file("\${workDir}/b.gff")
+                b.text = 'contig_1\\tother\\tCDS\\t100\\t190\\t.\\t-\\t0\\tID=B_00001\\n'
+                def c = file("\${workDir}/c.gff.gz")
+                c.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
+                    'contig_2\\tprokka\\tCDS\\t5\\t95\\t.\\t+\\t0\\tID=C_00001\\n' } }
+                input[0] = [ id: 'genomes' ]
+                input[1] = [ c, a, b ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.concatenated_files[0][1]).linesGzip == [
+                    'contig_1\tprokka\tCDS\t1\t90\t.\t+\t0\tID=A_00001',
+                    'contig_1\tother\tCDS\t100\t190\t.\t-\t0\tID=B_00001',
+                    'contig_2\tprokka\tCDS\t5\t95\t.\t+\t0\tID=C_00001'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

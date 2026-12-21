@@ -1,0 +1,24 @@
+{
+    "genome accession and name are put in front of ranked hits, unknown ORFs are kept": {
+        "content": [
+            {
+                "hmmrank": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "magmap.hmmrank.tsv.gz:md5,a2ed898b048bf0fc9f6b9f323f05d039"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d94d4523af093ea72f1314e1f65aadbb"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:44:09.163986834",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

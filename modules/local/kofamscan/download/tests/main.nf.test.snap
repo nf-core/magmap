@@ -1,0 +1,16 @@
+{
+    "ko_list is unzipped and the profiles are unpacked into a directory": {
+        "content": [
+            "ko_list:md5,fd5e29e6858d178be6138af007498672",
+            [
+                "K00001.hmm",
+                "prokaryote.hal"
+            ]
+        ],
+        "timestamp": "2026-12-21T15:48:23.227582298",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}
