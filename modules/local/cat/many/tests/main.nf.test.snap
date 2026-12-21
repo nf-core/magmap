@@ -1,0 +1,28 @@
+{
+    "gzipped and plain files are concatenated in file name order into one gzipped file": {
+        "content": [
+            {
+                "concatenated_files": [
+                    [
+                        {
+                            "id": "genomes"
+                        },
+                        "genomes.gz:md5,58d6344e403b3cfba0a42a707936387c"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "CAT_MANY",
+                        "pigz",
+                        "2.6"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:47:40.943270198",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

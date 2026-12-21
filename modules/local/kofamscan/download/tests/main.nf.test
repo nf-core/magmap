@@ -1,0 +1,45 @@
+nextflow_process {
+
+    name "Test Process KOFAMSCAN_DOWNLOAD"
+    script "../main.nf"
+    process "KOFAMSCAN_DOWNLOAD"
+
+    tag "modules"
+    tag "modules_local"
+    tag "kofamscan"
+    tag "kofamscan/download"
+
+    test("ko_list is unzipped and the profiles are unpacked into a directory") {
+
+        when {
+            process {
+                """
+                def ko_list = file("\${workDir}/ko_list.gz")
+                ko_list.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
+                    'knum\\tthreshold\\tscore_type\\tprofile_type\\tF-measure\\tnseq\\tnseq_used\\talen\\tmlen\\teff_nseq\\tre/pos\\tdefinition\\n' +
+                    'K00001\\t328.57\\tdomain\\tall\\t0.2\\t2\\t2\\t100\\t100\\t1.0\\t0.59\\talcohol dehydrogenase\\n'
+                } }
+                def src = file("\${workDir}/src/profiles")
+                src.mkdirs()
+                new File(src.toString(), 'K00001.hmm').text = 'HMMER3/f\\nNAME  K00001\\n//\\n'
+                new File(src.toString(), 'prokaryote.hal').text = 'K00001.hmm\\n'
+                def profiles = file("\${workDir}/profiles.tar.gz")
+                def tar = new ProcessBuilder('tar', '-czf', profiles.toString(), '-C', src.parent.toString(), 'profiles').start()
+                assert tar.waitFor() == 0
+                input[0] = ko_list
+                input[1] = profiles
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.ko_list[0]).readLines().collect { l -> l.split('\t')[0] } == ['knum', 'K00001'] },
+                { assert file(process.out.koprofiles[0]).isDirectory() },
+                { assert file(process.out.koprofiles[0]).list().sort() == ['K00001.hmm', 'prokaryote.hal'] },
+                { assert snapshot(path(process.out.ko_list[0]), file(process.out.koprofiles[0]).list().sort()).match() }
+            )
+        }
+    }
+}

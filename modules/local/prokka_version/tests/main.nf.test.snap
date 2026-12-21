@@ -1,0 +1,20 @@
+{
+    "reports the Prokka version": {
+        "content": [
+            {
+                "versions_prokka": [
+                    [
+                        "PROKKA_VERSION",
+                        "prokka",
+                        "1.15.6"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:47:59.722623341",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

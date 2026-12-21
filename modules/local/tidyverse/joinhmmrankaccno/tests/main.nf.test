@@ -1,0 +1,52 @@
+nextflow_process {
+
+    name "Test Process TIDYVERSE_JOINHMMRANKACCNO"
+    script "../main.nf"
+    process "TIDYVERSE_JOINHMMRANKACCNO"
+
+    tag "modules"
+    tag "modules_local"
+    tag "tidyverse"
+    tag "tidyverse/joinhmmrankaccno"
+
+    test("genome accession and name are put in front of ranked hits, unknown ORFs are kept") {
+
+        when {
+            process {
+                """
+                def hmmrank = file("\${workDir}/test.hmmrank.tsv.gz")
+                hmmrank.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
+                    'profile\\taccno\\tprofile_desc\\tevalue\\tscore\\trank\\n' +
+                    'PF00154\\tFEPJFJGK_00020\\tRecA_N\\t4.3e-134\\t440.5\\t1\\n' +
+                    'PF00009\\tFEPJFJGK_00128\\tGTP_EFTU\\t1e-64\\t212.2\\t1\\n' +
+                    'PF00006\\tPNONOEPC_00007\\tATP-synt_ab\\t0.0018\\t12.5\\t1\\n' +
+                    'PF00009\\tNOSUCHORF_00001\\tGTP_EFTU\\t0.032\\t8.4\\t2\\n'
+                } }
+                def g2ids = file("\${workDir}/genomes2orfs.tsv.gz")
+                g2ids.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
+                    'accno\\tgenome\\torf\\n' +
+                    'GCA_002688505.1\\tGCA_002688505.1_ASM268850v1_genomic\\tFEPJFJGK_00020\\n' +
+                    'GCA_002688505.1\\tGCA_002688505.1_ASM268850v1_genomic\\tFEPJFJGK_00128\\n' +
+                    'GCF_000001.1\\tGCF_000001.1_ASM1\\tPNONOEPC_00007\\n'
+                } }
+                input[0] = [ [ id: 'test' ], hmmrank ]
+                input[1] = g2ids
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.hmmrank[0][1]).linesGzip == [
+                    'accno\tgenome\torf\tprofile\tprofile_desc\tevalue\tscore\trank',
+                    'GCA_002688505.1\tGCA_002688505.1_ASM268850v1_genomic\tFEPJFJGK_00020\tPF00154\tRecA_N\t4.3e-134\t440.5\t1',
+                    'GCA_002688505.1\tGCA_002688505.1_ASM268850v1_genomic\tFEPJFJGK_00128\tPF00009\tGTP_EFTU\t1e-64\t212.2\t1',
+                    'GCF_000001.1\tGCF_000001.1_ASM1\tPNONOEPC_00007\tPF00006\tATP-synt_ab\t0.0018\t12.5\t1',
+                    'NA\tNA\tNOSUCHORF_00001\tPF00009\tGTP_EFTU\t0.032\t8.4\t2'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

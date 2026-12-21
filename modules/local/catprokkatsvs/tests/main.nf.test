@@ -1,0 +1,45 @@
+nextflow_process {
+
+    name "Test Process CATPROKKATSVS"
+    script "../main.nf"
+    process "CATPROKKATSVS"
+
+    tag "modules"
+    tag "modules_local"
+    tag "catprokkatsvs"
+
+    test("annotation tables are concatenated without their headers and gene rows") {
+
+        when {
+            process {
+                """
+                def header = 'locus_tag\\tftype\\tlength\\tgene\\tec_number\\tcog\\tproduct\\n'
+                def a = file("\${workDir}/a.tsv.gz")
+                def b = file("\${workDir}/b.tsv.gz")
+                a.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << header +
+                        'A_00001\\tCDS\\t819\\tlsrF\\t2.3.1.245\\tCOG1830\\tthiolase\\n' +
+                        'A_00001_gene\\tgene\\t819\\tlsrF\\tNA\\tNA\\tNA\\n' } }
+                b.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << header +
+                        'B_00001\\tCDS\\t300\\tNA\\tNA\\tNA\\tgene transfer agent protein\\n' +
+                        'B_00002\\ttRNA\\t78\\tNA\\tNA\\tNA\\ttRNA-His(gtg)\\n' } }
+                input[0] = [ [ id: 'test' ], [ a, b ] ]
+                """
+            }
+        }
+
+        then {
+            // The order of the input files in the output is not fixed
+            def lines = path(process.out.tsv[0][1]).linesGzip
+            assertAll(
+                { assert process.success },
+                { assert lines[0] == 'orf\tftype\tlength\tgene\tec_number\tcog\tproduct' },
+                { assert lines.drop(1).sort(false) == [
+                    'A_00001\tCDS\t819\tlsrF\t2.3.1.245\tCOG1830\tthiolase',
+                    'B_00001\tCDS\t300\tNA\tNA\tNA\tgene transfer agent protein',
+                    'B_00002\ttRNA\t78\tNA\tNA\tNA\ttRNA-His(gtg)'
+                ] },
+                { assert snapshot(lines.sort(false), process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+}
