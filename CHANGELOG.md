@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#333](https://github.com/nf-core/magmap/pull/333) - Only genomes that share a whole contig name are renamed and annotated again. Before, a genome was also picked if one of its contig names merely contained a duplicated one, e.g. `contig_10` when two other genomes had `contig_1`, and its gff file was ignored. (by @erikrikarddaniel)
+- [#333](https://github.com/nf-core/magmap/pull/333) - `summary_tables/magmap.genomes2orfs.tsv.gz` lists feature identifiers as written in the gff files. Before, the `gene` rows of Prokka gff files appeared with truncated identifiers ending in `_`, and identifiers with lowercase letters, dots or hyphens were truncated or left out, together with their counts. (by @erikrikarddaniel)
+- [#333](https://github.com/nf-core/magmap/pull/333) - The first feature of a gff file is no longer missing from `summary_tables/magmap.prokka-annotations.tsv.gz` when it was mistaken for a header line. (by @erikrikarddaniel)
 - [#330](https://github.com/nf-core/magmap/pull/330) - With `--featurecounts_fraction`, the read count per feature type in `summary_tables/magmap.overall_stats.tsv.gz` is the sum of the fractional counts, instead of `NA` (by @erikrikarddaniel)
 - [#328](https://github.com/nf-core/magmap/pull/328) - A custom `--gtdb_metadata` table now loses only GTDB's `RS_` or `GB_` prefix from its accessions, not any two leading characters followed by `_`, so e.g. `my_bin1` matches the `accno` in `--genomeinfo`. A table that relied on another two-character prefix being removed must now include it in `accno`. Closes [#314](https://github.com/nf-core/magmap/issues/314) (by @erikrikarddaniel).
 

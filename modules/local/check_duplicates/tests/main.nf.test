@@ -1,0 +1,59 @@
+nextflow_process {
+
+    name "Test Process CHECK_DUPLICATES"
+    script "../main.nf"
+    process "CHECK_DUPLICATES"
+
+    tag "modules"
+    tag "modules_local"
+    tag "check_duplicates"
+
+    test("only genomes sharing a whole contig name are reported") {
+
+        when {
+            process {
+                """
+                def a = file("\${workDir}/a.fna.gz")
+                def b = file("\${workDir}/b.fna.gz")
+                def c = file("\${workDir}/c.fna.gz")
+                a.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>contig_1\\nACGT\\n>contig_2\\nACGT\\n' } }
+                b.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>contig_1\\nACGT\\n' } }
+                c.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>contig_10\\nACGT\\n' } }
+                input[0] = [ [ id: 'genomes' ], [ a, b, c ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // c.fna.gz has contig_10, which contains the duplicated contig_1
+                { assert path(process.out.genomes_with_duplicates[0]).readLines() == [ 'a.fna.gz', 'b.fna.gz' ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("no shared contig names") {
+
+        when {
+            process {
+                """
+                def a = file("\${workDir}/a.fna.gz")
+                def b = file("\${workDir}/b.fna.gz")
+                a.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>contig_1\\nACGT\\n' } }
+                b.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>contig_2\\nACGT\\n' } }
+                input[0] = [ [ id: 'genomes' ], [ a, b ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.genomes_with_duplicates[0]).readLines() == [] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

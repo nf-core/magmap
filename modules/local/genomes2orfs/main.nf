@@ -34,8 +34,8 @@ process GENOMES2ORFS {
             zcat "\$f"
         else
             cat "\$f"
-        fi | grep -o 'ID=[A-Z_0-9]\\+' | \
-            sed "s/^/\$ac\\t\$fn\\t/; s/ID=//" | gzip -c >> ${outfile}
+        fi | grep -oP '(?<=[\\t;]ID=)[^;\\r]+' | \
+            sed "s/^/\$ac\\t\$fn\\t/" | gzip -c >> ${outfile}
     done
     """
 
