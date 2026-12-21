@@ -3,9 +3,9 @@ process PROKKAGFF2TSV {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a04c5424ce6fbf346430d99ae9f72d0bbb90e3a5cf4096df32fc1716f03973a4/data' :
-        'community.wave.seqera.io/library/r-base_r-data.table_r-dplyr_r-dtplyr_pruned:a6608bc81b0e6546' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ec/ec8b47a7c07c3b538a40b25821979cfd0889fe7066403ec5901009452092f38e/data'
+        : 'community.wave.seqera.io/library/prokkagff2tsv:8c40f39dfbbbbd26'}"
 
     input:
     tuple val(meta), path(gff)

@@ -56,3 +56,27 @@ output:
 
 authors:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/prokkagff2tsv:8c40f39dfbbbbd26
+      build_id: bd-8c40f39dfbbbbd26_1
+      scan_id: sc-66e412221b03ed43_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/prokkagff2tsv:12869e562c46e0ea
+      build_id: bd-12869e562c46e0ea_1
+      scan_id: sc-29c40be6a058b9db_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/prokkagff2tsv:9c98dfff5c32d4e4
+      build_id: bd-9c98dfff5c32d4e4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f8/f8c5e34cb523c20b19dc4d6b0646c33d2bb96e3148259b25a53701665a465206/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/prokkagff2tsv:4e981624d2b4d0d9
+      build_id: bd-4e981624d2b4d0d9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ec/ec8b47a7c07c3b538a40b25821979cfd0889fe7066403ec5901009452092f38e/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/prokkagff2tsv/.conda-lock/linux_amd64-bd-8c40f39dfbbbbd26_1.txt
+    linux/arm64:
+      lock_file: modules/local/prokkagff2tsv/.conda-lock/linux_arm64-bd-12869e562c46e0ea_1.txt
