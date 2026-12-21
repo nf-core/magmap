@@ -19,6 +19,7 @@ include { COLLECT_UNASSIGNEDCOUNTS               } from '../modules/local/collec
 include { CREATE_BBMAP_INDEX                     } from '../subworkflows/local/create_bbmap_index'
 include { CUSTOM_COLLECTFEATURECOUNTS            } from '../modules/nf-core/custom/collectfeaturecounts/main'
 include { CUSTOM_COLLECTSTATS                    } from '../modules/nf-core/custom/collectstats/main'
+include { CUSTOM_COUNTANNOTATED                  } from '../modules/nf-core/custom/countannotated/main'
 include { DUCKDB_JOINFEATURECOUNTSACCNO          } from '../modules/local/duckdb/joinfeaturecountsaccno'
 include { DUCKDB_SPLITFEATURECOUNTS              } from '../modules/local/duckdb/splitfeaturecounts'
 include { DUCKDB_TABLE2PARQUET                   } from '../modules/nf-core/duckdb/table2parquet'
@@ -552,12 +553,22 @@ workflow MAGMAP {
     ch_collect_stats      = ch_collect_stats.combine(ch_fcs_for_stats)
 
     //
+    // MODULE: Count the reads of CDSs with a KofamScan hit above the KO threshold, per sample
+    //
+    CUSTOM_COUNTANNOTATED(
+        DUCKDB_JOINFEATURECOUNTSACCNO.out.counts
+            .filter { meta, _counts -> meta.id == 'CDS' }
+            .combine(ch_kofamscan_tsv)
+            .map { _meta, counts, kofamscan -> [ [ id: 'magmap' ], counts, [ 'n_kofamscan' ], [ "above_threshold = 'true'" ], kofamscan ] }
+    )
+    // Wrapped in a list so that combine() adds the file, or [] without KofamScan, as one element
+    ch_annotated_counts = CUSTOM_COUNTANNOTATED.out.tsv.map { _meta, tsv -> [ tsv ] }.ifEmpty([ [] ])
+
+    //
     // Collect statistics from the pipeline
     //
     CUSTOM_COLLECTSTATS(
-        ch_collect_stats.map { meta, samples, trimlogs, bblogs, idxstats, fcs ->
-            [ meta, samples, trimlogs, bblogs, idxstats, fcs, [] ] // The trailing [] is the optional mergetab input, unused here
-        }
+        ch_collect_stats.combine(ch_annotated_counts)
     )
 
     //

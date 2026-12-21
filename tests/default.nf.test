@@ -75,6 +75,22 @@ nextflow_pipeline {
                     assert best[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold'
                     assert best.drop(1).collect { l -> l.split('\t')[0] } == orfs
                 },
+                {
+                    def significant = path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip.drop(1)
+                        .collect { l -> l.split('\t') }.findAll { f -> f[6] == 'true' }.collect { f -> f[0] }.toSet()
+                    def expected = [:]
+                    path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.drop(1)
+                        .collect { l -> l.split('\t') }.findAll { f -> f[1] in significant }
+                        .each { f -> expected[f[7]] = (expected[f[7]] ?: 0.0) + (f[8] as BigDecimal) }
+                    def stats = path("${params.outdir}/summary_tables/magmap.overall_stats.tsv.gz").csv(sep: '\t', decompress: true, header: true)
+                    def actual = [stats.columns["sample"], stats.columns["n_kofamscan"]].transpose().collectEntries { s, n -> [ (s): n as BigDecimal ] }
+                    assert significant.size() > 0
+                    assert expected.size() == 3
+                    assert actual.keySet() == expected.keySet()
+                    assert actual.every { s, n -> n.compareTo(expected[s]) == 0 }
+                    // Not all CDS reads: ORFs without a hit above the threshold are left out
+                    assert actual.every { s, n -> n < stats.columns["CDS"][stats.columns["sample"].indexOf(s)] as BigDecimal }
+                },
                 // The stored result is named by genome and by the tool that made its proteins, here the user's GFF
                 { assert file("${launchDir}/magmap_kofamscan_test/GCA_002688505.1.gffread.kofamscan.tsv.gz").exists() },
                 // The ORF identifiers are those of the Prokka annotation, which the other tables join on

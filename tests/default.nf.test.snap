@@ -124,6 +124,9 @@
                     "stringr": "1.6.0",
                     "tidyr": "1.3.1"
                 },
+                "CUSTOM_COUNTANNOTATED": {
+                    "duckdb": "1.5.5"
+                },
                 "DUCKDB_JOINFEATURECOUNTSACCNO": {
                     "duckdb": "1.5.5"
                 },
@@ -328,7 +331,7 @@
                 "magmap.proteins.faa.gz:md5,d73cfb7bb87c7175bcdde2f553a2096e"
             ],
             [
-                "sample\tn_post_trimming\tn_non_contaminated\tidxs_n_mapped\tidxs_n_unmapped\tCDS\tUnassigned_Ambiguity\tUnassigned_NoFeatures\trRNA\ttRNA\ttmRNA"
+                "sample\tn_post_trimming\tn_non_contaminated\tidxs_n_mapped\tidxs_n_unmapped\tCDS\tUnassigned_Ambiguity\tUnassigned_NoFeatures\trRNA\ttRNA\ttmRNA\tn_kofamscan"
             ],
             4,
             2000,
@@ -383,10 +386,10 @@
                 "FEPJFJGK_00267\tK07042\t65.60\t65.9\t8.9e-20\tprobable rRNA maturation factor\ttrue"
             ]
         ],
-        "timestamp": "2026-12-17T22:31:21.539816791",
+        "timestamp": "2026-12-21T19:08:47.183525013",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
+            "nextflow": "26.04.6"
         }
     }
 }
