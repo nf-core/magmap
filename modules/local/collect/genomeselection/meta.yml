@@ -41,3 +41,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/collect_genomeselection:c58af9fdc94121ae
+      build_id: bd-c58af9fdc94121ae_1
+      scan_id: sc-5d0401ec960ff8dd_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/collect_genomeselection:ce609b8ff01b6dd5
+      build_id: bd-ce609b8ff01b6dd5_1
+      scan_id: sc-3e0de785a3da73cf_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/collect_genomeselection:c320e96adacb181e
+      build_id: bd-c320e96adacb181e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f9/f934216f3cef6f90b1c53b3c30889eb726201cbd9d252919d52257be04f757b5/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/collect_genomeselection:ec1ca7bb3415b20d
+      build_id: bd-ec1ca7bb3415b20d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9f/9ff87e9b427c3ac572bbd34393d661cc13cde0e5c4b3e4cf2b5eb9aaf391b445/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/collect/genomeselection/.conda-lock/linux_amd64-bd-ce609b8ff01b6dd5_1.txt
+    linux/arm64:
+      lock_file: modules/local/collect/genomeselection/.conda-lock/linux_arm64-bd-c58af9fdc94121ae_1.txt

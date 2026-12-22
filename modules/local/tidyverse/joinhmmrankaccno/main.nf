@@ -4,8 +4,8 @@ process TIDYVERSE_JOINHMMRANKACCNO {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a04c5424ce6fbf346430d99ae9f72d0bbb90e3a5cf4096df32fc1716f03973a4/data'
-        : 'community.wave.seqera.io/library/r-base_r-data.table_r-dplyr_r-dtplyr_pruned:a6608bc81b0e6546'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bb/bb6552c530e0e9a33dd302e4f1bf2d0b4f7dfedac65f33a9b534c8e9246ae35d/data'
+        : 'community.wave.seqera.io/library/tidyverse_joinhmmrankaccno:8df1e53d219b7023'}"
 
     input:
     tuple val(meta), path(hmmrank)

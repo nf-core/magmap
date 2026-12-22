@@ -3,9 +3,9 @@ process TIDYVERSE_SELECTGENOMESPECIES {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a04c5424ce6fbf346430d99ae9f72d0bbb90e3a5cf4096df32fc1716f03973a4/data' :
-        'community.wave.seqera.io/library/r-base_r-data.table_r-dplyr_r-dtplyr_pruned:a6608bc81b0e6546' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ca/ca0922541263e67efaf8e4ea89bf55411d9822a9467653bf2fc8c74b0175921b/data'
+        : 'community.wave.seqera.io/library/tidyverse_selectgenomespecies:672d7ba3fa26e9c8'}"
 
     input:
     path local_accessions   // One accno per line: local genomes selected for this run
