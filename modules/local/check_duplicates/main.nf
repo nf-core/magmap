@@ -13,7 +13,7 @@ process CHECK_DUPLICATES {
     output:
     stdout                        emit: duplicate_genomes
     path "${outfile}"           , emit: genomes_with_duplicates
-    tuple val("${task.process}"), val('zgrep'), eval('zgrep --version | sed "s/.*/1.5/" | head -n 1'), emit: versions_zgrep, topic: versions
+    tuple val("${task.process}"), val('zgrep'), eval("zgrep --version | sed '1!d; s/.* //'"), emit: versions_zgrep, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
