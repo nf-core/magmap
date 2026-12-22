@@ -128,7 +128,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/r-vroom-1.6.5-r43h6170684_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/r-withr-3.0.2-r43hc72bb7e_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/readline-8.3-hc79d7d1_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/sed-4.10-hf8326b1_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/sed-4.9-hd4cd8d4_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/sysroot_linux-aarch64-2.28-h585391f_9.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/tk-8.6.13-noxft_h5688188_102.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/tktable-2.10-h89546af_7.conda
@@ -1517,15 +1517,15 @@ packages:
   license_family: GPL
   size: 401156
   timestamp: 1796991179932
-- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/sed-4.10-hf8326b1_1.conda
-  sha256: 5e29ba6fd94c6203b15f4d97e37aaeaee6bceea86a8487c91132c11b6c66b921
-  md5: 853826b4d55aa95bdccb28de85528e45
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/sed-4.9-hd4cd8d4_0.conda
+  sha256: 0bdd644ade6c52f0bdc9c08ebc8d5f8076ea9ff74d714a99aeb95f84b989f47a
+  md5: 654ffd38775c919ca99edb2732465d63
   depends:
-  - libgcc >=15
+  - libgcc >=13
   license: GPL-3.0-only
   license_family: GPL
-  size: 296306
-  timestamp: 1794958142075
+  size: 242363
+  timestamp: 1746564740849
 - conda: https://conda.anaconda.org/conda-forge/noarch/sysroot_linux-aarch64-2.28-h585391f_9.conda
   sha256: 1bd2db6b2e451247bab103e4a0128cf6c7595dd72cb26d70f7fadd9edd1d1bc3
   md5: fdf07ab944a222ff28c754914fdb0740
