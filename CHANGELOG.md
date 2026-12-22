@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#335](https://github.com/nf-core/magmap/pull/335) - `summary_tables/magmap.overall_stats.tsv.gz` has a column `n_kofamscan` with the summed read counts of CDSs with a KofamScan hit above the KO threshold, per sample, unless `--skip_kofamscan` is used or `CDS` is not in `--features` (by @erikrikarddaniel)
 - [#331](https://github.com/nf-core/magmap/pull/331) - Remote genomes selected by Sourmash that are missing from the NCBI assembly summaries, lack an `ftp_path` there or fail to download are now reported with a warning and in `sourmash/missing_accessions.tsv`. Before, they were left out of the run without notice. Closes [#263](https://github.com/nf-core/magmap/issues/263) (by @erikrikarddaniel).
 
 ### `Changed`
