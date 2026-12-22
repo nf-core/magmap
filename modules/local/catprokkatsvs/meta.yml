@@ -47,3 +47,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/pigz_findutils_grep_sed:6e1b7dcc22ef8c2a
+      build_id: bd-6e1b7dcc22ef8c2a_3
+      scan_id: sc-5fd85b1adde74dd1_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/pigz_findutils_grep_sed:91837d39582429e5
+      build_id: bd-91837d39582429e5_3
+      scan_id: sc-d3d8f363f580b352_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pigz_findutils_grep_sed:785c769e26dd165b
+      build_id: bd-785c769e26dd165b_3
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/31d186b603ad50011809e5e68c0a87dbe846a499ee19d1f4d3e3fad9cd11cc7e/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pigz_findutils_grep_sed:a749ce58f8814eb4
+      build_id: bd-a749ce58f8814eb4_3
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2d/2d6f7ffedc6490fc012f20137f0526730b3067914187a423efefd13db2d62021/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/catprokkatsvs/.conda-lock/linux_amd64-bd-91837d39582429e5_3.txt
+    linux/arm64:
+      lock_file: modules/local/catprokkatsvs/.conda-lock/linux_arm64-bd-6e1b7dcc22ef8c2a_3.txt

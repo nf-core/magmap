@@ -25,7 +25,7 @@
                     "pigz": 2.6
                 },
                 "CHECK_DUPLICATES": {
-                    "zgrep": 1.5
+                    "zgrep": 1.13
                 },
                 "COLLECT_GENOMESELECTION": {
                     "R": "4.3.1",
@@ -511,7 +511,7 @@
                     "pigz": 2.6
                 },
                 "CHECK_DUPLICATES": {
-                    "zgrep": 1.5
+                    "zgrep": 1.13
                 },
                 "COLLECT_GENOMESELECTION": {
                     "R": "4.3.1",
@@ -790,7 +790,7 @@
                     "pigz": 2.6
                 },
                 "CHECK_DUPLICATES": {
-                    "zgrep": 1.5
+                    "zgrep": 1.13
                 },
                 "COLLECT_GENOMESELECTION": {
                     "R": "4.3.1",

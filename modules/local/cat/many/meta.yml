@@ -43,3 +43,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/cat_many:28f24067b4582213
+      build_id: bd-28f24067b4582213_1
+      scan_id: sc-3b91a34823225a3c_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/cat_many:075cb3cd7aa5da36
+      build_id: bd-075cb3cd7aa5da36_1
+      scan_id: sc-58ddee31b4ce1301_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/cat_many:d1b30465ff848600
+      build_id: bd-d1b30465ff848600_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9b/9b5ef8c0f8afca90675f63f4e9c04b229f149ff36b1daae1616d91f819ff89c5/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/cat_many:a6461a497c636a8b
+      build_id: bd-a6461a497c636a8b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b0/b0703134887d6a2003c6366ada8e3d375f5cbbe853784ea29efbea41a0bd1f51/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/cat/many/.conda-lock/linux_amd64-bd-075cb3cd7aa5da36_1.txt
+    linux/arm64:
+      lock_file: modules/local/cat/many/.conda-lock/linux_arm64-bd-28f24067b4582213_1.txt
