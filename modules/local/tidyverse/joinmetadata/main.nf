@@ -3,9 +3,9 @@ process TIDYVERSE_JOINMETADATA {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a04c5424ce6fbf346430d99ae9f72d0bbb90e3a5cf4096df32fc1716f03973a4/data' :
-        'community.wave.seqera.io/library/r-base_r-data.table_r-dplyr_r-dtplyr_pruned:a6608bc81b0e6546' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/77/77d3d840e4fa4154dfb7d9ea735b0e4cd937305dbc8bd4371fbac1d3a2267fa2/data'
+        : 'community.wave.seqera.io/library/tidyverse_joinmetadata:c9b1d25b5c0c1aa8'}"
 
     input:
     path genomes            // Genome accessions to output information for

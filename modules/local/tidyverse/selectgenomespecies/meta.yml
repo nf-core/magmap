@@ -66,3 +66,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/tidyverse_selectgenomespecies:672d7ba3fa26e9c8
+      build_id: bd-672d7ba3fa26e9c8_1
+      scan_id: sc-36c22e044bd88207_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/tidyverse_selectgenomespecies:602971c0880e7ab1
+      build_id: bd-602971c0880e7ab1_1
+      scan_id: sc-eb84ab174fd79b65_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/tidyverse_selectgenomespecies:554242d23bc41fec
+      build_id: bd-554242d23bc41fec_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/de/decc7f5b3608038aab20957270fdd4f821ac3bc8fec704726bed417304d2c457/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/tidyverse_selectgenomespecies:b4d263d9a7cf1e87
+      build_id: bd-b4d263d9a7cf1e87_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ca/ca0922541263e67efaf8e4ea89bf55411d9822a9467653bf2fc8c74b0175921b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/tidyverse/selectgenomespecies/.conda-lock/linux_amd64-bd-672d7ba3fa26e9c8_1.txt
+    linux/arm64:
+      lock_file: modules/local/tidyverse/selectgenomespecies/.conda-lock/linux_arm64-bd-602971c0880e7ab1_1.txt
