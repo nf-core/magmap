@@ -2,9 +2,9 @@ process GENOMES2ORFS {
     label 'process_long'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ubuntu:24.04' :
-        'biocontainers/ubuntu:24.04' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4fdc2bcbefc96cf1fea9df8f0d1904528d7313c40ad71118c25606709c4b777a/data'
+        : 'community.wave.seqera.io/library/grep_gzip_sed_coreutils:1581b91c4df98add'}"
 
     input:
     tuple val(meta), path(gffs, stageAs: 'gffs/*')
