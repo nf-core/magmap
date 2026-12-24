@@ -4,4 +4,9 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - conda-forge::gzip=1.11
+  - gzip=1.13
+  - findutils=4.10.0
+  - coreutils=9.5
+  - grep=3.11
+  - gawk=5.3.1
+  - sed=4.9

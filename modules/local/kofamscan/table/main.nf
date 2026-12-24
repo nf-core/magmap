@@ -3,9 +3,9 @@ process KOFAMSCAN_TABLE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gzip:1.11':
-        'biocontainers/gzip:1.11' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/498237f352949de7db2cfa09e94c74cf163f384fdcfd9bada64f8894f5cdb72c/data'
+        : 'community.wave.seqera.io/library/gzip_findutils_coreutils_grep_pruned:33522e12f75d26df'}"
 
     input:
     tuple val(meta), path(tsvs, stageAs: 'tsvs/')
