@@ -22,3 +22,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bakta_diamond:f9ccf7b708a6e453
+      build_id: bd-f9ccf7b708a6e453_1
+      scan_id: sc-4a769d801750d905_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bakta_diamond:a69aba0d0f8c7754
+      build_id: bd-a69aba0d0f8c7754_1
+      scan_id: sc-f8a56ec089326ae4_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bakta_diamond:d219eccfb9df9e5f
+      build_id: bd-d219eccfb9df9e5f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/31b96cec758592ad5917757b52a68e0405454cfa1fce13fbac323580a0d77763/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bakta_diamond:909f21ddb24bd83b
+      build_id: bd-909f21ddb24bd83b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/15/157d8f70a567046b8addb5238ff241f0c801cab1deac83202b0ad7eb56173651/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/bakta_version/.conda-lock/linux_amd64-bd-f9ccf7b708a6e453_1.txt
+    linux/arm64:
+      lock_file: modules/local/bakta_version/.conda-lock/linux_arm64-bd-a69aba0d0f8c7754_1.txt
