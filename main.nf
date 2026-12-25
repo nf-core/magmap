@@ -33,6 +33,7 @@ params {
     skip_kofamscan:            Boolean
     sourmash_ksize:            Integer
     sourmash_save_sourmash:    Boolean
+    stop_after_selection:      Boolean
     version:                   Boolean
     plaintext_email:           Boolean
     monochrome_logs:           Boolean
@@ -76,6 +77,7 @@ workflow NFCORE_MAGMAP {
     species_preference          //  string: 'all' to select all genomes for a species or 'local', 'completeness' or 'gtdb' to prefer one according to different criteria
     annotator                   //  string: 'prokka', 'bakta_supported_only' or 'bakta_all'; which tool(s) to annotate genomes lacking a GFF with
     skip_sourmash               // boolean: skip Sourmash or not
+    stop_after_selection        // boolean: write the cache manifest after genome selection and stop
     skip_kofamscan              // boolean: skip KofamScan or not
     kofam_ko_list_url           //  string: URL or path of the KOfam ko_list.gz file
     kofam_profiles_url          //  string: URL or path of the KOfam profiles.tar.gz archive
@@ -107,6 +109,7 @@ workflow NFCORE_MAGMAP {
         species_preference,
         annotator,
         skip_sourmash,
+        stop_after_selection,
         skip_kofamscan,
         kofam_ko_list_url,
         kofam_profiles_url,
@@ -184,6 +187,7 @@ workflow {
         params.species_preference,
         params.annotator,
         params.skip_sourmash,
+        params.stop_after_selection,
         params.skip_kofamscan,
         params.kofam_ko_list_url,
         params.kofam_profiles_url,

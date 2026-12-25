@@ -11,6 +11,8 @@ lint:
   nf_test_content:
     # process test: versions are in the snapshot of the outputs, not in a versions.yml file
     - tests/duckdb_table2parquet.nf.test
+    # the run stops before the step that writes the versions file
+    - tests/stop_after_selection.nf.test
 nf_core_version: 4.2.2
 repository_type: pipeline
 template:
