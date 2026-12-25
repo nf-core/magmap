@@ -188,28 +188,49 @@ To skip the download, point it at a directory that already holds a database, for
 
 #### Keeping the caches on another machine
 
-If the genome and annotation caches live on a different machine than the one that runs the pipeline, copy only the entries a run needs.
-Run the pipeline with [`--stop_after_selection`](https://nf-co.re/magmap/parameters/#stop_after_selection).
-The run selects the genomes and stops, before it downloads any remote genome and before annotation and mapping.
-It writes `selection/cache_manifest.tsv` to the output directory, a table with the columns `store` (`genomes`, `prokka` or `bakta`) and `relpath` (relative to that store directory).
-Each Prokka and Bakta entry is a whole directory, named after the genome's `accno`.
-The Bakta and KofamScan databases and the KofamScan results are not listed.
+If the genome and annotation caches live on a different machine than the one that runs the pipeline, copy only the entries a run needs instead of the whole caches.
+This takes three steps.
 
-Then copy the entries with `bin/magmap_sync_cache.sh`, which is in the pipeline directory (`~/.nextflow/assets/nf-core/magmap` after `nextflow run nf-core/magmap`) and wraps `rsync --files-from`.
-It needs the store directories to have the same absolute paths on both machines and to be organised as the pipeline creates them.
-On the pipeline machine, fetch the entries from the cache machine:
+1. **Run to the end of the genome selection.**
+   Run the pipeline as usual with [`--stop_after_selection`](https://nf-co.re/magmap/parameters/#stop_after_selection) added.
+   The run selects the genomes and stops, before it downloads any remote genome and before annotation and mapping.
+   It writes `selection/cache_manifest.tsv` to the output directory, a table with the columns `store` and `relpath` (relative to that store directory).
+   The stores are `genomes` (files in `--genome_store_dir`), `prokka` and `bakta` (one directory per genome in `--prokka_store_dir` and `--bakta_store_dir`, named after the genome's `accno`) and `kofamscan` (one file per genome in `--kofamscan_store_dir`, unless `--skip_kofamscan`).
+   The Bakta and KofamScan databases are not listed.
+   Genomes from `--genomeinfo` are not in the genome store, so their files must exist on the pipeline machine at the paths in the genome sheet.
+   The `prokka` and `bakta` rows cover only genomes without a GFF file.
 
-```bash
-magmap_sync_cache.sh --pull --host user@cache-machine --manifest results/selection/cache_manifest.tsv \
-    --genome_store_dir /data/magmap_genomes --prokka_store_dir /data/magmap_prokka --bakta_store_dir /data/magmap_bakta
-```
+2. **Copy the listed entries.**
+   Download the script that comes with the pipeline on the machine where you run it.
+   Use the release tag of the pipeline version you run, or `dev` for the development version:
 
-Alternatively, run it on the cache machine with `--push` and the name of the pipeline machine as `--host`, after copying the manifest there.
-The script lists the entries that are missing at the source at the end.
+   ```bash
+   curl -O https://raw.githubusercontent.com/nf-core/magmap/dev/bin/magmap_sync_cache.sh
+   chmod +x magmap_sync_cache.sh
+   ```
 
-Finally, run the same command as before without `--stop_after_selection` and with `-resume`.
-The selection is cached, and the pipeline finds the copied genomes and annotations in the stores.
-It downloads and annotates the genomes that are missing there, as usual.
+   The script wraps `rsync --files-from` and needs `ssh` access in the direction you use.
+   On the pipeline machine, fetch the entries from the cache machine with `--pull`:
+
+   ```bash
+   ./magmap_sync_cache.sh --pull --host user@cache-machine --manifest results/selection/cache_manifest.tsv \
+       --genome_dir /hpc/magmap_genomes --prokka_dir /hpc/magmap_prokka --kofamscan_dir /hpc/magmap_kofamscan \
+       --remote_genome_dir /data/magmap_genomes --remote_prokka_dir /data/magmap_prokka --remote_kofamscan_dir /data/magmap_kofamscan
+   ```
+
+   Give a directory pair for each store the manifest lists, and leave out the stores it does not list.
+
+   If the pipeline machine cannot reach the cache machine, copy the manifest to the cache machine and send the entries from there with `--push`, and the name of the pipeline machine as `--host`.
+   Give the directory of each store in the manifest on this machine (`--genome_dir`, `--prokka_dir`, `--bakta_dir`, `--kofamscan_dir`) and on the other (`--remote_genome_dir`, `--remote_prokka_dir`, `--remote_bakta_dir`, `--remote_kofamscan_dir`).
+   The directories on the other machine have no default, because the two machines do not have to be organised alike.
+   The script copies what exists at the source and lists the entries that are missing there at the end.
+
+3. **Run the pipeline again.**
+   Use the same command as in step 1, from the same directory and with the same parameters, but without `--stop_after_selection` and with `-resume`.
+   The store parameters must point at the directories the script copied to (`--genome_store_dir`, `--prokka_store_dir`, `--bakta_store_dir` and `--kofamscan_store_dir`, the same values as in step 1).
+   The selection is cached, and the pipeline finds the copied genomes and annotations in the stores.
+   It downloads and annotates the genomes that are missing there, as usual.
+   The KofamScan database, and the Bakta database if Bakta annotates any genome, are downloaded on this machine the first time they are used.
 
 ### Genome metadata input
 

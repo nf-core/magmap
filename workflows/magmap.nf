@@ -299,13 +299,21 @@ workflow MAGMAP {
     }
 
     //
-    // Cache manifest: the store entries the run uses (files in the genome store, one directory per accession in the annotation stores)
+    // Cache manifest: the store entries the run uses (files in the genome and KofamScan stores, one directory per accession in the annotation stores)
     //
     if ( stop_after_selection ) {
-        SOURMASH.out.remote_genome_files
+        ch_manifest_lines = SOURMASH.out.remote_genome_files
             .map { _meta, fna -> "genomes\t${fna.name}" }
             .mix(ch_no_gff_prokka.map { meta, _fna -> "prokka\t${meta.id}" })
             .mix(ch_no_gff_bakta.map { meta, _fna -> "bakta\t${meta.id}" })
+        if ( !skip_kofamscan ) {
+            ch_manifest_lines = ch_manifest_lines
+                .mix(ch_genomes.filter { g -> g.genome_gff }.map { g -> "kofamscan\t${g.accno}.gffread.kofamscan.tsv.gz" })
+                .mix(ch_no_gff_prokka.map { meta, _fna -> "kofamscan\t${meta.id}.prokka.kofamscan.tsv.gz" })
+                .mix(ch_no_gff_bakta.map { meta, _fna -> "kofamscan\t${meta.id}.bakta.kofamscan.tsv.gz" })
+        }
+        ch_manifest_lines
+            .unique()
             .ifEmpty('')
             .collectFile(name: 'cache_manifest.tsv', storeDir: "${outdir}/selection", seed: 'store\trelpath', sort: true, newLine: true)
             .subscribe { manifest ->

@@ -6,12 +6,17 @@
                 "genomes\tGCF_000011125.1_ASM1112v1_genomic.fna.gz",
                 "genomes\tGCF_022064045.1_ASM2206404v1_genomic.fna.gz",
                 "genomes\tGCF_030186535.1_ASM3018653v1_genomic.fna.gz",
+                "kofamscan\tGCF_000011125.1.prokka.kofamscan.tsv.gz",
+                "kofamscan\tGCF_022064045.1.prokka.kofamscan.tsv.gz",
+                "kofamscan\tGCF_030186535.1.prokka.kofamscan.tsv.gz",
+                "kofamscan\tlocal_GCA_023269755.1.gffread.kofamscan.tsv.gz",
+                "kofamscan\tlocal_GCF_004323575.1.gffread.kofamscan.tsv.gz",
                 "prokka\tGCF_000011125.1",
                 "prokka\tGCF_022064045.1",
                 "prokka\tGCF_030186535.1"
             ]
         ],
-        "timestamp": "2026-12-25T09:22:09.100804972",
+        "timestamp": "2026-12-25T13:26:46.462087447",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

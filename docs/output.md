@@ -129,7 +129,7 @@ Use [`--sourmash_save_sourmash`](https://nf-co.re/magmap/parameters/#sourmash_sa
 
 - `sourmash/`
   - `*.csv.gz`: Comma-separated file with Sourmash statistics.
-  - `missing_accessions.tsv`: Written when `--indexes` is used. Tab-separated file with the columns `accno` and `reason` for each selected remote genome that is not in the results. Holds only the header if all were fetched.
+  - `missing_accessions.tsv`: Written when `--indexes` is used. Tab-separated file with the columns `accno` and `reason` for each selected remote genome that is not in the results. Holds only the header if all were fetched. A run with `--stop_after_selection` fetches nothing, so it lists no failed downloads; the run without it rewrites the file.
 
 </details>
 
@@ -233,7 +233,7 @@ The exact behaviour is affected also by [--genomeset_mode](https://nf-co.re/magm
 - `bbmap/`
   - `*.genomes.txt`: Selected genomes, either for all samples or per sample depending on the `--genomeset_mode` parameter setting.
 - `selection/`
-  - `cache_manifest.tsv`: Written only with `--stop_after_selection`. The genome store files and the Prokka and Bakta store directories that the run uses, with the columns `store` and `relpath`; see [Keeping the caches on another machine](usage.md#keeping-the-caches-on-another-machine).
+  - `cache_manifest.tsv`: Written only with `--stop_after_selection`. The genome store files, the Prokka and Bakta store directories and the KofamScan result files that the run uses, with the columns `store` and `relpath`; see [Keeping the caches on another machine](usage.md#keeping-the-caches-on-another-machine).
 
 </details>
 

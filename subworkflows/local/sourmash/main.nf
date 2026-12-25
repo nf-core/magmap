@@ -167,7 +167,7 @@ workflow SOURMASH {
 
             if ( stop_after_selection ) {
                 // The URL names the file the download would store, so the genome is listed without fetching it
-                ch_remote_genome_files = ch_genomes_to_fetch.map { meta, url -> [ meta, file(url) ] }
+                ch_remote_genome_files = ch_genomes_to_fetch.map { meta, url -> [ meta, file(url, glob: false) ] }
             } else {
                 WGET_GENOME(ch_genomes_to_fetch)
                 ch_remote_genome_files = WGET_GENOME.out.outfile
@@ -238,5 +238,5 @@ workflow SOURMASH {
         joint_filtered_genomes  = ch_joint_filtered_genomes
         sample_filtered_genomes = ch_sample_filtered_genomes
         local_accessions        = ch_local_accessions_kept
-        remote_genome_files     = ch_remote_genome_files // [ val(meta), path(fna) ] of the remote genomes, files in the genome store
+        remote_genome_files     = ch_remote_genome_files // [ val(meta), path(fna) ] of the remote genomes; in stop mode the files are remote URLs and nothing is downloaded
 }
