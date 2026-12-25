@@ -25,7 +25,7 @@ process KOFAMSCAN_TABLE {
     find tsvs -name "*.tsv.gz" -print0 \\
         | sort -z \\
         | xargs -0 zcat \\
-        | { grep -v '^#' || true; } \\
+        | { grep -av '^#' || true; } \\
         | awk -F'\\t' -v OFS='\\t' '{ gsub(/^"|"\$/, "", \$7); print \$2, \$3, \$4, \$5, \$6, \$7, (\$1 == "*" ? "true" : "false") }' \\
         | gzip -c >> ${prefix}.kofamscan.tsv.gz
     """
