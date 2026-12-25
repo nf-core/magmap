@@ -226,6 +226,7 @@ workflow MAGMAP {
         ch_checkm_metadata,
         sourmash_ksize,
         skip_sourmash,
+        stop_after_selection,
         outdir
     )
     ch_genomes = SOURMASH.out.joint_filtered_genomes

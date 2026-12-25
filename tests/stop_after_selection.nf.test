@@ -70,8 +70,9 @@ nextflow_pipeline {
                     == manifest.findAll { l -> l.startsWith('prokka\t') }.collect { l -> l.split('\t')[1] } },
                 { assert manifest.every { l -> l.startsWith('store') || l.split('\t').size() == 2 } },
                 { assert manifest.findAll { l -> l.startsWith('genomes\t') }.every { l -> l.endsWith('_genomic.fna.gz') } },
-                // The run stops before annotation, mapping and the report
-                { assert started.every { n -> n !in ['PROKKA', 'BBMAP_ALIGN', 'FEATURECOUNTS', 'MULTIQC', 'KOFAMSCAN_DOWNLOAD'] } },
+                // The run stops before the downloads, annotation, mapping and the report
+                { assert started.every { n -> n !in ['WGET_GENOME', 'PROKKA', 'BBMAP_ALIGN', 'FEATURECOUNTS', 'MULTIQC', 'KOFAMSCAN_DOWNLOAD'] } },
+                { assert !new File("${launchDir}/magmap_genomes").exists() || new File("${launchDir}/magmap_genomes").list().length == 0 },
                 { assert !new File("${params.outdir}/multiqc").exists() },
                 { assert new File("${launchDir}/meta/nextflow.log").text.contains('without --stop_after_selection') },
                 // The sync script copies the listed entries that exist at the source and reports the others

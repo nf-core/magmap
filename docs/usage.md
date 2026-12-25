@@ -190,10 +190,9 @@ To skip the download, point it at a directory that already holds a database, for
 
 If the genome and annotation caches live on a different machine than the one that runs the pipeline, copy only the entries a run needs.
 Run the pipeline with [`--stop_after_selection`](https://nf-co.re/magmap/parameters/#stop_after_selection).
-The run selects the genomes, downloads the selected remote genomes that are not already in `--genome_store_dir`, and stops before annotation and mapping.
+The run selects the genomes and stops, before it downloads any remote genome and before annotation and mapping.
 It writes `selection/cache_manifest.tsv` to the output directory, a table with the columns `store` (`genomes`, `prokka` or `bakta`) and `relpath` (relative to that store directory).
 Each Prokka and Bakta entry is a whole directory, named after the genome's `accno`.
-The genome files are listed too, but the run has downloaded them already, so only the annotation entries save work.
 The Bakta and KofamScan databases and the KofamScan results are not listed.
 
 Then copy the entries with `bin/magmap_sync_cache.sh`, which is in the pipeline directory (`~/.nextflow/assets/nf-core/magmap` after `nextflow run nf-core/magmap`) and wraps `rsync --files-from`.
@@ -207,10 +206,10 @@ magmap_sync_cache.sh --pull --host user@cache-machine --manifest results/selecti
 
 Alternatively, run it on the cache machine with `--push` and the name of the pipeline machine as `--host`, after copying the manifest there.
 The script lists the entries that are missing at the source at the end.
-Those are the genomes the run downloads and the genomes it annotates, as usual.
 
 Finally, run the same command as before without `--stop_after_selection` and with `-resume`.
-The selection is cached, and the pipeline finds the copied annotations instead of annotating those genomes again.
+The selection is cached, and the pipeline finds the copied genomes and annotations in the stores.
+It downloads and annotates the genomes that are missing there, as usual.
 
 ### Genome metadata input
 

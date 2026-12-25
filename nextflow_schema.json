@@ -353,7 +353,7 @@
                 "stop_after_selection": {
                     "type": "boolean",
                     "description": "Stop once the genomes are selected and write `selection/cache_manifest.tsv`, a list of the cache entries the run needs.",
-                    "help_text": "Use with a genome and annotation cache on another machine: run once with this option, copy the entries listed in the manifest with `bin/magmap_sync_cache.sh`, then run the same command without it and with `-resume`. The run still downloads the selected remote genomes, but starts no annotation and no mapping.",
+                    "help_text": "Use with a genome and annotation cache on another machine: run once with this option, copy the entries listed in the manifest with `bin/magmap_sync_cache.sh`, then run the same command without it and with `-resume`. The run downloads nothing and starts no annotation and no mapping.",
                     "fa_icon": "fas fa-stop-circle"
                 }
             },
