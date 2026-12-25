@@ -232,6 +232,8 @@ The exact behaviour is affected also by [--genomeset_mode](https://nf-co.re/magm
 
 - `bbmap/`
   - `*.genomes.txt`: Selected genomes, either for all samples or per sample depending on the `--genomeset_mode` parameter setting.
+- `selection/`
+  - `cache_manifest.tsv`: Written only with `--stop_after_selection`. The genome store files and the Prokka and Bakta store directories that the run uses, with the columns `store` and `relpath`; see [Keeping the caches on another machine](usage.md#keeping-the-caches-on-another-machine).
 
 </details>
 

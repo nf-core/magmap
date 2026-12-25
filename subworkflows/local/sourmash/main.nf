@@ -63,6 +63,7 @@ workflow SOURMASH {
 
         ch_joint_filtered_genomes  = ch_joint_user_genomes_kept
         ch_sample_filtered_genomes = ch_joint_user_genomes_kept
+        ch_remote_genome_files     = channel.empty()
 
         if ( index_list ) {
             // One gather per sample and index: a single call with several samples and indexes
@@ -200,6 +201,8 @@ workflow SOURMASH {
                 .map { sample -> [ id: sample[0].id ] }
                 .combine(ch_joint_user_genomes_kept)
 
+            ch_remote_genome_files = WGET_GENOME.out.outfile
+
             // 3. Mix the local and the newly fetched NCBI genomes
             // 3.1 Sample specific sets
             ch_sample_filtered_genomes = ch_sample_remote_genomes
@@ -227,4 +230,5 @@ workflow SOURMASH {
         joint_filtered_genomes  = ch_joint_filtered_genomes
         sample_filtered_genomes = ch_sample_filtered_genomes
         local_accessions        = ch_local_accessions_kept
+        remote_genome_files     = ch_remote_genome_files // [ val(meta), path(fna) ] of the remote genomes, files in the genome store
 }

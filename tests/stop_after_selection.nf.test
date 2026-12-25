@@ -1,0 +1,89 @@
+nextflow_pipeline {
+
+    name "Test pipeline"
+    script "../main.nf"
+    tag "pipeline"
+    profile 'test_sourmash_genome_selection'
+
+    test("stop after selection") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                stop_after_selection = true
+            }
+        }
+
+        then {
+            def manifest = path("${params.outdir}/selection/cache_manifest.tsv").readLines()
+
+            // A cache machine holding all listed entries but one Prokka directory. A fake ssh that drops the host name runs the remote side of rsync here.
+            def lines = manifest.drop(1).collect { l -> l.split('\t') }
+            def genomes = lines.findAll { l -> l[0] == 'genomes' }.collect { l -> l[1] }
+            def accnos = lines.findAll { l -> l[0] == 'prokka' }.collect { l -> l[1] }
+            def missing_accno = accnos[-1]
+            def missing_entry = "prokka\t${missing_accno}"
+            def cache_machine = File.createTempDir('cache_machine')
+            def pipeline_machine = File.createTempDir('pipeline_machine')
+            new File(cache_machine, 'magmap_genomes').mkdirs()
+            genomes.each { g -> new File(cache_machine, "magmap_genomes/${g}").text = 'genome' }
+            accnos.dropRight(1).each { a ->
+                new File(cache_machine, "magmap_prokka/${a}").mkdirs()
+                new File(cache_machine, "magmap_prokka/${a}/${a}.gff.gz").text = 'gff'
+            }
+            // A fake ssh that drops the host name and works in the other machine's directory runs the remote side of rsync here
+            def run_sync = { List args, File here, File other ->
+                def fake_ssh = new File(here, 'fake_ssh')
+                fake_ssh.text = "#!/bin/sh\nshift\ncd ${other}\nexec \"\$@\"\n"
+                fake_ssh.setExecutable(true)
+                def builder = new ProcessBuilder((['bash', "${projectDir}/bin/magmap_sync_cache.sh", '--host', 'other'] + args)*.toString())
+                    .directory(here)
+                    .redirectErrorStream(true)
+                builder.environment().put('RSYNC_RSH', fake_ssh.absolutePath)
+                def proc = builder.start()
+                def out = proc.inputStream.text
+                [ proc.waitFor(), out ]
+            }
+            def sync = run_sync([ '--pull', '--manifest', "${params.outdir}/selection/cache_manifest.tsv" ], pipeline_machine, cache_machine)
+            def sync_out = sync[1]
+
+            // Accessions of local genomes are arbitrary text: one starts with ';', which rsync reads as a comment unless the entry starts with './'
+            def odd_manifest = new File(pipeline_machine, 'odd_manifest.tsv')
+            odd_manifest.text = 'store\trelpath\nprokka\t;semi\nprokka\tnot_there\n'
+            new File(pipeline_machine, 'magmap_prokka/;semi').mkdirs()
+            new File(pipeline_machine, 'magmap_prokka/;semi/x.gff.gz').text = 'odd'
+            def other_machine = File.createTempDir('other_machine')
+            def push = run_sync([ '--push', '--manifest', odd_manifest.absolutePath ], pipeline_machine, other_machine)
+
+            // An entry that exists but cannot be read must fail the script, not be reported as copied
+            def unreadable = new File(cache_machine, "magmap_genomes/${genomes[0]}")
+            unreadable.setReadable(false)
+            def failing = run_sync([ '--pull', '--manifest', "${params.outdir}/selection/cache_manifest.tsv" ], File.createTempDir('pipeline_machine2'), cache_machine)
+            unreadable.setReadable(true)
+            def started = workflow.trace.tasks().collect { t -> t.name.tokenize(':').last().replaceAll(/ .*/, '') }
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(manifest).match() },
+                { assert manifest[0] == 'store\trelpath' },
+                // Every remote genome lacks a GFF, so each has a Prokka entry named after its accession; the local genomes carry a GFF
+                { assert manifest.findAll { l -> l.startsWith('genomes\t') }.collect { l -> l.split('\t')[1].split('_').take(2).join('_') }
+                    == manifest.findAll { l -> l.startsWith('prokka\t') }.collect { l -> l.split('\t')[1] } },
+                { assert manifest.every { l -> l.startsWith('store') || l.split('\t').size() == 2 } },
+                { assert manifest.findAll { l -> l.startsWith('genomes\t') }.every { l -> l.endsWith('_genomic.fna.gz') } },
+                // The run stops before annotation, mapping and the report
+                { assert started.every { n -> n !in ['PROKKA', 'BBMAP_ALIGN', 'FEATURECOUNTS', 'MULTIQC', 'KOFAMSCAN_DOWNLOAD'] } },
+                { assert !new File("${params.outdir}/multiqc").exists() },
+                { assert new File("${launchDir}/meta/nextflow.log").text.contains('without --stop_after_selection') },
+                // The sync script copies the listed entries that exist at the source and reports the others
+                { assert sync[0] == 0 },
+                { assert sync_out.contains('Missing at the source (1)') && sync_out.contains(missing_entry) },
+                { assert genomes.every { g -> new File(pipeline_machine, "magmap_genomes/${g}").text == 'genome' } },
+                { assert accnos.dropRight(1).every { a -> new File(pipeline_machine, "magmap_prokka/${a}/${a}.gff.gz").text == 'gff' } },
+                { assert !new File(pipeline_machine, "magmap_prokka/${missing_accno}").exists() },
+                { assert push[0] == 0 && push[1].contains('Missing at the source (1)') && push[1].contains('prokka\tnot_there') },
+                { assert new File(other_machine, 'magmap_prokka/;semi/x.gff.gz').text == 'odd' },
+                { assert failing[0] != 0 && !failing[1].contains('All listed entries were found') },
+            )
+        }
+    }
+}

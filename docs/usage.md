@@ -14,6 +14,7 @@
   - [Full samplesheet](#full-samplesheet)
   - [Genome input](#genome-input)
   - [Genome index input](#genome-index-input)
+    - [Keeping the caches on another machine](#keeping-the-caches-on-another-machine)
   - [Genome metadata input](#genome-metadata-input)
     - [GTDB metadata](#gtdb-metadata)
     - [GTDB-Tk metadata](#gtdb-tk-metadata)
@@ -184,6 +185,32 @@ To skip the download, point it at a directory that already holds a database, for
 > [!NOTE]
 > By default, the pipeline will try to download genomes from NCBI five times to allow for temporary errors.
 > After five attempts, any file that was not properly downloaded will be ignored and processing continues.
+
+#### Keeping the caches on another machine
+
+If the genome and annotation caches live on a different machine than the one that runs the pipeline, copy only the entries a run needs.
+Run the pipeline with [`--stop_after_selection`](https://nf-co.re/magmap/parameters/#stop_after_selection).
+The run selects the genomes, downloads the selected remote genomes that are not already in `--genome_store_dir`, and stops before annotation and mapping.
+It writes `selection/cache_manifest.tsv` to the output directory, a table with the columns `store` (`genomes`, `prokka` or `bakta`) and `relpath` (relative to that store directory).
+Each Prokka and Bakta entry is a whole directory, named after the genome's `accno`.
+The genome files are listed too, but the run has downloaded them already, so only the annotation entries save work.
+The Bakta and KofamScan databases and the KofamScan results are not listed.
+
+Then copy the entries with `bin/magmap_sync_cache.sh`, which is in the pipeline directory (`~/.nextflow/assets/nf-core/magmap` after `nextflow run nf-core/magmap`) and wraps `rsync --files-from`.
+It needs the store directories to have the same absolute paths on both machines and to be organised as the pipeline creates them.
+On the pipeline machine, fetch the entries from the cache machine:
+
+```bash
+magmap_sync_cache.sh --pull --host user@cache-machine --manifest results/selection/cache_manifest.tsv \
+    --genome_store_dir /data/magmap_genomes --prokka_store_dir /data/magmap_prokka --bakta_store_dir /data/magmap_bakta
+```
+
+Alternatively, run it on the cache machine with `--push` and the name of the pipeline machine as `--host`, after copying the manifest there.
+The script lists the entries that are missing at the source at the end.
+Those are the genomes the run downloads and the genomes it annotates, as usual.
+
+Finally, run the same command as before without `--stop_after_selection` and with `-resume`.
+The selection is cached, and the pipeline finds the copied annotations instead of annotating those genomes again.
 
 ### Genome metadata input
 
