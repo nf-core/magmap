@@ -8,9 +8,9 @@ process KOFAMSCAN_BEST {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/68261e24307fdf80b9988d6fd13cf3551735e6dc0e7e38003259f7d8efa84cdb/data' :
-        'community.wave.seqera.io/library/duckdb-cli:1.5.5--9c6d18d9f687a45d' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cd7d0da2bb0f6330fddab5800d48a8247534d3e6de09f7837352f37531ddd6b6/data'
+        : 'community.wave.seqera.io/library/duckdb-cli_gzip:a540b313d4430581'}"
 
     input:
     tuple val(meta), path(tsv)

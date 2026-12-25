@@ -13,6 +13,36 @@ tools:
       documentation: https://www.gnu.org/software/gzip/manual/gzip.html
       licence: ["GPL-3.0-or-later"]
       identifier: null
+  - findutils:
+      description: GNU find utilities
+      homepage: https://www.gnu.org/software/findutils/
+      documentation: https://www.gnu.org/software/findutils/manual/
+      licence: ["GPL"]
+      identifier: findutils
+  - coreutils:
+      description: GNU core utilities
+      homepage: https://www.gnu.org/software/coreutils/
+      documentation: https://www.gnu.org/software/coreutils/manual/
+      licence: ["GPL"]
+      identifier: coreutils
+  - grep:
+      description: GNU grep
+      homepage: https://www.gnu.org/software/grep/
+      documentation: https://www.gnu.org/software/grep/manual/
+      licence: ["GPL"]
+      identifier: grep
+  - gawk:
+      description: GNU awk
+      homepage: https://www.gnu.org/software/gawk/
+      documentation: https://www.gnu.org/software/gawk/manual/
+      licence: ["GPL"]
+      identifier: gawk
+  - sed:
+      description: GNU sed
+      homepage: https://www.gnu.org/software/sed/
+      documentation: https://www.gnu.org/software/sed/manual/
+      licence: ["GPL"]
+      identifier: sed
 
 input:
   - - meta:
@@ -62,3 +92,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/gzip_findutils_coreutils_grep_pruned:33522e12f75d26df
+      build_id: bd-33522e12f75d26df_1
+      scan_id: sc-3fe3d76a4e16829f_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/gzip_findutils_coreutils_grep_pruned:05b57fd7afa674b7
+      build_id: bd-05b57fd7afa674b7_1
+      scan_id: sc-d218169be66aa1dc_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gzip_findutils_coreutils_grep_pruned:6ad3dff377cc796e
+      build_id: bd-6ad3dff377cc796e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/498237f352949de7db2cfa09e94c74cf163f384fdcfd9bada64f8894f5cdb72c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gzip_findutils_coreutils_grep_pruned:e671771138eb539b
+      build_id: bd-e671771138eb539b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0a/0a24b353bf12e65b3de44faca7901d777d108a1abcea878a5d92c948a4fef8ea/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/kofamscan/table/.conda-lock/linux_amd64-bd-33522e12f75d26df_1.txt
+    linux/arm64:
+      lock_file: modules/local/kofamscan/table/.conda-lock/linux_arm64-bd-05b57fd7afa674b7_1.txt

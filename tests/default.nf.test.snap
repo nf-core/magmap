@@ -149,7 +149,7 @@
                     "duckdb": "1.5.5"
                 },
                 "KOFAMSCAN_TABLE": {
-                    "gzip": 1.11
+                    "gzip": 1.13
                 },
                 "KOFAMSCAN_VERSION": {
                     "kofamscan": "1.3.0"
