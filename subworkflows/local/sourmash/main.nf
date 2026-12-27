@@ -24,6 +24,7 @@ workflow SOURMASH {
         ch_checkm_metadata          // CheckM/CheckM2 output files, used to resolve local genome completeness/contamination
         ksize                       // K-mer size to use: val(odd_int)
         skip_sourmash               // Boolean that controls whether user-provided genomes are sketched, indexed and used in gathering genomes
+        stop_after_selection        // Boolean: list the selected remote genomes by their URL instead of downloading them
         outdir                      // String: output directory
 
     main:
@@ -63,6 +64,7 @@ workflow SOURMASH {
 
         ch_joint_filtered_genomes  = ch_joint_user_genomes_kept
         ch_sample_filtered_genomes = ch_joint_user_genomes_kept
+        ch_remote_genome_files     = channel.empty()
 
         if ( index_list ) {
             // One gather per sample and index: a single call with several samples and indexes
@@ -155,24 +157,33 @@ workflow SOURMASH {
                     ]
                 }
 
-            WGET_GENOME(
-                ch_joint_remote_genomes_for_fetch
-                    .map { genome -> [ [ genome.accno ] ] }
-                    .join(
-                        ch_ncbi_genomeinfo
-                            .map { genome -> [ [ genome.accno ], genome ] }
-                    )
-                    .map { genome -> [ [ id: genome[1].accno ], genome[1].genome_fna ] }
-            )
+            ch_genomes_to_fetch = ch_joint_remote_genomes_for_fetch
+                .map { genome -> [ [ genome.accno ] ] }
+                .join(
+                    ch_ncbi_genomeinfo
+                        .map { genome -> [ [ genome.accno ], genome ] }
+                )
+                .map { genome -> [ [ id: genome[1].accno ], genome[1].genome_fna ] }
+
+            if ( stop_after_selection ) {
+                // The URL names the file the download would store, so the genome is listed without fetching it
+                ch_remote_genome_files = ch_genomes_to_fetch.map { meta, url -> [ meta, file(url, glob: false) ] }
+            } else {
+                WGET_GENOME(ch_genomes_to_fetch)
+                ch_remote_genome_files = WGET_GENOME.out.outfile
+            }
 
             // WGET_GENOME ignores a download that keeps failing, so compare what was asked for with what arrived.
             // unique(): an accession found in two summaries has two rows, which the join would count as one failure.
-            ch_failed_downloads = ch_ncbi_genomeinfo
-                .map { genome -> [ genome.accno, true ] }
-                .unique()
-                .join(WGET_GENOME.out.outfile.map { meta, _fna -> [ meta.id, true ] }, remainder: true)
-                .filter { row -> !row[2] }
-                .map { row -> [ accno: row[0], reason: 'download failed' ] }
+            ch_failed_downloads = channel.empty()
+            if ( !stop_after_selection ) {
+                ch_failed_downloads = ch_ncbi_genomeinfo
+                    .map { genome -> [ genome.accno, true ] }
+                    .unique()
+                    .join(ch_remote_genome_files.map { meta, _fna -> [ meta.id, true ] }, remainder: true)
+                    .filter { row -> !row[2] }
+                    .map { row -> [ accno: row[0], reason: 'download failed' ] }
+            }
 
             // An index can hit a --genomeinfo genome too. That one is in the results although there is nothing to fetch.
             ch_missing_genomes = ASSEMBLYSUMMARY_FILTER.out.missing
@@ -204,14 +215,14 @@ workflow SOURMASH {
             // 3.1 Sample specific sets
             ch_sample_filtered_genomes = ch_sample_remote_genomes
                 .map { g -> [ [ id: g.accno ], g ] }
-                .combine(WGET_GENOME.out.outfile, by: 0)
+                .combine(ch_remote_genome_files, by: 0)
                 .map { g -> [ [  id: g[1].id ], [ accno: g[1].accno, g_fna: g[2] ] ] }
                 .mix(ch_sample_user_genomes_kept)
 
             // 3.2 Total set, "joint"
             ch_joint_filtered_genomes = ch_joint_user_genomes_kept
                 .mix(
-                    WGET_GENOME.out.outfile
+                    ch_remote_genome_files
                         .map { genome -> [ accno: genome[0].id, genome_fna: genome[1] ] }
                 )
         }
@@ -227,4 +238,5 @@ workflow SOURMASH {
         joint_filtered_genomes  = ch_joint_filtered_genomes
         sample_filtered_genomes = ch_sample_filtered_genomes
         local_accessions        = ch_local_accessions_kept
+        remote_genome_files     = ch_remote_genome_files // [ val(meta), path(fna) ] of the remote genomes; in stop mode the files are remote URLs and nothing is downloaded
 }
