@@ -91,7 +91,7 @@ for store in genomes prokka bakta kofamscan; do
 
     # rsync exits 23 when some listed entries are missing at the source, which is reported below
     rc=0
-    rsync -rt $dry --rsync-path="$rsync_path" --files-from="$tmp/$store.list" "$from" "$to" 2> "$tmp/$store.err" || rc=$?
+    rsync -rtL $dry --rsync-path="$rsync_path" --files-from="$tmp/$store.list" "$from" "$to" 2> "$tmp/$store.err" || rc=$?
     # errno 2 is "No such file", in whatever language the source machine speaks
     grep -E '^rsync: .*link_stat ".*" failed: .*\(2\)$' "$tmp/$store.err" > "$tmp/$store.missing" || true
     other=$(grep -v -F -x -f "$tmp/$store.missing" "$tmp/$store.err" | grep -v '^rsync error: some files/attrs were not transferred' || true)

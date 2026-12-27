@@ -36,6 +36,16 @@ nextflow_pipeline {
                 new File(cache_machine, "cache/annotations/${a}").mkdirs()
                 new File(cache_machine, "cache/annotations/${a}/${a}.gff.gz").text = 'gff'
             }
+            // A cache that links to shared copies: one genome file and one annotation directory are symbolic links
+            def shared = new File(cache_machine, 'shared')
+            new File(shared, "${accnos[0]}").mkdirs()
+            new File(shared, "${accnos[0]}/${accnos[0]}.gff.gz").text = 'gff'
+            new File(shared, 'genome.fna.gz').text = 'genome'
+            new File(cache_machine, "cache/genomes/${genomes[1]}").delete()
+            java.nio.file.Files.createSymbolicLink(new File(cache_machine, "cache/genomes/${genomes[1]}").toPath(), new File(shared, 'genome.fna.gz').toPath())
+            new File(cache_machine, "cache/annotations/${accnos[0]}/${accnos[0]}.gff.gz").delete()
+            new File(cache_machine, "cache/annotations/${accnos[0]}").delete()
+            java.nio.file.Files.createSymbolicLink(new File(cache_machine, "cache/annotations/${accnos[0]}").toPath(), new File(shared, "${accnos[0]}").toPath())
             // A fake ssh that drops the host name and works in the other machine's directory runs the remote side of rsync here
             def run_sync = { List args, File here, File other ->
                 def fake_ssh = new File(here, 'fake_ssh')
@@ -90,6 +100,8 @@ nextflow_pipeline {
                 { assert kofamscan.every { k -> new File(pipeline_machine, "here/k/${k}").text == 'kofam' } },
                 { assert accnos.dropRight(1).every { a -> new File(pipeline_machine, "here/p/${a}/${a}.gff.gz").text == 'gff' } },
                 { assert !new File(pipeline_machine, "here/p/${missing_accno}").exists() },
+                // Linked entries arrive as the files they point to
+                { assert !java.nio.file.Files.isSymbolicLink(new File(pipeline_machine, "here/g/${genomes[1]}").toPath()) && !java.nio.file.Files.isSymbolicLink(new File(pipeline_machine, "here/p/${accnos[0]}").toPath()) },
                 // Kofamscan rows: gffread for the local genomes with a GFF, prokka for the remote ones, and no duplicates
                 { assert kofamscan.size() == 5 && kofamscan.unique().size() == 5 },
                 { assert kofamscan.count { k -> k.endsWith('.gffread.kofamscan.tsv.gz') } == 2 && kofamscan.count { k -> k.endsWith('.prokka.kofamscan.tsv.gz') } == 3 },
