@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#NN](https://github.com/nf-core/magmap/pull/NN) - Two genomes that share a contig name are now found even if the rest of the header differs, as when an assembler appends `flag=... len=...`. Before, only identical header lines counted, and such a duplicate reached the BBMap index. Concatenated files that lack a final newline no longer lose their line break: the last line of one file was joined to the first line of the next. Closes [#338](https://github.com/nf-core/magmap/issues/338) (by @erikrikarddaniel)
 - [#333](https://github.com/nf-core/magmap/pull/333) - Only genomes that share a whole contig name are renamed and annotated again. Before, a genome was also picked if one of its contig names merely contained a duplicated one, e.g. `contig_10` when two other genomes had `contig_1`, and its gff file was ignored. (by @erikrikarddaniel)
 - [#333](https://github.com/nf-core/magmap/pull/333) - `summary_tables/magmap.genomes2orfs.tsv.gz` lists feature identifiers as written in the gff files. Before, the `gene` rows of Prokka gff files appeared with truncated identifiers ending in `_`, and identifiers with lowercase letters, dots or hyphens were truncated or left out, together with their counts. (by @erikrikarddaniel)
 - [#333](https://github.com/nf-core/magmap/pull/333) - The first feature of a gff file is no longer missing from `summary_tables/magmap.prokka-annotations.tsv.gz` when it was mistaken for a header line. (by @erikrikarddaniel)

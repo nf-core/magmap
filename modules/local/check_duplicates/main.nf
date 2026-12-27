@@ -21,10 +21,19 @@ process CHECK_DUPLICATES {
     script:
     def prefix  = task.ext.prefix ?: meta.id
     outfile = "${prefix}.genomes_with_duplicates.txt"
+    // A contig name is the header up to the first space or tab, which is where seqkit and BBMap end the name
 
     """
-    zgrep -h '>' $fnas | sort | uniq -d > dupl_contig_names.txt
-    zgrep -l -x -F -f dupl_contig_names.txt $fnas | sed 's:contigs/::' | sort -u > ${outfile} || touch ${outfile}
+    zgrep -h '^>' $fnas | sed 's/[[:space:]].*//' | sort | uniq -d > dupl_contig_names.txt
+    : > ${outfile}
+    if [ -s dupl_contig_names.txt ]; then
+        for fna in $fnas; do
+            if zgrep '^>' "\$fna" | sed 's/[[:space:]].*//' | grep -x -F -f dupl_contig_names.txt > /dev/null; then
+                echo "\$fna" | sed 's:contigs/::' >> ${outfile}
+            fi
+        done
+        sort -u -o ${outfile} ${outfile}
+    fi
     cat ${outfile}
     """
 

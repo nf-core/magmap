@@ -34,6 +34,40 @@ nextflow_process {
         }
     }
 
+    test("genomes sharing a contig name are reported when the header text differs") {
+
+        when {
+            process {
+                """
+                // Assemblers append text to the contig name: only the name up to the first space or tab identifies the contig
+                def fastas = [
+                    'a.fna.gz': '>contig_1 flag=1 multi=5.0 len=4\\nACGT\\n>contig_2\\tlen=4\\nACGT\\n',
+                    'b.fna.gz': '>contig_1 flag=0 multi=9.0 len=4\\nACGT\\n',
+                    'c.fna.gz': '>contig_2 other\\nACGT\\n>contig_4 len=4\\nACGT\\n',
+                    'd.fna.gz': '>contig_10 flag=1 len=4\\nACGT\\n>contig_3\\nACGT\\n'
+                ].collect { name, text ->
+                    def f = file("\${workDir}/\${name}")
+                    f.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << text } }
+                    f
+                }
+                // An uncompressed genome with Windows line endings
+                def e = file("\${workDir}/e.fna")
+                e.text = '>contig_4\\r\\nACGT\\r\\n'
+                input[0] = [ [ id: 'genomes' ], fastas + [ e ] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // d.fna.gz has contig_10, which only starts like contig_1
+                { assert path(process.out.genomes_with_duplicates[0]).readLines() == [ 'a.fna.gz', 'b.fna.gz', 'c.fna.gz', 'e.fna' ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
     test("no shared contig names") {
 
         when {

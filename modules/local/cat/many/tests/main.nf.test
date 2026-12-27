@@ -40,4 +40,35 @@ nextflow_process {
             )
         }
     }
+
+    test("a file without a final newline does not join the first line of the next file") {
+
+        when {
+            process {
+                """
+                def a = file("\${workDir}/a.gff")
+                a.text = 'contig_1\\tprokka\\tCDS\\t1\\t90\\t.\\t+\\t0\\tID=A_00001'
+                def b = file("\${workDir}/b.gff.gz")
+                b.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
+                    'contig_1\\tprokka\\tCDS\\t100\\t190\\t.\\t-\\t0\\tID=B_00001' } }
+                def c = file("\${workDir}/c.gff")
+                c.text = 'contig_2\\tprokka\\tCDS\\t5\\t95\\t.\\t+\\t0\\tID=C_00001'
+                input[0] = [ id: 'genomes' ]
+                input[1] = [ c, a, b ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.concatenated_files[0][1]).linesGzip == [
+                    'contig_1\tprokka\tCDS\t1\t90\t.\t+\t0\tID=A_00001',
+                    'contig_1\tprokka\tCDS\t100\t190\t.\t-\t0\tID=B_00001',
+                    'contig_2\tprokka\tCDS\t5\t95\t.\t+\t0\tID=C_00001'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
 }
