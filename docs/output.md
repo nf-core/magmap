@@ -47,6 +47,7 @@ With [`--save_parquet`](https://nf-co.re/magmap/parameters/#save_parquet), the s
   - `magmap.<FEATURE>.counts.tsv.gz`: Read counts and TPMs for `FEATURE` per ORF and sample. TPMs are calculated as: `r = count/length; tpm = r/sum(r)` over each sample, i.e. a length-corrected relative abundance.
   - `magmap.genome_metadata.tsv.gz`: Genome metadata from GTDB, GTDB-Tk and CheckM/CheckM2 if provided by the user.
   - `magmap.genome_selection.tsv.gz`: Per genome set (one per sample when `--genomeset_mode sample` is used, a single set otherwise), which genomes were selected and whether each originated from `--genomeinfo` (local) or was fetched from NCBI (remote).
+  - `magmap.annotator_versions.tsv.gz`: With `--run_annotator_version_scan`, one row per genome with `accno`, `annotator` (`prokka`, `bakta` or `provided GFF`), `version`, `database` (Bakta only) and `source` (`this_run`, `store` or `genomeinfo`).
   - `magmap.genomes2orfs.tsv.gz`: Translation table from ORF identifiers to genome identifiers.
   - `magmap.prokka-annotations.tsv.gz`: Annotation details extracted from GFF files.
   - `magmap.kofamscan.tsv.gz`: Unless `--skip_kofamscan` is used, one row per protein and KEGG Orthology (KO) hit, from [KofamScan](https://github.com/takaram/kofam_scan).
@@ -326,3 +327,5 @@ A custom `--multiqc_config` is applied on top of the pipeline's own config, so t
 
 The report also includes a "Genome selection" table with the number of local (user-provided) and remote (NCBI-fetched) genomes selected per genome set: one row per sample when `--genomeset_mode sample` is used, a single row for the whole run otherwise.
 See `summary_tables/magmap.genome_selection.tsv.gz` for the full per-genome breakdown.
+
+With `--run_annotator_version_scan`, an "Annotator versions" table gives the number of genomes per annotator and version, and for Bakta also per database.

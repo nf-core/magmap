@@ -10,6 +10,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir = "$outputDir"
+                run_annotator_version_scan = true
             }
         }
 
@@ -19,7 +20,10 @@ nextflow_pipeline {
             // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
             assert workflow.success
+            def versions = path("${params.outdir}/summary_tables/magmap.annotator_versions.tsv.gz").linesGzip.drop(1).collect { it.split('\t', -1).toList() }
             assertAll(
+                // The only genome the run selects has a GFF in --genomeinfo, so nothing is annotated
+                { assert versions == [['GCA_002688505.1', 'provided GFF', 'unknown', '', 'genomeinfo']] },
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
                     removeNextflowVersion("$outputDir/pipeline_info/nf_core_magmap_software_mqc_versions.yml"),

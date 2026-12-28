@@ -10,6 +10,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir = "$outputDir"
+                run_annotator_version_scan = true
             }
         }
 
@@ -21,7 +22,11 @@ nextflow_pipeline {
             def residues = faa.findAll { ! it.startsWith('>') }.sum { it.length() }
             // Bakta locus tags start with 20 hex characters, Prokka's with 8 letters
             def genomes = ids.collect { it.replaceFirst(/_\d+$/, '') }.unique()
+            def versions = path("${params.outdir}/summary_tables/magmap.annotator_versions.tsv.gz").linesGzip.drop(1).collect { it.split('\t', -1) }
             assertAll(
+                { assert versions.findAll { it[1] == 'prokka' && it[2] ==~ /\d+\.\d+\.\d+/ && it[3] == '' && it[4] == 'this_run' }.size() == 6 },
+                { assert versions.findAll { it[1] == 'bakta' && it[2] ==~ /\d+\.\d+\.\d+/ && it[3] ==~ /\d+\.\d+, light/ && it[4] == 'this_run' }.size() == 1 },
+                { assert versions.size() == 7 },
                 { assert workflow.success},
                 { assert ids.size() in 12260..12270 },
                 { assert ids.size() == ids.unique(false).size() },

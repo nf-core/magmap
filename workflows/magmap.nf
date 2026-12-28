@@ -14,6 +14,7 @@ include { CAT_MANY as CAT_GFF                    } from '../modules/local/cat/ma
 include { GENOMES2ORFS                           } from '../modules/local/genomes2orfs'
 include { CATPROKKATSVS        	                 } from '../modules/local/catprokkatsvs'
 include { CHECK_DUPLICATES                       } from '../modules/local/check_duplicates'
+include { COLLECT_ANNOTATORVERSIONS               } from '../modules/local/collect/annotatorversions'
 include { COLLECT_GENOMESELECTION                } from '../modules/local/collect/genomeselection'
 include { COLLECT_UNASSIGNEDCOUNTS               } from '../modules/local/collect/unassignedcounts'
 include { CREATE_BBMAP_INDEX                     } from '../subworkflows/local/create_bbmap_index'
@@ -46,6 +47,7 @@ include { TIDYVERSE_JOINMETADATA                 } from '../modules/local/tidyve
 include { TIDYVERSE_SELECTANNOTATOR              } from '../modules/local/tidyverse/selectannotator/'
 include { validateInputSamplesheet               } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
 include { bbmapMappedPercent                     } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
+include { annotationSource                       } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,6 +73,7 @@ workflow MAGMAP {
     skip_sourmash               // boolean: run Sourmash or not
     stop_after_selection        // boolean: write the cache manifest after genome selection and stop
     skip_kofamscan              // boolean: skip the KofamScan annotation of the proteins
+    run_annotator_version_scan  // boolean: record the annotator version of each genome
     kofam_ko_list_url           //  string: URL or path of the KOfam ko_list.gz file
     kofam_profiles_url          //  string: URL or path of the KOfam profiles.tar.gz archive
     sourmash_ksize              // integer
@@ -356,6 +359,27 @@ workflow MAGMAP {
                 .map { t -> [ [ id: 'magmap' ], t ] }
         )
 
+        //
+        // MODULE: Record the annotator version behind the annotation of each genome
+        //
+        ch_annotator_versions_tsv = channel.empty()
+        if ( run_annotator_version_scan ) {
+            ch_annotated_genomes = PROKKA.out.log
+                .map { meta, log_file -> "${meta.id}\tprokka\t${annotationSource(log_file, workflow.start)}" }
+                .mix(ch_bakta_gff.map { meta, gff -> "${meta.id}\tbakta\t${annotationSource(gff, workflow.start)}" })
+                .mix(ch_genomes.filter { g -> g.genome_gff }.map { g -> "${g.accno}\tprovided GFF\tgenomeinfo" })
+                .collectFile(name: 'annotated_genomes.tsv', newLine: true, sort: true)
+                .map { f -> [ [ id: 'magmap' ], f ] }
+
+            COLLECT_ANNOTATORVERSIONS(
+                ch_annotated_genomes,
+                PROKKA.out.log.map { _meta, log_file -> log_file }.collect().ifEmpty([]),
+                ch_bakta_gff.map { _meta, gff -> gff }.collect().ifEmpty([])
+            )
+            ch_annotator_versions_tsv = COLLECT_ANNOTATORVERSIONS.out.tsv.map { _meta, tsv -> tsv }
+            ch_multiqc_files = ch_multiqc_files.mix(COLLECT_ANNOTATORVERSIONS.out.multiqc.collect { _meta, tsv -> tsv })
+        }
+
         // Mix genome entries that were not sent to Prokka/Bakta with those that were
         ch_collected_genomes = ch_genomes
             .filter { g -> g.genome_gff }
@@ -619,6 +643,7 @@ workflow MAGMAP {
                     .mix(TIDYVERSE_JOINHMMRANKACCNO.out.hmmrank.map { _meta, tsv -> tsv })
                     .mix(ch_kofamscan_tsv)
                     .mix(ch_kofamscan_best_tsv)
+                    .mix(ch_annotator_versions_tsv)
                     .map { tsv -> [ [ id: tsv.name.replaceAll(/\.tsv(\.gz)?$/, '') ], tsv ] }
             )
         }
