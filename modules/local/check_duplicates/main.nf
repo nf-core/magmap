@@ -22,6 +22,7 @@ process CHECK_DUPLICATES {
     def prefix  = task.ext.prefix ?: meta.id
     outfile = "${prefix}.genomes_with_duplicates.txt"
     // A contig name is the header up to the first space or tab, which is where seqkit and BBMap end the name
+    // Below, grep must not get -q: it would stop early, and with pipefail the SIGPIPE drops the genome from the list
 
     """
     zgrep -h '^>' $fnas | sed 's/[[:space:]].*//' | sort | uniq -d > dupl_contig_names.txt
