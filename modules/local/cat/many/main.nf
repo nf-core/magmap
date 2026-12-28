@@ -27,9 +27,9 @@ process CAT_MANY {
     for file in ./input/*; do
         if [ -f "\$file" ]; then
             if [[ "\$file" == *.gz ]]; then
-                zcat "\$file" >> temp_concatenated
+                zcat "\$file" | sed -e '\$a\\' >> temp_concatenated
             else
-                cat "\$file" >> temp_concatenated
+                sed -e '\$a\\' "\$file" >> temp_concatenated
             fi
         fi
     done

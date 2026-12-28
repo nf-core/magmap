@@ -24,5 +24,31 @@
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
+    },
+    "a file without a final newline does not join the first line of the next file": {
+        "content": [
+            {
+                "concatenated_files": [
+                    [
+                        {
+                            "id": "genomes"
+                        },
+                        "genomes.gz:md5,f04bb32ff28a1dd26afdb72e6214aa65"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "CAT_MANY",
+                        "pigz",
+                        "2.6"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-27T07:20:19.462601223",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }
