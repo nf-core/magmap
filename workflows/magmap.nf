@@ -45,6 +45,7 @@ include { TIDYVERSE_JOINHMMRANKACCNO             } from '../modules/local/tidyve
 include { TIDYVERSE_JOINMETADATA                 } from '../modules/local/tidyverse/joinmetadata/'
 include { TIDYVERSE_SELECTANNOTATOR              } from '../modules/local/tidyverse/selectannotator/'
 include { validateInputSamplesheet               } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
+include { bbmapMappedPercent                     } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -412,6 +413,12 @@ workflow MAGMAP {
                 ch_reads_and_indices.map { ri -> ri[3] }
             )
             ch_multiqc_files = ch_multiqc_files.mix(BBMAP_ALIGN.out.log.collect { _meta, log -> log })
+        }
+
+        // A resumed run prints the rate of every cached sample again
+        BBMAP_ALIGN.out.log.subscribe { meta, logfile ->
+            def rate = bbmapMappedPercent(logfile)
+            log.info "[BBMap] ${meta.id}: ${rate ? rate + ' mapped' : 'no mapping rate in the log'}"
         }
 
         //

@@ -28,6 +28,7 @@
   - [KofamScan](#kofamscan)
   - [HMM profile search](#hmm-profile-search)
   - [Multimapping](#Multimapping)
+  - [Watching the mapping rate](#watching-the-mapping-rate)
   - [Feature quantification](#feature-quantification)
     - [Output formats](#output-formats)
 - [Running the pipeline](#running-the-pipeline)
@@ -413,6 +414,15 @@ A typical command line for multiple alignment will then look like:
 ```bash
 nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.csv --genomeinfo localgenomes.csv --skip_sourmash false --bbmap_ambiguous all
 ```
+
+### Watching the mapping rate
+
+The pipeline prints each sample's mapping rate when its alignment finishes, for example `[BBMap] sample1: 26.3716% mapped`.
+On a long run, `grep '\[BBMap\]' .nextflow.log` shows how the samples map so far.
+A low rate can mean that the genomes selected for the sample do not represent it well.
+The rate shown is that of read 1.
+With `--genomeset_mode sample` the index differs per sample, so only some samples may be low.
+A resumed run prints the rate of every cached sample again.
 
 ### Feature quantification
 

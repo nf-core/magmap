@@ -46,6 +46,17 @@ nextflow_pipeline {
                     path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip,
                     path("${params.outdir}/summary_tables/magmap.kofamscan_best.tsv.gz").linesGzip,
                 ).match() },
+                // Each sample's mapping rate is logged when its alignment finishes, and it is the one in its BBMap log
+                // (nf-test runs Nextflow with -quiet, so the line is in .nextflow.log and not in workflow.stdout)
+                {
+                    def logs = getAllFilesFromDir("${params.outdir}/bbmap/logs")
+                    def logged = new File("${launchDir}/meta/nextflow.log").readLines()
+                    assert logs.size() >= 3
+                    assert logs.every { f ->
+                        def rate = f.readLines().find { l -> l.startsWith('mapped:') }.split('\t')[1].trim()
+                        logged.any { l -> l.contains("[BBMap] ${f.name - '.bbmap.log'}: ${rate} mapped") }
+                    }
+                },
                 // The joint index is built once and read from disk, which nodisk=t would skip
                 {
                     def logs = getAllFilesFromDir("${params.outdir}/bbmap/logs")
