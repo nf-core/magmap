@@ -1,0 +1,99 @@
+nextflow_function {
+
+    name "Test bbmapMappedPercent"
+    script "../main.nf"
+    function "bbmapMappedPercent"
+    tag "subworkflows"
+    tag "utils_nfcore_magmap_pipeline"
+
+    // The lines are copied from a BBMap 39.18 log: tab-separated, the label padded with spaces
+    test("paired reads give the rate of read 1") {
+
+        when {
+            function {
+                """
+                def logfile = file('paired.bbmap.log')
+                logfile.text = [
+                    'Version 39.18', '',
+                    'Read 1 data:      \\tpct reads\\tnum reads \\tpct bases\\t   num bases', '',
+                    'mapped:          \\t 57.8629% \\t      287 \\t 57.8614% \\t       42895', '',
+                    'Read 2 data:      \\tpct reads\\tnum reads \\tpct bases\\t   num bases', '',
+                    'mapped:          \\t 56.1000% \\t      280 \\t 56.0000% \\t       42000', ''
+                ].join('\\n')
+                input[0] = logfile
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '57.8629%' }
+            )
+        }
+    }
+
+    test("single-end reads") {
+
+        when {
+            function {
+                """
+                def logfile = file('single.bbmap.log')
+                logfile.text = [
+                    'Version 39.18', '',
+                    'Read 1 data:      \\tpct reads\\tnum reads \\tpct bases\\t   num bases', '',
+                    'mapped:          \\t  0.0412% \\t     1203 \\t  0.0398% \\t      180450', ''
+                ].join('\\n')
+                input[0] = logfile
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '0.0412%' }
+            )
+        }
+    }
+
+    test("a log without a mapped line gives null") {
+
+        when {
+            function {
+                """
+                def logfile = file('empty.bbmap.log')
+                logfile.text = 'Version 39.18\\n\\nNo reads to process; sorry.\\n'
+                input[0] = logfile
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("a mapped line without a rate gives null") {
+
+        when {
+            function {
+                """
+                def logfile = file('norate.bbmap.log')
+                logfile.text = 'Read 1 data:\\n\\nmapped:\\n'
+                input[0] = logfile
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+}
