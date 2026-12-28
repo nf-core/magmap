@@ -94,7 +94,15 @@ process TIDYVERSE_SELECTGENOMESPECIES {
                         checkm_contamination = as.double(Contamination)
                     )
         }
-        local_checkm <- purrr::map(c('${checkm_metadata.join('\', \'')}'), rcheckm) %>% purrr::reduce(union)
+        # An empty collection would make the list below a single empty string, and
+        # read_tsv('') fails, so keep the empty case as an empty frame instead.
+        checkm_files <- strsplit('${checkm_metadata.join('\', \'')}', "', '", fixed = TRUE)[[1]]
+        checkm_files <- checkm_files[nzchar(checkm_files)]
+        local_checkm <- if (length(checkm_files) > 0) {
+            purrr::map(checkm_files, rcheckm) %>% purrr::reduce(union)
+        } else {
+            tibble::tibble(accno = character(), checkm_completeness = double(), checkm_contamination = double())
+        }
 
         candidates <- bind_rows(
             local_species %>% left_join(local_checkm, by = 'accno') %>% mutate(source = 'local'),
