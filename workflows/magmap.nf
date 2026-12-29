@@ -40,6 +40,7 @@ include { PROKKAGFF2TSV                          } from '../modules/local/prokka
 include { RENAME_CONTIGS                         } from '../modules/local/rename_contigs'
 include { softwareVersionsToYAML                 } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { KOFAMSCAN                              } from '../subworkflows/local/kofamscan'
+include { SAMTOOLS_FASTQ                          } from '../modules/nf-core/samtools/fastq'
 include { SOURMASH                               } from '../subworkflows/local/sourmash'
 include { SUBREAD_FEATURECOUNTS as FEATURECOUNTS } from '../modules/nf-core/subread/featurecounts'
 include { TIDYVERSE_JOINHMMRANKACCNO             } from '../modules/local/tidyverse/joinhmmrankaccno'
@@ -74,6 +75,7 @@ workflow MAGMAP {
     stop_after_selection        // boolean: write the cache manifest after genome selection and stop
     skip_kofamscan              // boolean: skip the KofamScan annotation of the proteins
     run_annotator_version_scan  // boolean: record the annotator version of each genome
+    save_unaligned              // boolean: save reads without a hit and write nf-core/taxprofiler input files
     kofam_ko_list_url           //  string: URL or path of the KOfam ko_list.gz file
     kofam_profiles_url          //  string: URL or path of the KOfam profiles.tar.gz archive
     sourmash_ksize              // integer
@@ -443,6 +445,37 @@ workflow MAGMAP {
         BBMAP_ALIGN.out.log.subscribe { meta, logfile ->
             def rate = bbmapMappedPercent(logfile)
             log.info "[BBMap] ${meta.id}: ${rate ? rate + ' mapped' : 'no mapping rate in the log'}"
+        }
+
+        //
+        // MODULE: Extract the reads without a hit and write nf-core/taxprofiler input files
+        //
+        if ( save_unaligned ) {
+            SAMTOOLS_FASTQ(BBMAP_ALIGN.out.bam, false)
+
+            def unaligned_dir = "${file(outdir).toUriString()}/bbmap/unaligned"
+
+            // samtools writes single-end reads to the "other" file, which is published without that suffix
+            SAMTOOLS_FASTQ.out.fastq
+                .filter { meta, _reads -> !meta.single_end }
+                .map { meta, reads -> [ meta.id, reads.collect { r -> "${unaligned_dir}/${r.name}" } ] }
+                .mix(
+                    SAMTOOLS_FASTQ.out.other
+                        .filter { meta, _reads -> meta.single_end }
+                        .map { meta, reads -> [ meta.id, [ "${unaligned_dir}/${reads.name.replaceFirst(/_other\.fastq\.gz$/, '.fastq.gz')}", '' ] ] }
+                )
+                .map { id, fastqs -> "${id},${id},ILLUMINA,${fastqs[0]},${fastqs[1]}," }
+                .collectFile(
+                    name: 'taxprofiler_samples.csv',
+                    storeDir: "${outdir}/pipeline_chaining",
+                    seed: 'sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta',
+                    sort: true,
+                    newLine: true
+                )
+
+            // Absolute path: -params-file resolves a relative one against the launch directory
+            channel.of("input: '${file(outdir).toUriString()}/pipeline_chaining/taxprofiler_samples.csv'", 'perform_shortread_qc: false')
+                .collectFile(name: 'taxprofiler_params.yml', storeDir: "${outdir}/pipeline_chaining", sort: false, newLine: true)
         }
 
         //

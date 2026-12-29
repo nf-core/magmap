@@ -11,6 +11,7 @@ nextflow_pipeline {
             params {
                 outdir = "$outputDir"
                 run_annotator_version_scan = true
+                save_unaligned = true
             }
         }
 
@@ -50,6 +51,22 @@ nextflow_pipeline {
                     path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip,
                     path("${params.outdir}/summary_tables/magmap.kofamscan_best.tsv.gz").linesGzip,
                 ).match() },
+                // s0 and s1 map completely, so their files are empty
+                {
+                    def names = { f -> path("${params.outdir}/bbmap/unaligned/${f}.fastq.gz").linesGzip.collate(4).collect { record -> record[0] } }
+                    assert names('s0.unaligned_1') == []
+                    assert names('s1.unaligned_1') == []
+                    assert names('s2.unaligned_1').size() == 209
+                    assert names('s2.unaligned_1') == names('s2.unaligned_2')
+                },
+                {
+                    def fastq = { sample, mate -> "${params.outdir}/bbmap/unaligned/${sample}.unaligned_${mate}.fastq.gz" }
+                    assert path("${params.outdir}/pipeline_chaining/taxprofiler_samples.csv").readLines() ==
+                        ['sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta'] +
+                        ['s0', 's1', 's2'].collect { s -> "${s},${s},ILLUMINA,${fastq(s, 1)},${fastq(s, 2)},".toString() }
+                    assert path("${params.outdir}/pipeline_chaining/taxprofiler_params.yml").readLines() ==
+                        ["input: '${params.outdir}/pipeline_chaining/taxprofiler_samples.csv'".toString(), 'perform_shortread_qc: false']
+                },
                 // Each sample's mapping rate is logged when its alignment finishes, and it is the one in its BBMap log
                 // (nf-test runs Nextflow with -quiet, so the line is in .nextflow.log and not in workflow.stdout)
                 {

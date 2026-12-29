@@ -168,6 +168,9 @@
                 "PROKKA_VERSION": {
                     "prokka": "1.15.6"
                 },
+                "SAMTOOLS_FASTQ": {
+                    "samtools": 1.25
+                },
                 "SAMTOOLS_FLAGSTAT": {
                     "samtools": 1.24
                 },
@@ -205,6 +208,13 @@
                 "bbmap/logs/s0.bbmap.log",
                 "bbmap/logs/s1.bbmap.log",
                 "bbmap/logs/s2.bbmap.log",
+                "bbmap/unaligned",
+                "bbmap/unaligned/s0.unaligned_1.fastq.gz",
+                "bbmap/unaligned/s0.unaligned_2.fastq.gz",
+                "bbmap/unaligned/s1.unaligned_1.fastq.gz",
+                "bbmap/unaligned/s1.unaligned_2.fastq.gz",
+                "bbmap/unaligned/s2.unaligned_1.fastq.gz",
+                "bbmap/unaligned/s2.unaligned_2.fastq.gz",
                 "fastqc",
                 "fastqc/s0_1_fastqc.html",
                 "fastqc/s0_2_fastqc.html",
@@ -262,6 +272,9 @@
                 "multiqc/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/multiqc_data/multiqc_sources.txt",
                 "multiqc/multiqc_report.html",
+                "pipeline_chaining",
+                "pipeline_chaining/taxprofiler_params.yml",
+                "pipeline_chaining/taxprofiler_samples.csv",
                 "pipeline_info",
                 "pipeline_info/nf_core_magmap_software_mqc_versions.yml",
                 "proteins",
@@ -392,7 +405,7 @@
                 "FEPJFJGK_00267\tK07042\t65.60\t65.9\t8.9e-20\tprobable rRNA maturation factor\ttrue"
             ]
         ],
-        "timestamp": "2026-12-28T11:46:53.230092555",
+        "timestamp": "2026-12-29T08:54:39.269678424",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

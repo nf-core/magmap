@@ -30,6 +30,7 @@
   - [HMM profile search](#hmm-profile-search)
   - [Multimapping](#Multimapping)
   - [Watching the mapping rate](#watching-the-mapping-rate)
+  - [Unaligned reads and nf-core/taxprofiler](#unaligned-reads-and-nf-coretaxprofiler)
   - [Feature quantification](#feature-quantification)
     - [Output formats](#output-formats)
 - [Running the pipeline](#running-the-pipeline)
@@ -436,6 +437,34 @@ A low rate can mean that the genomes selected for the sample do not represent it
 The rate shown is that of read 1.
 With `--genomeset_mode sample` the index differs per sample, so only some samples may be low.
 A resumed run prints the rate of every cached sample again.
+
+### Unaligned reads and nf-core/taxprofiler
+
+Reads without a hit in the selected genomes come from organisms that are missing from the genome collection, including eukaryotes and viruses.
+With `--save_unaligned`, these reads are written to `<outdir>/bbmap/unaligned/`.
+A pair is kept only when neither mate has a hit.
+
+Keep the following in mind:
+
+- "Unaligned" means no hit at `--bbmap_minid` (default 0.9), so reads from organisms with a related, but not identical, genome in the collection are included.
+- With `--genomeset_mode sample`, each sample is aligned to its own genome set, so "unaligned" is relative to that set.
+  A sample with no selected genome is not aligned, so it has no unaligned reads file and no row in the samplesheet.
+- With `--bbmap_ambiguous toss`, reads with more than one best hit are included too.
+
+The pipeline also writes input files for [nf-core/taxprofiler](https://nf-co.re/taxprofiler) to `<outdir>/pipeline_chaining/`: a samplesheet and a params file that points to it.
+The files follow the samplesheet format of nf-core/taxprofiler 2.0.1, so pin that version.
+You supply the databases and choose the profilers:
+
+```bash
+nextflow run nf-core/taxprofiler -r 2.0.1 -profile docker \
+    -params-file <outdir>/pipeline_chaining/taxprofiler_params.yml \
+    --databases databases.csv --run_kraken2 --outdir <taxprofiler outdir>
+```
+
+The reads are already trimmed, so the params file turns off short read QC in nf-core/taxprofiler.
+With `--skip_trimming`, the reads are as you gave them; add `--perform_shortread_qc` if they need trimming.
+
+To profile all reads instead, give nf-core/taxprofiler your raw reads.
 
 ### Feature quantification
 

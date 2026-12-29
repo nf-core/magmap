@@ -247,6 +247,7 @@ The exact behaviour is affected also by [--genomeset_mode](https://nf-co.re/magm
 Only logs and a manifest of the genome accessions included in each index are saved by default from the BBmap step.
 To save the `.bam` files, use `--bbmap_save_bam`; to save the index, use `--bbmap_save_index`.
 With `--genomeset_mode sample`, the index is built inside the alignment task of each sample and is not saved, so `--bbmap_save_index` has no effect.
+With `--save_unaligned`, the reads without a hit are saved, together with input files for nf-core/taxprofiler, see [usage docs](usage.md#unaligned-reads-and-nf-coretaxprofiler).
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -256,7 +257,13 @@ With `--genomeset_mode sample`, the index is built inside the alignment task of 
     - `<SAMPLE>.bam`: bam file for `SAMPLE`
   - `logs/`
     - `<SAMPLE>.bbmap.log`: BBmap log for `SAMPLE`
+  - `unaligned/` (with `--save_unaligned`)
+    - `<SAMPLE>.unaligned_1.fastq.gz` and `<SAMPLE>.unaligned_2.fastq.gz`: pairs where neither mate has a hit
+    - `<SAMPLE>.unaligned.fastq.gz`: reads without a hit, for single-end samples
   - `<SAMPLE or "all">.genomes.txt`: genome accessions included in the BBMap index used for `SAMPLE` (`--genomeset_mode sample`) or for the whole run (`all`, `--genomeset_mode joint`)
+- `pipeline_chaining/` (with `--save_unaligned`)
+  - `taxprofiler_samples.csv`: nf-core/taxprofiler samplesheet of the unaligned reads
+  - `taxprofiler_params.yml`: nf-core/taxprofiler params file pointing to the samplesheet
 
 </details>
 

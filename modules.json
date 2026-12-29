@@ -118,6 +118,11 @@
                         "installed_by": ["modules"],
                         "patch": "modules/nf-core/prokka/prokka.diff"
                     },
+                    "samtools/fastq": {
+                        "branch": "master",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
+                        "installed_by": ["modules"]
+                    },
                     "samtools/flagstat": {
                         "branch": "master",
                         "git_sha": "5f344f0e41fdfaf2506f89400e42a2689d6ab323",

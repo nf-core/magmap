@@ -1,0 +1,82 @@
+nextflow_process {
+
+    name "Test SAMTOOLS_FASTQ with the pipeline's modules.config"
+    script "../modules/nf-core/samtools/fastq/main.nf"
+    process "SAMTOOLS_FASTQ"
+    config "../conf/modules.config"
+
+    tag "modules"
+    tag "samtools/fastq"
+
+    // The pipeline test data has no pair with only one mapped mate, so the input is built inline
+
+    test("paired end: only pairs without any hit are extracted") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                publish_dir_mode = 'copy'
+            }
+            process {
+                """
+                def sam = file("\${workDir}/paired.sam")
+                sam.text = [
+                    ['@SQ', 'SN:ref', 'LN:100'],
+                    ['neither', 77,  '*',   0, 0,  '*',  '*', 0, 0,   'ACGT', 'IIII'],
+                    ['neither', 141, '*',   0, 0,  '*',  '*', 0, 0,   'TTGG', 'IIII'],
+                    ['one',     73,  'ref', 1, 40, '4M', '=', 1, 0,   'ACGT', 'IIII'],
+                    ['one',     133, 'ref', 1, 0,  '*',  '=', 1, 0,   'TTGG', 'IIII'],
+                    ['both',    99,  'ref', 1, 40, '4M', '=', 9, 12,  'ACGT', 'IIII'],
+                    ['both',    147, 'ref', 9, 40, '4M', '=', 1, -12, 'TTGG', 'IIII']
+                ].collect { fields -> fields.join('\\t') }.join('\\n') + '\\n'
+                input[0] = [ [ id: 'paired', single_end: false ], sam ]
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def names = { f -> path(f).linesGzip.collate(4).collect { record -> record[0].split('/')[0] } }
+            def (read1, read2) = process.out.fastq[0][1]
+            assertAll(
+                { assert names(read1) == ['@neither'] },
+                { assert names(read2) == ['@neither'] },
+                // A lone unmapped mate would land here if the filter let it through
+                { assert path(process.out.singleton[0][1]).linesGzip.size() == 0 },
+                { assert new File("${outputDir}/bbmap/unaligned").list().sort() == ['paired.unaligned_1.fastq.gz', 'paired.unaligned_2.fastq.gz'] }
+            )
+        }
+    }
+
+    test("single end: only reads without a hit are extracted") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                publish_dir_mode = 'copy'
+            }
+            process {
+                """
+                def sam = file("\${workDir}/single.sam")
+                sam.text = [
+                    ['@SQ', 'SN:ref', 'LN:100'],
+                    ['unmapped', 4,  '*',   0, 0,  '*',  '*', 0, 0, 'ACGT', 'IIII'],
+                    ['forward',  0,  'ref', 1, 40, '4M', '*', 0, 0, 'ACGT', 'IIII'],
+                    ['reverse',  16, 'ref', 9, 40, '4M', '*', 0, 0, 'ACGT', 'IIII']
+                ].collect { fields -> fields.join('\\t') }.join('\\n') + '\\n'
+                input[0] = [ [ id: 'gut_other', single_end: true ], sam ]
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.other[0][1]).linesGzip.collate(4).collect { record -> record[0] } == ['@unmapped'] },
+                { assert new File("${outputDir}/bbmap/unaligned").list().sort() == ['gut_other.unaligned.fastq.gz'] }
+            )
+        }
+    }
+}
