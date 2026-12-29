@@ -41,6 +41,68 @@ nextflow_process {
         }
     }
 
+    test("completeness: both CheckM files are read, and each local genome loses to a better remote one") {
+
+        when {
+            process {
+                """
+                file('local.txt').text = 'bin_a\\nbin_b\\n'
+                file('remote.txt').text = 'GCF_000001.1\\nGCF_000002.1\\n'
+                file('gtdbtk.tsv').text = 'user_genome\\tclassification\\nbin_a\\td__Bacteria;s__A\\nbin_b\\td__Bacteria;s__B\\n'
+                file('gtdb.tsv').text = 'accession\\tcheckm_completeness\\tcheckm_contamination\\tgtdb_taxonomy\\nRS_GCF_000001.1\\t90\\t1\\td__Bacteria;s__A\\nRS_GCF_000002.1\\t90\\t1\\td__Bacteria;s__B\\n'
+                file('checkm_a.tsv').text = 'Name\\tCompleteness\\tContamination\\nbin_a\\t40\\t1\\n'
+                file('checkm_b.tsv').text = 'Name\\tCompleteness\\tContamination\\nbin_b\\t30\\t1\\n'
+                input[0] = file('local.txt')
+                input[1] = file('remote.txt')
+                input[2] = [ file('gtdbtk.tsv') ]
+                input[3] = [ file('gtdb.tsv') ]
+                input[4] = [ file('checkm_a.tsv'), file('checkm_b.tsv') ]
+                input[5] = 'completeness'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def kept_local  = path(process.out.kept_local[0]).readLines().sort()
+            def kept_remote = path(process.out.kept_remote[0]).readLines().sort()
+            assertAll(
+                { assert kept_local == [] },
+                { assert kept_remote == ['GCF_000001.1', 'GCF_000002.1'] }
+            )
+        }
+    }
+
+    test("completeness: an empty CheckM collection keeps the local genomes") {
+
+        when {
+            process {
+                """
+                file('local.txt').text = 'bin_a\\nbin_b\\n'
+                file('remote.txt').text = 'GCF_000001.1\\n'
+                file('gtdbtk.tsv').text = 'user_genome\\tclassification\\nbin_a\\td__Bacteria;s__A\\nbin_b\\td__Bacteria;s__B\\n'
+                file('gtdb.tsv').text = 'accession\\tcheckm_completeness\\tcheckm_contamination\\tgtdb_taxonomy\\nRS_GCF_000001.1\\t90\\t1\\td__Bacteria;s__A\\n'
+                input[0] = file('local.txt')
+                input[1] = file('remote.txt')
+                input[2] = [ file('gtdbtk.tsv') ]
+                input[3] = [ file('gtdb.tsv') ]
+                input[4] = []
+                input[5] = 'completeness'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def kept_local  = path(process.out.kept_local[0]).readLines().sort()
+            def kept_remote = path(process.out.kept_remote[0]).readLines().sort()
+            assertAll(
+                { assert kept_local == ['bin_a', 'bin_b'] },
+                { assert kept_remote == ['GCF_000001.1'] }
+            )
+        }
+    }
+
     test("local: a GTDB-Tk identifier with a FASTA extension still replaces the remote genome") {
 
         when {
