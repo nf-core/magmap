@@ -8,9 +8,9 @@ process COLLECT_GENOMESELECTION {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a04c5424ce6fbf346430d99ae9f72d0bbb90e3a5cf4096df32fc1716f03973a4/data' :
-        'community.wave.seqera.io/library/r-base_r-data.table_r-dplyr_r-dtplyr_pruned:a6608bc81b0e6546' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f9/f934216f3cef6f90b1c53b3c30889eb726201cbd9d252919d52257be04f757b5/data'
+        : 'community.wave.seqera.io/library/collect_genomeselection:ce609b8ff01b6dd5'}"
 
     input:
     tuple val(meta), path(genome_files) // one <sample-or-'all'>.genomes.txt per genome set, one accession per line

@@ -5,3 +5,6 @@ channels:
   - bioconda
 dependencies:
   - pigz=2.8
+  - findutils=4.10.0
+  - grep=3.11
+  - sed=4.9

@@ -5,3 +5,5 @@ channels:
   - bioconda
 dependencies:
   - seqkit=2.3.1
+  - gzip=1.13
+  - sed=4.9

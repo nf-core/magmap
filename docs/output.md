@@ -42,9 +42,12 @@ With [`--save_parquet`](https://nf-co.re/magmap/parameters/#save_parquet), the s
 - `summary_tables/`
   - `magmap.overall_stats.tsv.gz`: Overall statistics from the pipeline, e.g. number of reads, number of called ORFs, number of reads mapping back to contigs/ORFs etc.
     The columns `Unassigned_NoFeatures` and `Unassigned_Ambiguity` give the number of mapped reads featureCounts could not assign to a feature, because they overlapped none or more than one.
+    Unless `--skip_kofamscan` is used or `CDS` is not in `--features`, `n_kofamscan` gives the summed read counts of CDSs with a KofamScan hit above the KO threshold, i.e. with `above_threshold` set to `true` in `magmap.kofamscan.tsv.gz`.
+    It is a sum of the same counts as in the `CDS` column, so a read that maps to several places is counted once per alignment, unless `--featurecounts_fraction` is used.
   - `magmap.<FEATURE>.counts.tsv.gz`: Read counts and TPMs for `FEATURE` per ORF and sample. TPMs are calculated as: `r = count/length; tpm = r/sum(r)` over each sample, i.e. a length-corrected relative abundance.
   - `magmap.genome_metadata.tsv.gz`: Genome metadata from GTDB, GTDB-Tk and CheckM/CheckM2 if provided by the user.
   - `magmap.genome_selection.tsv.gz`: Per genome set (one per sample when `--genomeset_mode sample` is used, a single set otherwise), which genomes were selected and whether each originated from `--genomeinfo` (local) or was fetched from NCBI (remote).
+  - `magmap.annotator_versions.tsv.gz`: With `--run_annotator_version_scan`, one row per genome with `accno`, `annotator` (`prokka`, `bakta` or `provided GFF`), `version`, `database` (Bakta only) and `source` (`this_run`, `store` or `genomeinfo`).
   - `magmap.genomes2orfs.tsv.gz`: Translation table from ORF identifiers to genome identifiers.
   - `magmap.prokka-annotations.tsv.gz`: Annotation details extracted from GFF files.
   - `magmap.kofamscan.tsv.gz`: Unless `--skip_kofamscan` is used, one row per protein and KEGG Orthology (KO) hit, from [KofamScan](https://github.com/takaram/kofam_scan).
@@ -84,7 +87,7 @@ gffread uses the standard genetic code, so a protein with an alternative start c
 
 #### FastQC
 
-[FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). The pipeline runs FastQC on the raw reads, once per input fastq file or pair, unless `--skip_fastqc` or `--skip_qc` is set.
+[FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). The pipeline runs FastQC on the raw reads, once per input fastq file or pair, unless `--skip_fastqc` is set (`--skip_qc` is a deprecated alias).
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -104,7 +107,7 @@ gffread uses the standard genetic code, so a protein with an alternative start c
 - `trimgalore/`: directory containing log files with retained reads, trimming percentage, etc. for each sample.
   - `*trimming_report.txt`: report of read numbers that pass trimgalore.
   - `*.fq.gz`: trimmed reads. Only saved with `--save_trimmed`.
-  - `fastqc/*_fastqc.html`: FastQC reports for the trimmed reads. Not produced with `--skip_fastqc` or `--skip_qc`.
+  - `fastqc/*_fastqc.html`: FastQC reports for the trimmed reads. Not produced with `--skip_fastqc` or `--skip_qc` (deprecated, same effect).
 
 </details>
 
@@ -127,8 +130,15 @@ Use [`--sourmash_save_sourmash`](https://nf-co.re/magmap/parameters/#sourmash_sa
 
 - `sourmash/`
   - `*.csv.gz`: Comma-separated file with Sourmash statistics.
+  - `missing_accessions.tsv`: Written when `--indexes` is used. Tab-separated file with the columns `accno` and `reason` for each selected remote genome that is not in the results. Holds only the header if all were fetched. A run with `--stop_after_selection` fetches nothing, so it lists no failed downloads; the run without it rewrites the file.
 
 </details>
+
+A remote genome selected by Sourmash is fetched only if the NCBI assembly summaries in [`--remote_genome_sources`](https://nf-co.re/magmap/parameters/#remote_genome_sources) hold a row for it with an `ftp_path`, and the download from there succeeds.
+A genome that fails either step is left out of the run, with a warning, and listed in `sourmash/missing_accessions.tsv` with one of these reasons:
+
+- `not in the assembly summaries` or `no ftp_path in the assembly summary`: typical causes are an index that is older than the summaries, accession names that are not from NCBI, and an index with `GCA_` accessions while `--remote_genome_sources` lists only the RefSeq (`GCF_`) summary, or the reverse.
+- `download failed`: all attempts to fetch the genome failed. Running again with `-resume` tries it again.
 
 ### Prokka
 
@@ -223,6 +233,8 @@ The exact behaviour is affected also by [--genomeset_mode](https://nf-co.re/magm
 
 - `bbmap/`
   - `*.genomes.txt`: Selected genomes, either for all samples or per sample depending on the `--genomeset_mode` parameter setting.
+- `selection/`
+  - `cache_manifest.tsv`: Written only with `--stop_after_selection`. The genome store files, the Prokka and Bakta store directories and the KofamScan result files that the run uses, with the columns `store` and `relpath`; see [Keeping the caches on another machine](usage.md#keeping-the-caches-on-another-machine).
 
 </details>
 
@@ -306,8 +318,14 @@ Results generated by MultiQC collate pipeline QC from supported tools e.g. FastQ
 </details>
 
 :::note
-The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They may contain adapter sequence and potentially regions with low quality.
+The report has one FastQC section for the raw reads, "FastQC (raw)", and one for the trimmed reads, "FastQC (trimmed)".
+The raw reads may contain adapter sequence and regions with low quality.
+Neither section is present with `--skip_fastqc`, and the trimmed section is also absent with `--skip_trimming`.
+The sections are split by the file names Trim Galore gives its FastQC reports, so a sample id that ends in `_trimmed` or `_val` can end up in the wrong section.
+A custom `--multiqc_config` is applied on top of the pipeline's own config, so the split stays.
 :::
 
 The report also includes a "Genome selection" table with the number of local (user-provided) and remote (NCBI-fetched) genomes selected per genome set: one row per sample when `--genomeset_mode sample` is used, a single row for the whole run otherwise.
 See `summary_tables/magmap.genome_selection.tsv.gz` for the full per-genome breakdown.
+
+With `--run_annotator_version_scan`, an "Annotator versions" table gives the number of genomes per annotator and version, and for Bakta also per database.

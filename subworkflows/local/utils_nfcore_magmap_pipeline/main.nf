@@ -354,6 +354,22 @@ def validateInputSamplesheet(input) {
 }
 
 //
+// 'store' for a file older than the run, which was reused from a store directory, 'this_run' otherwise
+//
+def annotationSource(annotation, run_start) {
+    return annotation.lastModified() < run_start.toInstant().toEpochMilli() ? 'store' : 'this_run'
+}
+
+//
+// Percentage of read 1 mapped, from a BBMap log; null if the log has no mapped line with a rate.
+// A log with odd content must not stop the run, as this only feeds a log message
+//
+def bbmapMappedPercent(logfile) {
+    def mapped = logfile.readLines().find { line -> line.startsWith('mapped:') }
+    return (mapped ?: '').find(/\d+(?:\.\d+)?%/)
+}
+
+//
 // Warnings for --genomeinfo genomes missing from a supplied metadata type, either in GTDB-Tk/CheckM
 // output or in GTDB metadata; their metadata columns end up empty
 //
@@ -369,7 +385,7 @@ def validateGenomeMetadataIds(genomeinfo, gtdb_metadata, gtdbtk_metadata, checkm
         if ( missing && gtdb_metadata ) {
             // GTDB metadata files are large, so only read them when needed
             if ( gtdb_ids == null ) {
-                gtdb_ids = metadataIds(gtdb_metadata).collect { id -> id.replaceFirst(/^.._/, '') } as Set
+                gtdb_ids = metadataIds(gtdb_metadata).collect { id -> id.replaceFirst(/^(RS|GB)_/, '') } as Set
             }
             missing = missing - gtdb_ids
         }

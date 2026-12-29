@@ -1,0 +1,21 @@
+nextflow_process {
+
+    name "Test Process PROKKA_VERSION"
+    script "../main.nf"
+    process "PROKKA_VERSION"
+
+    tag "modules"
+    tag "modules_local"
+    tag "prokka_version"
+
+    test("reports the Prokka version") {
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.versions_prokka[0][2] ==~ /\d+\.\d+(\.\d+)?/ },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

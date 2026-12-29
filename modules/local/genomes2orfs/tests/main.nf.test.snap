@@ -1,0 +1,28 @@
+{
+    "whole feature ids from Prokka and Bakta gff files": {
+        "content": [
+            {
+                "genomes2orfs": [
+                    [
+                        {
+                            "id": "genomes"
+                        },
+                        "magmap.genomes2orfs.tsv.gz:md5,a5722291a5f8ed78367b7fdbff9f016c"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "GENOMES2ORFS",
+                        "sed",
+                        "4.9"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T16:01:22.544472546",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

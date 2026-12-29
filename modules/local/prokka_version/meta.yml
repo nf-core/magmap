@@ -22,3 +22,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/prokka_openjdk_parallel:f21b98bcef4c3579
+      build_id: bd-f21b98bcef4c3579_1
+      scan_id: sc-f6c02317325ec0c7_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/prokka_openjdk_parallel:2b8a3d67cd9e777a
+      build_id: bd-2b8a3d67cd9e777a_1
+      scan_id: sc-0457a5c5f64824d3_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/prokka_openjdk_parallel:f9c80fd1fb3dcd19
+      build_id: bd-f9c80fd1fb3dcd19_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7bc89d4083c0a4baaaca0ef9ac0ba65e0feaebd8d88fe1c16c47041cbc67f360/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/prokka_openjdk_parallel:da4872acb14bdec7
+      build_id: bd-da4872acb14bdec7_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e9240123660eb1d166ae9919c463b77183a2dd63a4c43bbcecd73ffd7a5fa471/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/prokka_version/.conda-lock/linux_amd64-bd-f21b98bcef4c3579_1.txt
+    linux/arm64:
+      lock_file: modules/local/prokka_version/.conda-lock/linux_arm64-bd-2b8a3d67cd9e777a_1.txt

@@ -49,3 +49,27 @@ authors:
   - "@danilodileo"
 maintainers:
   - "@danilodileo"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/tidyverse_joinhmmrankaccno:8df1e53d219b7023
+      build_id: bd-8df1e53d219b7023_1
+      scan_id: sc-ad29af9ca83bec98_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/tidyverse_joinhmmrankaccno:f1805b17e4fcc252
+      build_id: bd-f1805b17e4fcc252_1
+      scan_id: sc-d1a23d333d2f5bc6_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/tidyverse_joinhmmrankaccno:37569f0b3b0a3092
+      build_id: bd-37569f0b3b0a3092_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bb/bb6552c530e0e9a33dd302e4f1bf2d0b4f7dfedac65f33a9b534c8e9246ae35d/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/tidyverse_joinhmmrankaccno:0f0950a98c37f0f5
+      build_id: bd-0f0950a98c37f0f5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/22/2217ee81bd38186a1d9213e979698bb6dcc529287256c264cc578330a89063b6/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/tidyverse/joinhmmrankaccno/.conda-lock/linux_amd64-bd-8df1e53d219b7023_1.txt
+    linux/arm64:
+      lock_file: modules/local/tidyverse/joinhmmrankaccno/.conda-lock/linux_arm64-bd-f1805b17e4fcc252_1.txt

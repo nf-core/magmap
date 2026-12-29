@@ -1,0 +1,41 @@
+nextflow_process {
+
+    name "Test Process RENAME_CONTIGS"
+    script "../main.nf"
+    process "RENAME_CONTIGS"
+
+    tag "modules"
+    tag "modules_local"
+    tag "rename_contigs"
+
+    test("contig names get a prefix derived from the genome id") {
+
+        when {
+            process {
+                """
+                def fna = file("\${workDir}/genome.fna.gz")
+                fna.withOutputStream { os ->
+                    new java.util.zip.GZIPOutputStream(os).withWriter { w ->
+                        w << '>contig_1 first contig\\nACGTACGT\\n>contig_10\\nTTTTCCCC\\n'
+                    }
+                }
+                input[0] = [ [ id: 'genomeA' ], fna ]
+                """
+            }
+        }
+
+        then {
+            // 960703eb6 is the start of the md5 of "genomeA"
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.renamed_contigs[0][1]).linesGzip == [
+                    '>960703eb6_contig_1 first contig',
+                    'ACGTACGT',
+                    '>960703eb6_contig_10',
+                    'TTTTCCCC'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

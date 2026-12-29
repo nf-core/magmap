@@ -3,6 +3,8 @@ name: cat_many
 channels:
   - conda-forge
   - bioconda
-  - defaults
 dependencies:
   - conda-forge::pigz=2.6
+  - conda-forge::gzip=1.13
+  - conda-forge::coreutils=9.5
+  - conda-forge::sed=4.9

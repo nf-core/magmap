@@ -1,0 +1,97 @@
+nextflow_process {
+
+    name "Test Process COLLECT_GENOMESELECTION"
+    script "../main.nf"
+    process "COLLECT_GENOMESELECTION"
+
+    tag "modules"
+    tag "modules_local"
+    tag "collect"
+    tag "collect/genomeselection"
+
+    test("local and remote genomes are counted per genome set, accessions with quotes and backslashes included") {
+
+        when {
+            process {
+                """
+                def s1 = file("\${workDir}/s1.genomes.txt")
+                s1.text = "GCF_000001.1\\nGCF_000002.1\\nuser'genome\\nback\\\\slash\\n\\n"
+                def s2 = file("\${workDir}/s2.genomes.txt")
+                s2.text = 'GCF_000002.1\\n'
+                input[0] = [ [ id: 'magmap' ], [ s1, s2 ] ]
+                input[1] = [ "user'genome", 'back\\\\slash' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.multiqc[0][1]).readLines().drop(4) == [
+                    'sample\tn_local\tn_remote',
+                    's1\t2\t2',
+                    's2\t0\t1'
+                ] },
+                { assert path(process.out.full_table[0][1]).linesGzip == [
+                    'sample\taccno\tsource',
+                    's1\tGCF_000001.1\tremote',
+                    's1\tGCF_000002.1\tremote',
+                    "s1\tuser'genome\tlocal",
+                    's1\tback\\slash\tlocal',
+                    's2\tGCF_000002.1\tremote'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("no local genomes gives zero in the local column") {
+
+        when {
+            process {
+                """
+                def all = file("\${workDir}/all.genomes.txt")
+                all.text = 'GCF_000001.1\\nGCF_000002.1\\n'
+                input[0] = [ [ id: 'magmap' ], [ all ] ]
+                input[1] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.multiqc[0][1]).readLines().drop(4) == [
+                    'sample\tn_local\tn_remote',
+                    'all\t0\t2'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("only local genomes gives zero in the remote column") {
+
+        when {
+            process {
+                """
+                def all = file("\${workDir}/all.genomes.txt")
+                all.text = 'local_1\\nlocal_2\\n'
+                input[0] = [ [ id: 'magmap' ], [ all ] ]
+                input[1] = [ 'local_1', 'local_2' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.multiqc[0][1]).readLines().drop(4) == [
+                    'sample\tn_local\tn_remote',
+                    'all\t2\t0'
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

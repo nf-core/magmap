@@ -1,4 +1,19 @@
 {
+    "local: a custom GTDB accession keeps its leading characters": {
+        "content": [
+            [
+                "bin_1"
+            ],
+            [
+                "ab_x2"
+            ]
+        ],
+        "timestamp": "2026-12-16T17:59:35.148073068",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
     "completeness: only genomes that lose to a better one of the same species are dropped": {
         "content": [
             [

@@ -3,9 +3,9 @@ process TIDYVERSE_SELECTANNOTATOR {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a04c5424ce6fbf346430d99ae9f72d0bbb90e3a5cf4096df32fc1716f03973a4/data' :
-        'community.wave.seqera.io/library/r-base_r-data.table_r-dplyr_r-dtplyr_pruned:a6608bc81b0e6546' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4c/4cb5ec23293f6e1fbe910215a9beead3d293f72b227c284e912817d8cf61b5d7/data'
+        : 'community.wave.seqera.io/library/tidyverse_selectannotator:ef96cbd509e25811'}"
 
     input:
     path no_gff_accessions // Single column file (no header): genomes lacking a GFF that need annotation

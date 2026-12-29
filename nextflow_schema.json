@@ -102,6 +102,12 @@
                     "description": "Path to a directory where Bakta annotation output is stored.",
                     "help_text": "Bakta annotation files created by the pipeline will be stored in this directory for potential later use."
                 },
+                "run_annotator_version_scan": {
+                    "type": "boolean",
+                    "description": "Record the Prokka or Bakta version behind the annotation of each genome used in the run.",
+                    "help_text": "Annotations in `--prokka_store_dir` and `--bakta_store_dir` are reused, so one run can use genomes annotated with different versions. The version of each genome is written to `summary_tables/magmap.annotator_versions.tsv.gz` and the number of genomes per version is shown in the MultiQC report.",
+                    "fa_icon": "fas fa-code-branch"
+                },
                 "skip_kofamscan": {
                     "type": "boolean",
                     "description": "Skip the KofamScan annotation of the genome proteins.",
@@ -169,12 +175,12 @@
             "properties": {
                 "skip_qc": {
                     "type": "boolean",
-                    "description": "Skip FastQC on the raw and the trimmed reads. Same effect as `--skip_fastqc`. MultiQC still runs.",
+                    "description": "Deprecated: use `--skip_fastqc`, which has the same effect. Skip FastQC on the raw and the trimmed reads. MultiQC still runs.",
                     "fa_icon": "fas fa-forward"
                 },
                 "skip_fastqc": {
                     "type": "boolean",
-                    "description": "Skip FastQC on the raw and the trimmed reads.",
+                    "description": "Skip FastQC on the raw and the trimmed reads. MultiQC still runs.",
                     "fa_icon": "fas fa-forward"
                 }
             },
@@ -349,6 +355,12 @@
                 "sourmash_save_sourmash": {
                     "type": "boolean",
                     "description": "Save Sourmash output"
+                },
+                "stop_after_selection": {
+                    "type": "boolean",
+                    "description": "Stop once the genomes are selected and write `selection/cache_manifest.tsv`, a list of the cache entries the run needs.",
+                    "help_text": "Use with a genome and annotation cache on another machine: run once with this option, copy the entries listed in the manifest with a script that comes with the pipeline, then run the same command without this option and with `-resume`. The run downloads nothing and starts no annotation and no mapping. See [usage docs](https://nf-co.re/magmap/usage#keeping-the-caches-on-another-machine).",
+                    "fa_icon": "fas fa-stop-circle"
                 }
             },
             "fa_icon": "fas fa-filter"

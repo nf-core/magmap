@@ -1,0 +1,28 @@
+{
+    "contig names get a prefix derived from the genome id": {
+        "content": [
+            {
+                "renamed_contigs": [
+                    [
+                        {
+                            "id": "genomeA"
+                        },
+                        "genomeA.renamed.fna.gz:md5,5646fb9599e7d63f4d8dcde6fb1e1d1f"
+                    ]
+                ],
+                "versions_seqkit": [
+                    [
+                        "RENAME_CONTIGS",
+                        "seqkit",
+                        "2.3.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:43:53.440201999",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

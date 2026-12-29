@@ -35,3 +35,17 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/seqkit_gzip_sed:d9c1a8f1ad0d3e8d
+      build_id: bd-d9c1a8f1ad0d3e8d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b3/b39b9e8ef673112e1fde8a773af4da24dd4db33bb1dd2a7fc6b3da08652d1ce3/data
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/seqkit_gzip_sed:d90d4f7f61c72a95
+      build_id: bd-d90d4f7f61c72a95_4
+      scan_id: sc-0547243b33a07ccd_1
+  conda:
+    linux/amd64:
+      lock_file: modules/local/rename_contigs/.conda-lock/linux_amd64-bd-d90d4f7f61c72a95_4.txt

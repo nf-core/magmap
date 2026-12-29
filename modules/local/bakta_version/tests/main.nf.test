@@ -1,0 +1,21 @@
+nextflow_process {
+
+    name "Test Process BAKTA_VERSION"
+    script "../main.nf"
+    process "BAKTA_VERSION"
+
+    tag "modules"
+    tag "modules_local"
+    tag "bakta_version"
+
+    test("reports the Bakta version") {
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.versions_bakta[0][2] ==~ /\d+\.\d+\.\d+/ },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

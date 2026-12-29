@@ -39,3 +39,27 @@ topics:
           - edam: "http://edamontology.org/format_3750" # YAML
 authors:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/collect_unassignedcounts:3f38169849bbbaff
+      build_id: bd-3f38169849bbbaff_1
+      scan_id: sc-dfd5d0b17d055eb1_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/collect_unassignedcounts:1e237770cdcdd6fd
+      build_id: bd-1e237770cdcdd6fd_1
+      scan_id: sc-ca2e6ae841229b79_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/collect_unassignedcounts:df85b5f45973a107
+      build_id: bd-df85b5f45973a107_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db3f05c0d674872fd9c1f0b40d44178e8f55b3a728f9d0a0d95aac9ce8e4ca94/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/collect_unassignedcounts:52682aca06a0ace3
+      build_id: bd-52682aca06a0ace3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/66/6657393103c563285e5f88999b9122544520041a5733390e682153921e69c11b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/collect/unassignedcounts/.conda-lock/linux_amd64-bd-1e237770cdcdd6fd_1.txt
+    linux/arm64:
+      lock_file: modules/local/collect/unassignedcounts/.conda-lock/linux_arm64-bd-3f38169849bbbaff_1.txt

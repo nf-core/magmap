@@ -14,7 +14,7 @@
                     [
                         "KOFAMSCAN_TABLE",
                         "gzip",
-                        "1.11"
+                        "1.13"
                     ]
                 ]
             }
@@ -40,7 +40,7 @@
                     [
                         "KOFAMSCAN_TABLE",
                         "gzip",
-                        "1.11"
+                        "1.13"
                     ]
                 ]
             }

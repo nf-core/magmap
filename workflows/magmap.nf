@@ -14,11 +14,13 @@ include { CAT_MANY as CAT_GFF                    } from '../modules/local/cat/ma
 include { GENOMES2ORFS                           } from '../modules/local/genomes2orfs'
 include { CATPROKKATSVS        	                 } from '../modules/local/catprokkatsvs'
 include { CHECK_DUPLICATES                       } from '../modules/local/check_duplicates'
+include { COLLECT_ANNOTATORVERSIONS               } from '../modules/local/collect/annotatorversions'
 include { COLLECT_GENOMESELECTION                } from '../modules/local/collect/genomeselection'
 include { COLLECT_UNASSIGNEDCOUNTS               } from '../modules/local/collect/unassignedcounts'
 include { CREATE_BBMAP_INDEX                     } from '../subworkflows/local/create_bbmap_index'
 include { CUSTOM_COLLECTFEATURECOUNTS            } from '../modules/nf-core/custom/collectfeaturecounts/main'
 include { CUSTOM_COLLECTSTATS                    } from '../modules/nf-core/custom/collectstats/main'
+include { CUSTOM_COUNTANNOTATED                  } from '../modules/nf-core/custom/countannotated/main'
 include { DUCKDB_JOINFEATURECOUNTSACCNO          } from '../modules/local/duckdb/joinfeaturecountsaccno'
 include { DUCKDB_SPLITFEATURECOUNTS              } from '../modules/local/duckdb/splitfeaturecounts'
 include { DUCKDB_TABLE2PARQUET                   } from '../modules/nf-core/duckdb/table2parquet'
@@ -44,6 +46,8 @@ include { TIDYVERSE_JOINHMMRANKACCNO             } from '../modules/local/tidyve
 include { TIDYVERSE_JOINMETADATA                 } from '../modules/local/tidyverse/joinmetadata/'
 include { TIDYVERSE_SELECTANNOTATOR              } from '../modules/local/tidyverse/selectannotator/'
 include { validateInputSamplesheet               } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
+include { bbmapMappedPercent                     } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
+include { annotationSource                       } from '../subworkflows/local/utils_nfcore_magmap_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -67,7 +71,9 @@ workflow MAGMAP {
     species_preference          //  string: 'all' to select all genomes for a species or 'local', 'completeness' or 'gtdb' to prefer one according to different criteria
     annotator                   //  string: 'prokka', 'bakta_supported_only' or 'bakta_all'; which tool(s) to annotate genomes lacking a GFF with
     skip_sourmash               // boolean: run Sourmash or not
+    stop_after_selection        // boolean: write the cache manifest after genome selection and stop
     skip_kofamscan              // boolean: skip the KofamScan annotation of the proteins
+    run_annotator_version_scan  // boolean: record the annotator version of each genome
     kofam_ko_list_url           //  string: URL or path of the KOfam ko_list.gz file
     kofam_profiles_url          //  string: URL or path of the KOfam profiles.tar.gz archive
     sourmash_ksize              // integer
@@ -133,6 +139,10 @@ workflow MAGMAP {
             skip_cat: true
         }
 
+    if ( skip_qc ) {
+        log.warn("--skip_qc is deprecated and will be removed in 2.0, use --skip_fastqc instead")
+    }
+
     //
     // MODULE: Run FastQC on the raw reads
     //
@@ -162,6 +172,7 @@ workflow MAGMAP {
         ch_short_reads,
         skip_trimming
     )
+    ch_multiqc_files = ch_multiqc_files.mix(FASTQC_TRIMGALORE.out.trim_zip.collect{ it -> it[1] })
 
     ch_collect_stats = ch_short_reads
         .collect { meta, _fasta -> meta }
@@ -218,7 +229,9 @@ workflow MAGMAP {
         ch_gtdbtk_metadata,
         ch_checkm_metadata,
         sourmash_ksize,
-        skip_sourmash
+        skip_sourmash,
+        stop_after_selection,
+        outdir
     )
     ch_genomes = SOURMASH.out.joint_filtered_genomes
 
@@ -289,346 +302,410 @@ workflow MAGMAP {
             .map { _accno, meta, fna, _kept -> [ meta, fna ] }
     }
 
-    PROKKA(ch_no_gff_prokka, [], [])
-    ch_multiqc_files = ch_multiqc_files.mix(PROKKA.out.log.collect{ _meta, log -> log })
-    if ( annotator != 'bakta_all' ) {
-        PROKKA_VERSION()
+    //
+    // Cache manifest: the store entries the run uses (files in the genome and KofamScan stores, one directory per accession in the annotation stores)
+    //
+    if ( stop_after_selection ) {
+        ch_manifest_lines = SOURMASH.out.remote_genome_files
+            .map { _meta, fna -> "genomes\t${fna.name}" }
+            .mix(ch_no_gff_prokka.map { meta, _fna -> "prokka\t${meta.id}" })
+            .mix(ch_no_gff_bakta.map { meta, _fna -> "bakta\t${meta.id}" })
+        if ( !skip_kofamscan ) {
+            ch_manifest_lines = ch_manifest_lines
+                .mix(ch_genomes.filter { g -> g.genome_gff }.map { g -> "kofamscan\t${g.accno}.gffread.kofamscan.tsv.gz" })
+                .mix(ch_no_gff_prokka.map { meta, _fna -> "kofamscan\t${meta.id}.prokka.kofamscan.tsv.gz" })
+                .mix(ch_no_gff_bakta.map { meta, _fna -> "kofamscan\t${meta.id}.bakta.kofamscan.tsv.gz" })
+        }
+        ch_manifest_lines
+            .unique()
+            .ifEmpty('')
+            .collectFile(name: 'cache_manifest.tsv', storeDir: "${outdir}/selection", seed: 'store\trelpath', sort: true, newLine: true)
+            .subscribe { manifest ->
+                log.info "Genome selection is done and the cache entries the run needs are listed in ${manifest}. Sync them, then run the same command without --stop_after_selection and with -resume."
+            }
     }
 
-    ch_bakta_fna = channel.empty()
-    ch_bakta_gff = channel.empty()
-    ch_bakta_faa = channel.empty()
-    if ( annotator != 'prokka' ) {
-        BAKTA(ch_no_gff_bakta)
-        ch_bakta_fna = BAKTA.out.fna
-        ch_bakta_gff = BAKTA.out.gff
-        ch_bakta_faa = BAKTA.out.faa
-        ch_multiqc_files = ch_multiqc_files.mix(BAKTA.out.txt.collect{ _meta, txt -> txt })
-    }
+    def ch_multiqc_report = channel.empty()
+    if ( !stop_after_selection ) {
+        PROKKA(ch_no_gff_prokka, [], [])
+        ch_multiqc_files = ch_multiqc_files.mix(PROKKA.out.log.collect{ _meta, log -> log })
+        if ( annotator != 'bakta_all' ) {
+            PROKKA_VERSION()
+        }
 
-    PROKKAGFF2TSV(
-        ch_genomes.filter { g -> g.genome_gff }.map { g -> [ [ id: g.accno ], g.genome_gff ] }
-            .mix(ch_bakta_gff)
-    )
+        ch_bakta_fna = channel.empty()
+        ch_bakta_gff = channel.empty()
+        ch_bakta_faa = channel.empty()
+        if ( annotator != 'prokka' ) {
+            BAKTA(ch_no_gff_bakta)
+            ch_bakta_fna = BAKTA.out.fna
+            ch_bakta_gff = BAKTA.out.gff
+            ch_bakta_faa = BAKTA.out.faa
+            ch_multiqc_files = ch_multiqc_files.mix(BAKTA.out.txt.collect{ _meta, txt -> txt })
+        }
 
-    CATPROKKATSVS(
-        PROKKA.out.tsv
-            .map { t -> t[1] }
-            .mix(
-                PROKKAGFF2TSV.out.tsv.map { t -> t[1] }
+        PROKKAGFF2TSV(
+            ch_genomes.filter { g -> g.genome_gff }.map { g -> [ [ id: g.accno ], g.genome_gff ] }
+                .mix(ch_bakta_gff)
+        )
+
+        CATPROKKATSVS(
+            PROKKA.out.tsv
+                .map { t -> t[1] }
+                .mix(
+                    PROKKAGFF2TSV.out.tsv.map { t -> t[1] }
+                )
+                .collect()
+                .map { t -> [ [ id: 'magmap' ], t ] }
+        )
+
+        //
+        // MODULE: Record the annotator version behind the annotation of each genome
+        //
+        ch_annotator_versions_tsv = channel.empty()
+        if ( run_annotator_version_scan ) {
+            ch_annotated_genomes = PROKKA.out.log
+                .map { meta, log_file -> "${meta.id}\tprokka\t${annotationSource(log_file, workflow.start)}" }
+                .mix(ch_bakta_gff.map { meta, gff -> "${meta.id}\tbakta\t${annotationSource(gff, workflow.start)}" })
+                .mix(ch_genomes.filter { g -> g.genome_gff }.map { g -> "${g.accno}\tprovided GFF\tgenomeinfo" })
+                .collectFile(name: 'annotated_genomes.tsv', newLine: true, sort: true)
+                .map { f -> [ [ id: 'magmap' ], f ] }
+
+            COLLECT_ANNOTATORVERSIONS(
+                ch_annotated_genomes,
+                PROKKA.out.log.map { _meta, log_file -> log_file }.collect().ifEmpty([]),
+                ch_bakta_gff.map { _meta, gff -> gff }.collect().ifEmpty([])
             )
-            .collect()
-            .map { t -> [ [ id: 'magmap' ], t ] }
-    )
+            ch_annotator_versions_tsv = COLLECT_ANNOTATORVERSIONS.out.tsv.map { _meta, tsv -> tsv }
+            ch_multiqc_files = ch_multiqc_files.mix(COLLECT_ANNOTATORVERSIONS.out.multiqc.collect { _meta, tsv -> tsv })
+        }
 
-    // Mix genome entries that were not sent to Prokka/Bakta with those that were
-    ch_collected_genomes = ch_genomes
-        .filter { g -> g.genome_gff }
-        .mix(
-            PROKKA.out.fna
-                .join(PROKKA.out.gff)
-                .map { meta, fna, gff -> [ accno: meta.id  , genome_fna: fna, genome_gff: gff ] }
+        // Mix genome entries that were not sent to Prokka/Bakta with those that were
+        ch_collected_genomes = ch_genomes
+            .filter { g -> g.genome_gff }
+            .mix(
+                PROKKA.out.fna
+                    .join(PROKKA.out.gff)
+                    .map { meta, fna, gff -> [ accno: meta.id  , genome_fna: fna, genome_gff: gff ] }
+            )
+            .mix(
+                ch_bakta_fna
+                    .join(ch_bakta_gff)
+                    .map { meta, fna, gff -> [ accno: meta.id  , genome_fna: fna, genome_gff: gff ] }
+            )
+
+        if ( genomeset_mode == 'joint' ) {
+            //
+            // SUBWORKFLOW: Concatenate the genome fasta files and create a BBMap index
+            //
+            CREATE_BBMAP_INDEX(
+                ch_collected_genomes
+                    .map { it -> [ it.accno, it.genome_fna ] }
+                    .toList()
+                    .map { pairs -> [ [ id: 'all' ], pairs.collect { it[0] }, pairs.collect { it[1] } ] },
+                true
+            )
+
+            //
+            // BBMAP ALIGN. Call BBMap with the index once per sample
+            //
+            BBMAP_ALIGN(ch_clean_reads, CREATE_BBMAP_INDEX.out.index.map { index -> index[1] })
+            ch_multiqc_files = ch_multiqc_files.mix(BBMAP_ALIGN.out.log.collect{ _meta, log -> log })
+        } else if ( genomeset_mode == 'sample' ) {
+            ch_fnas_to_index = SOURMASH.out.sample_filtered_genomes
+                .map { g -> [ [ accno: g[1].accno ], [ id: g[0].id, accno: g[1].accno ] ] }
+                .combine(ch_collected_genomes.map { g -> [ [ accno: g.accno ], g ] }, by: 0)
+                .map { g -> [ [ id: g[1].id ], g[2].accno, g[2].genome_fna ] }
+                .groupTuple()
+
+            //
+            // SUBWORKFLOW: Concatenate the genome fasta files of each sample; BBMAP_ALIGN builds the index
+            //
+            CREATE_BBMAP_INDEX(ch_fnas_to_index, false)
+
+            //
+            // BBMAP ALIGN. Call BBMap with the index once per sample
+            //
+
+            // Make sure the correct index is sent with each sample
+            ch_reads_and_indices = ch_clean_reads
+                .map { r -> [ [ id: r[0].id ], r[0], r[1] ] }
+                .join(CREATE_BBMAP_INDEX.out.index)
+
+            BBMAP_ALIGN(
+                ch_reads_and_indices.map { ri -> [ ri[1], ri[2] ] },
+                ch_reads_and_indices.map { ri -> ri[3] }
+            )
+            ch_multiqc_files = ch_multiqc_files.mix(BBMAP_ALIGN.out.log.collect { _meta, log -> log })
+        }
+
+        // A resumed run prints the rate of every cached sample again
+        BBMAP_ALIGN.out.log.subscribe { meta, logfile ->
+            def rate = bbmapMappedPercent(logfile)
+            log.info "[BBMap] ${meta.id}: ${rate ? rate + ' mapped' : 'no mapping rate in the log'}"
+        }
+
+        //
+        // Publish the genome accessions of each BBMap index: one file for the run in 'joint'
+        // mode, one per sample in 'sample' mode. Also the input to COLLECT_GENOMESELECTION.
+        //
+        ch_genome_accnos_files = CREATE_BBMAP_INDEX.out.genome_accnos
+            .collectFile(storeDir: "${outdir}/bbmap") { meta, accnos ->
+                [ "${meta.id}.genomes.txt", accnos.sort().join('\n') + '\n' ]
+            }
+
+        //
+        // MODULE: Summarise local vs remote genome selection for the MultiQC report
+        //
+        COLLECT_GENOMESELECTION(
+            ch_genome_accnos_files.collect().map { files -> [ [ id: 'magmap' ], files ] },
+            SOURMASH.out.local_accessions
         )
-        .mix(
-            ch_bakta_fna
-                .join(ch_bakta_gff)
-                .map { meta, fna, gff -> [ accno: meta.id  , genome_fna: fna, genome_gff: gff ] }
+        ch_multiqc_files = ch_multiqc_files.mix(COLLECT_GENOMESELECTION.out.multiqc.collect { _meta, tsv -> tsv })
+
+        //
+        // MODULE: Concatenate gff files
+        //
+        CAT_GFF([id: 'genomes'], ch_collected_genomes.map { genome -> genome.genome_gff }.collect())
+
+        //
+        // MODULE: Translate genomes that came with a gff, and concatenate with Prokka/Bakta proteins
+        //
+        ch_genomes
+            .filter { g -> g.genome_gff }
+            .multiMap { g ->
+                gff:   [ [ id: g.accno ], g.genome_gff ]
+                fasta: g.genome_fna
+            }
+            .set { ch_gffread }
+        GFFREAD(ch_gffread.gff, ch_gffread.fasta)
+        ch_genome_proteins = PROKKA.out.faa.map { meta, faa -> [ meta + [ source: 'prokka' ], faa ] }
+            .mix(ch_bakta_faa.map { meta, faa -> [ meta + [ source: 'bakta' ], faa ] })
+            .mix(GFFREAD.out.gffread_fasta.map { meta, faa -> [ meta + [ source: 'gffread' ], faa ] })
+        CAT_FAA(
+            [ id: 'magmap.proteins.faa' ],
+            ch_genome_proteins.map { _meta, faa -> faa }.collect()
         )
 
-    if ( genomeset_mode == 'joint' ) {
         //
-        // SUBWORKFLOW: Concatenate the genome fasta files and create a BBMap index
+        // SUBWORKFLOW: Annotate the proteins of each genome with KofamScan
         //
-        CREATE_BBMAP_INDEX(
-            ch_collected_genomes
-                .map { it -> [ it.accno, it.genome_fna ] }
-                .toList()
-                .map { pairs -> [ [ id: 'all' ], pairs.collect { it[0] }, pairs.collect { it[1] } ] },
-            true
+        ch_kofamscan_tsv = channel.empty()
+        ch_kofamscan_best_tsv = channel.empty()
+        if ( !skip_kofamscan ) {
+            KOFAMSCAN( ch_genome_proteins, kofam_ko_list_url, kofam_profiles_url )
+            ch_kofamscan_tsv = KOFAMSCAN.out.tsv.map { _meta, tsv -> tsv }
+            ch_kofamscan_best_tsv = KOFAMSCAN.out.best_tsv.map { _meta, tsv -> tsv }
+        }
+
+        //
+        // MODULE: Create an index file from genome accnos to feature prefixes
+        //
+        GENOMES2ORFS(ch_collected_genomes.map { genome -> genome.genome_gff }.collect().map { genomes -> [ [ id: 'genomes' ], genomes ] })
+
+        //
+        // SUBWORKFLOW: Search the proteins with HMM profiles
+        //
+        FASTA_HMMSEARCH_RANK_FASTAS(
+            ch_hmms,
+            CAT_FAA.out.concatenated_files.map { _meta, faa -> faa },
+            false
+        )
+
+        TIDYVERSE_JOINHMMRANKACCNO(
+            FASTA_HMMSEARCH_RANK_FASTAS.out.hmmrank,
+            GENOMES2ORFS.out.genomes2orfs.map { _meta, g2orfs -> g2orfs }
         )
 
         //
-        // BBMAP ALIGN. Call BBMap with the index once per sample
+        // SUBWORKFLOW: sort bam file and produce statistics
         //
-        BBMAP_ALIGN(ch_clean_reads, CREATE_BBMAP_INDEX.out.index.map { index -> index[1] })
-        ch_multiqc_files = ch_multiqc_files.mix(BBMAP_ALIGN.out.log.collect{ _meta, log -> log })
-    } else if ( genomeset_mode == 'sample' ) {
-        ch_fnas_to_index = SOURMASH.out.sample_filtered_genomes
-            .map { g -> [ [ accno: g[1].accno ], [ id: g[0].id, accno: g[1].accno ] ] }
-            .combine(ch_collected_genomes.map { g -> [ [ accno: g.accno ], g ] }, by: 0)
-            .map { g -> [ [ id: g[1].id ], g[2].accno, g[2].genome_fna ] }
+        // No reference: a per-sample fasta would pair with another sample's BAM, and the stats do not use it.
+        ch_no_reference = channel.value([ [:], [], [] ])
+
+        BAM_SORT_STATS_SAMTOOLS(BBMAP_ALIGN.out.bam, ch_no_reference)
+
+        ch_stage_counts = BAM_SORT_STATS_SAMTOOLS.out.bam
+            .combine(CAT_GFF.out.concatenated_files.map { it -> it[1] })
+
+        ch_collect_stats = ch_collect_stats
+            .combine(BAM_SORT_STATS_SAMTOOLS.out.idxstats.collect { it -> it[1]}.map { it -> [ it ] })
+
+        //
+        // MODULE: FeatureCounts, one call per sample counting all requested feature types together
+        //
+        ch_features_joined = ch_features.collect().map { it -> it.join(',') }
+
+        ch_featurecounts = ch_stage_counts
+            .combine(ch_features_joined)
+            .map { meta, bam, gff, features ->
+                [ meta + [feature: features], bam, gff ]
+            }
+
+        FEATURECOUNTS(ch_featurecounts)
+        ch_multiqc_files = ch_multiqc_files.mix(
+            FEATURECOUNTS.out.summary
+                .map { meta, summary ->
+                    // quoteReplacement() stops '$' or '\' in meta.id being read as a backreference
+                    def content = summary.text.replaceAll(/\S+\.sorted\.bam/, java.util.regex.Matcher.quoteReplacement(meta.id))
+                    [ "${meta.id}.featureCounts.tsv.summary", content ]
+                }
+                .collectFile { name, content -> [ name, content ] }
+                .collect()
+            )
+
+        //
+        // MODULE: Record Unassigned_NoFeatures/Unassigned_Ambiguity counts for the overall stats table
+        //
+        COLLECT_UNASSIGNEDCOUNTS(
+            FEATURECOUNTS.out.summary
+                .map { _meta, summary -> summary }
+                .collect()
+                .map { it -> [ [ id: 'magmap' ], it ] }
+        )
+
+        // Split the combined FeatureCounts output into per-feature-type files using the
+        // CATPROKKATSVS orf-to-ftype mapping.
+        DUCKDB_SPLITFEATURECOUNTS(
+            FEATURECOUNTS.out.counts,
+            CATPROKKATSVS.out.tsv.map { _meta, tsv -> tsv }
+        )
+
+        //
+        // MODULE: Collect featurecounts output counts in one table
+        //
+        ch_collect_featurecounts = DUCKDB_SPLITFEATURECOUNTS.out.counts
+            .flatMap { meta, files ->
+                // A single feature type emits a Path, not a List, and Path is Iterable over its
+                // segments; force a List so collect{} does not walk directory components.
+                def fileList = files instanceof List ? files : [files]
+                fileList.collect { f ->
+                    // Anchor on the fixed suffix; sample IDs may contain dots (e.g. "Station1.Rep2").
+                    def feature = f.name.replaceFirst(/\.featureCounts\.tsv$/, '').tokenize('.').last()
+                    [ meta + [feature: feature], f ]
+                }
+            }
+            .map { meta, file -> [ meta.feature, [meta, file] ] }
             .groupTuple()
-
-        //
-        // SUBWORKFLOW: Concatenate the genome fasta files of each sample; BBMAP_ALIGN builds the index
-        //
-        CREATE_BBMAP_INDEX(ch_fnas_to_index, false)
-
-        //
-        // BBMAP ALIGN. Call BBMap with the index once per sample
-        //
-
-        // Make sure the correct index is sent with each sample
-        ch_reads_and_indices = ch_clean_reads
-            .map { r -> [ [ id: r[0].id ], r[0], r[1] ] }
-            .join(CREATE_BBMAP_INDEX.out.index)
-
-        BBMAP_ALIGN(
-            ch_reads_and_indices.map { ri -> [ ri[1], ri[2] ] },
-            ch_reads_and_indices.map { ri -> ri[3] }
-        )
-        ch_multiqc_files = ch_multiqc_files.mix(BBMAP_ALIGN.out.log.collect { _meta, log -> log })
-    }
-
-    //
-    // Publish the genome accessions of each BBMap index: one file for the run in 'joint'
-    // mode, one per sample in 'sample' mode. Also the input to COLLECT_GENOMESELECTION.
-    //
-    ch_genome_accnos_files = CREATE_BBMAP_INDEX.out.genome_accnos
-        .collectFile(storeDir: "${outdir}/bbmap") { meta, accnos ->
-            [ "${meta.id}.genomes.txt", accnos.sort().join('\n') + '\n' ]
-        }
-
-    //
-    // MODULE: Summarise local vs remote genome selection for the MultiQC report
-    //
-    COLLECT_GENOMESELECTION(
-        ch_genome_accnos_files.collect().map { files -> [ [ id: 'magmap' ], files ] },
-        SOURMASH.out.local_accessions
-    )
-    ch_multiqc_files = ch_multiqc_files.mix(COLLECT_GENOMESELECTION.out.multiqc.collect { _meta, tsv -> tsv })
-
-    //
-    // MODULE: Concatenate gff files
-    //
-    CAT_GFF([id: 'genomes'], ch_collected_genomes.map { genome -> genome.genome_gff }.collect())
-
-    //
-    // MODULE: Translate genomes that came with a gff, and concatenate with Prokka/Bakta proteins
-    //
-    ch_genomes
-        .filter { g -> g.genome_gff }
-        .multiMap { g ->
-            gff:   [ [ id: g.accno ], g.genome_gff ]
-            fasta: g.genome_fna
-        }
-        .set { ch_gffread }
-    GFFREAD(ch_gffread.gff, ch_gffread.fasta)
-    ch_genome_proteins = PROKKA.out.faa.map { meta, faa -> [ meta + [ source: 'prokka' ], faa ] }
-        .mix(ch_bakta_faa.map { meta, faa -> [ meta + [ source: 'bakta' ], faa ] })
-        .mix(GFFREAD.out.gffread_fasta.map { meta, faa -> [ meta + [ source: 'gffread' ], faa ] })
-    CAT_FAA(
-        [ id: 'magmap.proteins.faa' ],
-        ch_genome_proteins.map { _meta, faa -> faa }.collect()
-    )
-
-    //
-    // SUBWORKFLOW: Annotate the proteins of each genome with KofamScan
-    //
-    ch_kofamscan_tsv = channel.empty()
-    ch_kofamscan_best_tsv = channel.empty()
-    if ( !skip_kofamscan ) {
-        KOFAMSCAN( ch_genome_proteins, kofam_ko_list_url, kofam_profiles_url )
-        ch_kofamscan_tsv = KOFAMSCAN.out.tsv.map { _meta, tsv -> tsv }
-        ch_kofamscan_best_tsv = KOFAMSCAN.out.best_tsv.map { _meta, tsv -> tsv }
-    }
-
-    //
-    // MODULE: Create an index file from genome accnos to feature prefixes
-    //
-    GENOMES2ORFS(ch_collected_genomes.map { genome -> genome.genome_gff }.collect().map { genomes -> [ [ id: 'genomes' ], genomes ] })
-
-    //
-    // SUBWORKFLOW: Search the proteins with HMM profiles
-    //
-    FASTA_HMMSEARCH_RANK_FASTAS(
-        ch_hmms,
-        CAT_FAA.out.concatenated_files.map { _meta, faa -> faa },
-        false
-    )
-
-    TIDYVERSE_JOINHMMRANKACCNO(
-        FASTA_HMMSEARCH_RANK_FASTAS.out.hmmrank,
-        GENOMES2ORFS.out.genomes2orfs.map { _meta, g2orfs -> g2orfs }
-    )
-
-    //
-    // SUBWORKFLOW: sort bam file and produce statistics
-    //
-    // No reference: a per-sample fasta would pair with another sample's BAM, and the stats do not use it.
-    ch_no_reference = channel.value([ [:], [], [] ])
-
-    BAM_SORT_STATS_SAMTOOLS(BBMAP_ALIGN.out.bam, ch_no_reference)
-
-    ch_stage_counts = BAM_SORT_STATS_SAMTOOLS.out.bam
-        .combine(CAT_GFF.out.concatenated_files.map { it -> it[1] })
-
-    ch_collect_stats = ch_collect_stats
-        .combine(BAM_SORT_STATS_SAMTOOLS.out.idxstats.collect { it -> it[1]}.map { it -> [ it ] })
-
-    //
-    // MODULE: FeatureCounts, one call per sample counting all requested feature types together
-    //
-    ch_features_joined = ch_features.collect().map { it -> it.join(',') }
-
-    ch_featurecounts = ch_stage_counts
-        .combine(ch_features_joined)
-        .map { meta, bam, gff, features ->
-            [ meta + [feature: features], bam, gff ]
-        }
-
-    FEATURECOUNTS(ch_featurecounts)
-    ch_multiqc_files = ch_multiqc_files.mix(
-        FEATURECOUNTS.out.summary
-            .map { meta, summary ->
-                // quoteReplacement() stops '$' or '\' in meta.id being read as a backreference
-                def content = summary.text.replaceAll(/\S+\.sorted\.bam/, java.util.regex.Matcher.quoteReplacement(meta.id))
-                [ "${meta.id}.featureCounts.tsv.summary", content ]
+            .map { feature, data ->
+                def metas = data.collect { it -> it[0] }
+                def files = data.collect { it -> it[1] }
+                [ metas[0] + [feature: feature], files ]
             }
-            .collectFile { name, content -> [ name, content ] }
-            .collect()
-        )
-
-    //
-    // MODULE: Record Unassigned_NoFeatures/Unassigned_Ambiguity counts for the overall stats table
-    //
-    COLLECT_UNASSIGNEDCOUNTS(
-        FEATURECOUNTS.out.summary
-            .map { _meta, summary -> summary }
-            .collect()
-            .map { it -> [ [ id: 'magmap' ], it ] }
-    )
-
-    // Split the combined FeatureCounts output into per-feature-type files using the
-    // CATPROKKATSVS orf-to-ftype mapping.
-    DUCKDB_SPLITFEATURECOUNTS(
-        FEATURECOUNTS.out.counts,
-        CATPROKKATSVS.out.tsv.map { _meta, tsv -> tsv }
-    )
-
-    //
-    // MODULE: Collect featurecounts output counts in one table
-    //
-    ch_collect_featurecounts = DUCKDB_SPLITFEATURECOUNTS.out.counts
-        .flatMap { meta, files ->
-            // A single feature type emits a Path, not a List, and Path is Iterable over its
-            // segments; force a List so collect{} does not walk directory components.
-            def fileList = files instanceof List ? files : [files]
-            fileList.collect { f ->
-                // Anchor on the fixed suffix; sample IDs may contain dots (e.g. "Station1.Rep2").
-                def feature = f.name.replaceFirst(/\.featureCounts\.tsv$/, '').tokenize('.').last()
-                [ meta + [feature: feature], f ]
+            .map { meta, data ->
+                [ [id: meta.feature ], data ]
             }
-        }
-        .map { meta, file -> [ meta.feature, [meta, file] ] }
-        .groupTuple()
-        .map { feature, data ->
-            def metas = data.collect { it -> it[0] }
-            def files = data.collect { it -> it[1] }
-            [ metas[0] + [feature: feature], files ]
-        }
-        .map { meta, data ->
-            [ [id: meta.feature ], data ]
-        }
 
-    CUSTOM_COLLECTFEATURECOUNTS(ch_collect_featurecounts)
+        CUSTOM_COLLECTFEATURECOUNTS(ch_collect_featurecounts)
 
-    // CUSTOM_COLLECTFEATURECOUNTS is shared with other pipelines, so the accno join stays a separate local step.
-    DUCKDB_JOINFEATURECOUNTSACCNO(
-        CUSTOM_COLLECTFEATURECOUNTS.out.counts,
-        GENOMES2ORFS.out.genomes2orfs.map { _m, g2orfs -> g2orfs }
-    )
-    ch_fcs_for_stats      = DUCKDB_JOINFEATURECOUNTSACCNO.out.counts
-        .map { _meta, tsv -> tsv }
-        .mix(COLLECT_UNASSIGNEDCOUNTS.out.counts.flatMap { _meta, nofeatures, ambiguity -> [ nofeatures, ambiguity ] })
-        .collect()
-        .map { it -> [ it ] }
-    ch_collect_stats      = ch_collect_stats.combine(ch_fcs_for_stats)
-
-    //
-    // Collect statistics from the pipeline
-    //
-    CUSTOM_COLLECTSTATS(
-        ch_collect_stats.map { meta, samples, trimlogs, bblogs, idxstats, fcs ->
-            [ meta, samples, trimlogs, bblogs, idxstats, fcs, [] ] // The trailing [] is the optional mergetab input, unused here
-        }
-    )
-
-    //
-    // MODULE: Also write the summary tables as Parquet
-    //
-    if ( save_parquet ) {
-        DUCKDB_TABLE2PARQUET(
-            TIDYVERSE_JOINMETADATA.out.genome_metadata
-                .mix(COLLECT_GENOMESELECTION.out.full_table.map { _meta, tsv -> tsv })
-                .mix(GENOMES2ORFS.out.genomes2orfs.map { _meta, tsv -> tsv })
-                .mix(CATPROKKATSVS.out.tsv.map { _meta, tsv -> tsv })
-                .mix(DUCKDB_JOINFEATURECOUNTSACCNO.out.counts.map { _meta, tsv -> tsv })
-                .mix(CUSTOM_COLLECTSTATS.out.overall_stats.map { _meta, tsv -> tsv })
-                .mix(TIDYVERSE_JOINHMMRANKACCNO.out.hmmrank.map { _meta, tsv -> tsv })
-                .mix(ch_kofamscan_tsv)
-                .mix(ch_kofamscan_best_tsv)
-                .map { tsv -> [ [ id: tsv.name.replaceAll(/\.tsv(\.gz)?$/, '') ], tsv ] }
+        // CUSTOM_COLLECTFEATURECOUNTS is shared with other pipelines, so the accno join stays a separate local step.
+        DUCKDB_JOINFEATURECOUNTSACCNO(
+            CUSTOM_COLLECTFEATURECOUNTS.out.counts,
+            GENOMES2ORFS.out.genomes2orfs.map { _m, g2orfs -> g2orfs }
         )
+        ch_fcs_for_stats      = DUCKDB_JOINFEATURECOUNTSACCNO.out.counts
+            .map { _meta, tsv -> tsv }
+            .mix(COLLECT_UNASSIGNEDCOUNTS.out.counts.flatMap { _meta, nofeatures, ambiguity -> [ nofeatures, ambiguity ] })
+            .collect()
+            .map { it -> [ it ] }
+        ch_collect_stats      = ch_collect_stats.combine(ch_fcs_for_stats)
+
+        //
+        // MODULE: Count the reads of CDSs with a KofamScan hit above the KO threshold, per sample
+        //
+        CUSTOM_COUNTANNOTATED(
+            DUCKDB_JOINFEATURECOUNTSACCNO.out.counts
+                .filter { meta, _counts -> meta.id == 'CDS' }
+                .combine(ch_kofamscan_tsv)
+                .map { _meta, counts, kofamscan -> [ [ id: 'magmap' ], counts, [ 'n_kofamscan' ], [ "above_threshold = 'true'" ], kofamscan ] }
+        )
+        // Wrapped in a list so that combine() adds the file, or [] without KofamScan, as one element
+        ch_annotated_counts = CUSTOM_COUNTANNOTATED.out.tsv.map { _meta, tsv -> [ tsv ] }.ifEmpty([ [] ])
+
+        //
+        // Collect statistics from the pipeline
+        //
+        CUSTOM_COLLECTSTATS(
+            ch_collect_stats.combine(ch_annotated_counts)
+        )
+
+        //
+        // MODULE: Also write the summary tables as Parquet
+        //
+        if ( save_parquet ) {
+            DUCKDB_TABLE2PARQUET(
+                TIDYVERSE_JOINMETADATA.out.genome_metadata
+                    .mix(COLLECT_GENOMESELECTION.out.full_table.map { _meta, tsv -> tsv })
+                    .mix(GENOMES2ORFS.out.genomes2orfs.map { _meta, tsv -> tsv })
+                    .mix(CATPROKKATSVS.out.tsv.map { _meta, tsv -> tsv })
+                    .mix(DUCKDB_JOINFEATURECOUNTSACCNO.out.counts.map { _meta, tsv -> tsv })
+                    .mix(CUSTOM_COLLECTSTATS.out.overall_stats.map { _meta, tsv -> tsv })
+                    .mix(TIDYVERSE_JOINHMMRANKACCNO.out.hmmrank.map { _meta, tsv -> tsv })
+                    .mix(ch_kofamscan_tsv)
+                    .mix(ch_kofamscan_best_tsv)
+                    .mix(ch_annotator_versions_tsv)
+                    .map { tsv -> [ [ id: tsv.name.replaceAll(/\.tsv(\.gz)?$/, '') ], tsv ] }
+            )
+        }
+
+        //
+        // Collate and save software versions
+        //
+        def topic_versions = channel.topic("versions")
+            .distinct()
+            .branch { entry ->
+                versions_file: entry instanceof Path
+                versions_tuple: true
+            }
+
+        def topic_versions_string = topic_versions.versions_tuple
+            .map { process, tool, version ->
+                [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ]
+            }
+            .groupTuple(by:0)
+            .map { process, tool_versions ->
+                tool_versions.unique().sort()
+                "${process}:\n${tool_versions.join('\n')}"
+            }
+
+        def ch_collated_versions = softwareVersionsToYAML(ch_versions.mix(topic_versions.versions_file))
+            .mix(topic_versions_string)
+            .collectFile(
+                storeDir: "${outdir}/pipeline_info",
+                name: 'nf_core_'  +  'magmap_software_'  + 'mqc_'  + 'versions.yml',
+                sort: true,
+                newLine: true
+            )
+
+        //
+        // MODULE: MultiQC
+        //
+        ch_multiqc_files = ch_multiqc_files.mix(ch_collated_versions)
+        def ch_summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+        def ch_workflow_summary = channel.value(paramsSummaryMultiqc(ch_summary_params))
+        ch_multiqc_files = ch_multiqc_files.mix(ch_workflow_summary.collectFile(name: 'workflow_summary_mqc.yaml'))
+        def ch_multiqc_custom_methods_description = multiqc_methods_description
+            ? file(multiqc_methods_description, checkIfExists: true)
+            : file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
+        def ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description))
+        ch_multiqc_files = ch_multiqc_files.mix(ch_methods_description.collectFile(name: 'methods_description_mqc.yaml', sort: true))
+        MULTIQC(
+            ch_multiqc_files.flatten().collect().map { files ->
+                [
+                    [id: 'magmap'],
+                    files,
+                    [file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true)] + (multiqc_config ? [file(multiqc_config, checkIfExists: true)] : []),
+                    multiqc_logo ? file(multiqc_logo, checkIfExists: true) : [],
+                    [],
+                    [],
+                ]
+            }
+        )
+        ch_multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }
     }
 
-    //
-    // Collate and save software versions
-    //
-    def topic_versions = channel.topic("versions")
-        .distinct()
-        .branch { entry ->
-            versions_file: entry instanceof Path
-            versions_tuple: true
-        }
-
-    def topic_versions_string = topic_versions.versions_tuple
-        .map { process, tool, version ->
-            [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ]
-        }
-        .groupTuple(by:0)
-        .map { process, tool_versions ->
-            tool_versions.unique().sort()
-            "${process}:\n${tool_versions.join('\n')}"
-        }
-
-    def ch_collated_versions = softwareVersionsToYAML(ch_versions.mix(topic_versions.versions_file))
-        .mix(topic_versions_string)
-        .collectFile(
-            storeDir: "${outdir}/pipeline_info",
-            name: 'nf_core_'  +  'magmap_software_'  + 'mqc_'  + 'versions.yml',
-            sort: true,
-            newLine: true
-        )
-
-    //
-    // MODULE: MultiQC
-    //
-    ch_multiqc_files = ch_multiqc_files.mix(ch_collated_versions)
-    def ch_summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
-    def ch_workflow_summary = channel.value(paramsSummaryMultiqc(ch_summary_params))
-    ch_multiqc_files = ch_multiqc_files.mix(ch_workflow_summary.collectFile(name: 'workflow_summary_mqc.yaml'))
-    def ch_multiqc_custom_methods_description = multiqc_methods_description
-        ? file(multiqc_methods_description, checkIfExists: true)
-        : file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
-    def ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description))
-    ch_multiqc_files = ch_multiqc_files.mix(ch_methods_description.collectFile(name: 'methods_description_mqc.yaml', sort: true))
-    MULTIQC(
-        ch_multiqc_files.flatten().collect().map { files ->
-            [
-                [id: 'magmap'],
-                files,
-                multiqc_config
-                    ? file(multiqc_config, checkIfExists: true)
-                    : file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true),
-                multiqc_logo ? file(multiqc_logo, checkIfExists: true) : [],
-                [],
-                [],
-            ]
-        }
-    )
     emit:
-    multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
+    multiqc_report = ch_multiqc_report.toList() // channel: /path/to/multiqc_report.html
     versions       = ch_versions                 // channel: [ path(versions.yml) ]
 }
 

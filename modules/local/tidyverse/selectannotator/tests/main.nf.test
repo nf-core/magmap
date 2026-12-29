@@ -1,0 +1,107 @@
+nextflow_process {
+
+    name "Test Process TIDYVERSE_SELECTANNOTATOR"
+    script "../main.nf"
+    process "TIDYVERSE_SELECTANNOTATOR"
+
+    tag "modules"
+    tag "modules_local"
+    tag "tidyverse"
+    tag "tidyverse/selectannotator"
+
+    // GCF_000001.1 Bacteria, GCF_000002.1 Archaea, GCF_000003.1 empty taxonomy and GCF_000005.1 absent from the
+    // metadata lack a GFF; GCF_000004.1 is Bacteria with a GFF and must never be listed.
+
+    test("prokka sends every genome to Prokka") {
+
+        when {
+            process {
+                """
+                def no_gff = file("\${workDir}/no_gff.txt")
+                no_gff.text = 'GCF_000001.1\\nGCF_000002.1\\nGCF_000003.1\\nGCF_000005.1\\n'
+                def metadata = file("\${workDir}/genome_metadata.tsv")
+                metadata.text = 'accno\\tgtdb_taxonomy\\tsource\\n' +
+                    'GCF_000001.1\\td__Bacteria;p__Firmicutes_A;c__Clostridia\\tGTDB metadata\\n' +
+                    'GCF_000002.1\\td__Archaea;p__Halobacteriota;c__Halobacteria\\tGTDB metadata\\n' +
+                    'GCF_000003.1\\t\\tGTDB metadata\\n' +
+                    'GCF_000004.1\\td__Bacteria;p__Proteobacteria\\tGTDB metadata\\n'
+                input[0] = no_gff
+                input[1] = metadata
+                input[2] = 'prokka'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.bakta_accessions[0]).readLines() == [] },
+                { assert path(process.out.prokka_accessions[0]).readLines() == ['GCF_000001.1', 'GCF_000002.1', 'GCF_000003.1', 'GCF_000005.1'] },
+                { assert path(process.out.unclassified_accessions[0]).readLines() == [] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("bakta_all sends every genome to Bakta") {
+
+        when {
+            process {
+                """
+                def no_gff = file("\${workDir}/no_gff.txt")
+                no_gff.text = 'GCF_000001.1\\nGCF_000002.1\\nGCF_000003.1\\nGCF_000005.1\\n'
+                def metadata = file("\${workDir}/genome_metadata.tsv")
+                metadata.text = 'accno\\tgtdb_taxonomy\\tsource\\n' +
+                    'GCF_000001.1\\td__Bacteria;p__Firmicutes_A;c__Clostridia\\tGTDB metadata\\n' +
+                    'GCF_000002.1\\td__Archaea;p__Halobacteriota;c__Halobacteria\\tGTDB metadata\\n' +
+                    'GCF_000003.1\\t\\tGTDB metadata\\n' +
+                    'GCF_000004.1\\td__Bacteria;p__Proteobacteria\\tGTDB metadata\\n'
+                input[0] = no_gff
+                input[1] = metadata
+                input[2] = 'bakta_all'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.bakta_accessions[0]).readLines() == ['GCF_000001.1', 'GCF_000002.1', 'GCF_000003.1', 'GCF_000005.1'] },
+                { assert path(process.out.prokka_accessions[0]).readLines() == [] },
+                { assert path(process.out.unclassified_accessions[0]).readLines() == [] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("bakta_supported_only sends Bacteria to Bakta, the rest to Prokka and reports genomes without a domain") {
+
+        when {
+            process {
+                """
+                def no_gff = file("\${workDir}/no_gff.txt")
+                no_gff.text = 'GCF_000001.1\\nGCF_000002.1\\nGCF_000003.1\\nGCF_000005.1\\n'
+                def metadata = file("\${workDir}/genome_metadata.tsv")
+                metadata.text = 'accno\\tgtdb_taxonomy\\tsource\\n' +
+                    'GCF_000001.1\\td__Bacteria;p__Firmicutes_A;c__Clostridia\\tGTDB metadata\\n' +
+                    'GCF_000002.1\\td__Archaea;p__Halobacteriota;c__Halobacteria\\tGTDB metadata\\n' +
+                    'GCF_000003.1\\t\\tGTDB metadata\\n' +
+                    'GCF_000004.1\\td__Bacteria;p__Proteobacteria\\tGTDB metadata\\n'
+                input[0] = no_gff
+                input[1] = metadata
+                input[2] = 'bakta_supported_only'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.bakta_accessions[0]).readLines() == ['GCF_000001.1'] },
+                { assert path(process.out.prokka_accessions[0]).readLines() == ['GCF_000002.1', 'GCF_000003.1', 'GCF_000005.1'] },
+                { assert path(process.out.unclassified_accessions[0]).readLines() == ['GCF_000003.1', 'GCF_000005.1'] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}
