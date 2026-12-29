@@ -93,6 +93,9 @@
                 "CHECK_DUPLICATES": {
                     "zgrep": 1.13
                 },
+                "COLLECT_ANNOTATORVERSIONS": {
+                    "gzip": 1.13
+                },
                 "COLLECT_GENOMESELECTION": {
                     "R": "4.3.1",
                     "dplyr": "1.1.4",
@@ -248,6 +251,7 @@
                 "multiqc/multiqc_data/llms-full.txt",
                 "multiqc/multiqc_data/multiqc.log",
                 "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_annotator_versions.txt",
                 "multiqc/multiqc_data/multiqc_citations.txt",
                 "multiqc/multiqc_data/multiqc_data.json",
                 "multiqc/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
@@ -274,6 +278,7 @@
                 "samtools/s2.stats",
                 "summary_tables",
                 "summary_tables/magmap.CDS.counts.tsv.gz",
+                "summary_tables/magmap.annotator_versions.tsv.gz",
                 "summary_tables/magmap.genome_metadata.tsv.gz",
                 "summary_tables/magmap.genome_selection.tsv.gz",
                 "summary_tables/magmap.genomes2orfs.tsv.gz",
@@ -324,6 +329,7 @@
                 "fastqc_trimmed_sequence_counts_plot.txt:md5,aa8603ccb9c0d0d188281d1764f03330",
                 "fastqc_trimmed_sequence_duplication_levels_plot.txt:md5,f8316c4463604b6c67902115f894f429",
                 "fastqc_trimmed_top_overrepresented_sequences_table.txt:md5,a580b9047b38a1d75a1b4f9ec46d1fa8",
+                "multiqc_annotator_versions.txt:md5,52a15bfff49b28c0249a9de68e73cf15",
                 "multiqc_citations.txt:md5,31ebda00f4c076224028ba5760113b5f",
                 "multiqc_fastqc_fastqc_raw.txt:md5,f7d9628338c5f9255883b7606348e33c",
                 "multiqc_fastqc_fastqc_trimmed.txt:md5,4b02067d53c6a6e09efaa12020ae80fe",
@@ -386,10 +392,10 @@
                 "FEPJFJGK_00267\tK07042\t65.60\t65.9\t8.9e-20\tprobable rRNA maturation factor\ttrue"
             ]
         ],
-        "timestamp": "2026-12-21T19:08:47.183525013",
+        "timestamp": "2026-12-28T11:46:53.230092555",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
         }
     }
 }

@@ -25,6 +25,7 @@
     - [Selection of genomes per species](#selection-of-genomes-per-species)
   - [Genome annotation](#genome-annotation)
     - [Choosing an annotator: Prokka or Bakta](#choosing-an-annotator-prokka-or-bakta)
+    - [Recording annotator versions](#recording-annotator-versions)
   - [KofamScan](#kofamscan)
   - [HMM profile search](#hmm-profile-search)
   - [Multimapping](#Multimapping)
@@ -359,6 +360,18 @@ If a genome's domain can't be determined (e.g. it's missing from both), it's rou
 ```bash
 nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.csv --genomeinfo localgenomes.csv --annotator bakta_supported_only --bakta_db /path/to/bakta_db
 ```
+
+#### Recording annotator versions
+
+Annotations in [`--prokka_store_dir`](https://nf-co.re/magmap/parameters/#prokka_store_dir) and [`--bakta_store_dir`](https://nf-co.re/magmap/parameters/#bakta_store_dir) are reused without checking how they were made, so one run can use genomes annotated with different versions of Prokka or Bakta.
+With [`--run_annotator_version_scan`](https://nf-co.re/magmap/parameters/#run_annotator_version_scan), the pipeline reads the version behind each annotation, from the Prokka log or the header of the Bakta GFF file.
+It writes `summary_tables/magmap.annotator_versions.tsv.gz`, with the columns `accno`, `annotator`, `version`, `database` (Bakta only) and `source`, and adds a table with the number of genomes per version to the MultiQC report.
+`source` is `store` for an annotation file older than the start of the run, which includes one made by an earlier attempt of a resumed run, `this_run` for a newer one, and `genomeinfo` for a genome with a GFF in `--genomeinfo`.
+The tool behind such a GFF is not recorded, so its version is `unknown`.
+A genome from `--genomeinfo` whose contigs had to be renamed is annotated again, and is listed with `prokka` or `bakta`.
+
+The pipeline only reports the versions.
+To annotate a genome again with the current version, delete its directory in the store directory and run again.
 
 ### KofamScan
 

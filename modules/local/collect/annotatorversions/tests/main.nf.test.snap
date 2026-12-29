@@ -1,0 +1,104 @@
+{
+    "two versions of Prokka and of Bakta, provided GFF and a log without a version": {
+        "content": [
+            {
+                "multiqc": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.annotator_versions_mqc.tsv:md5,500b9d06a7fe9772a25aa1571cda0cc9"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.annotator_versions.tsv.gz:md5,7df7a2026514c925899167c5dcba82d7"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "COLLECT_ANNOTATORVERSIONS",
+                        "gzip",
+                        "1.13"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T10:47:01.065093526",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "stub": {
+        "content": [
+            {
+                "multiqc": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.annotator_versions_mqc.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.annotator_versions.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "COLLECT_ANNOTATORVERSIONS",
+                        "gzip",
+                        "1.13"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T10:47:27.506261587",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "no annotated genomes - only provided GFF": {
+        "content": [
+            {
+                "multiqc": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.annotator_versions_mqc.tsv:md5,0226b08af7e687be0a8bc4a62f4e3c6a"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.annotator_versions.tsv.gz:md5,f1ac10438b7b3b383c08dbca3ac75688"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "COLLECT_ANNOTATORVERSIONS",
+                        "gzip",
+                        "1.13"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T10:47:12.358204995",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

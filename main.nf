@@ -31,6 +31,7 @@ params {
     featurecounts_fraction:    Boolean
     skip_sourmash:             Boolean
     skip_kofamscan:            Boolean
+    run_annotator_version_scan: Boolean
     sourmash_ksize:            Integer
     sourmash_save_sourmash:    Boolean
     stop_after_selection:      Boolean
@@ -79,6 +80,7 @@ workflow NFCORE_MAGMAP {
     skip_sourmash               // boolean: skip Sourmash or not
     stop_after_selection        // boolean: write the cache manifest after genome selection and stop
     skip_kofamscan              // boolean: skip KofamScan or not
+    run_annotator_version_scan  // boolean: record the annotator version of each genome
     kofam_ko_list_url           //  string: URL or path of the KOfam ko_list.gz file
     kofam_profiles_url          //  string: URL or path of the KOfam profiles.tar.gz archive
     sourmash_ksize              // integer
@@ -111,6 +113,7 @@ workflow NFCORE_MAGMAP {
         skip_sourmash,
         stop_after_selection,
         skip_kofamscan,
+        run_annotator_version_scan,
         kofam_ko_list_url,
         kofam_profiles_url,
         sourmash_ksize,
@@ -189,6 +192,7 @@ workflow {
         params.skip_sourmash,
         params.stop_after_selection,
         params.skip_kofamscan,
+        params.run_annotator_version_scan,
         params.kofam_ko_list_url,
         params.kofam_profiles_url,
         params.sourmash_ksize,

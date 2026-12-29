@@ -1,0 +1,147 @@
+nextflow_process {
+
+    name "Test Process COLLECT_ANNOTATORVERSIONS"
+    script "../main.nf"
+    process "COLLECT_ANNOTATORVERSIONS"
+
+    tag "modules"
+    tag "modules_local"
+    tag "collect"
+    tag "collect/annotatorversions"
+
+    // The inputs are built inline and have the shape of the first lines of Prokka logs and Bakta GFF files.
+
+    test("two versions of Prokka and of Bakta, provided GFF and a log without a version") {
+
+        when {
+            process {
+                """
+                def gz = { name, lines ->
+                    def f = file("\${workDir}/\${name}")
+                    new java.util.zip.GZIPOutputStream(new FileOutputStream(f.toString())).withWriter { w ->
+                        lines.each { l -> w << l + '\\n' }
+                    }
+                    f
+                }
+                // Longer than a pipe buffer, so that reading only the first line cuts zcat short
+                def prokka = { accno, version ->
+                    gz.call(accno + '.log.gz', ['[12:00:13] This is prokka ' + version] + (1..5000).collect { i -> '[12:00:14] Running: step ' + i })
+                }
+                def bakta = { accno, software, database ->
+                    gz.call(accno + '.gff3.gz', [
+                        '##gff-version 3',
+                        '##feature-ontology https://github.com/The-Sequence-Ontology/SO-Ontologies/blob/v3.1/so.obo',
+                        '# Annotated with Bakta',
+                        '# Software: v' + software,
+                        '# Database: v' + database,
+                        '# DOI: 10.1099/mgen.0.000685',
+                        '# URL: github.com/oschwengers/bakta',
+                        '##sequence-region contig_1 1 1000'
+                    ])
+                }
+
+                def genomes = file("\${workDir}/genomes.tsv")
+                genomes.text = [
+                    ['p1', 'prokka', 'store'],
+                    ['p2', 'prokka', 'this_run'],
+                    ['p3', 'prokka', 'store'],
+                    ['p4', 'prokka', 'store'],
+                    ['b1', 'bakta', 'this_run'],
+                    ['b2', 'bakta', 'store'],
+                    ['g1', 'provided GFF', 'genomeinfo']
+                ].collect { r -> r.join('\\t') }.join('\\n') + '\\n'
+
+                input[0] = [ [ id:'test' ], genomes ]
+                input[1] = [
+                    prokka.call('p1', '1.15.6'),
+                    prokka.call('p2', '1.15.6'),
+                    prokka.call('p3', '1.14.6'),
+                    gz.call('p4.log.gz', ['not a prokka log'])
+                ]
+                input[2] = [
+                    bakta.call('b1', '1.11.4', '6.0, full'),
+                    bakta.call('b2', '1.9.4', '5.1, light')
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def rows = path(process.out.tsv[0][1]).linesGzip
+            def counts = path(process.out.multiqc[0][1]).readLines().findAll { l -> ! l.startsWith('#') }
+            assertAll(
+                { assert rows == [
+                    ['accno', 'annotator', 'version', 'database', 'source'],
+                    ['p1', 'prokka', '1.15.6', '', 'store'],
+                    ['p2', 'prokka', '1.15.6', '', 'this_run'],
+                    ['p3', 'prokka', '1.14.6', '', 'store'],
+                    ['p4', 'prokka', 'unknown', '', 'store'],
+                    ['b1', 'bakta', '1.11.4', '6.0, full', 'this_run'],
+                    ['b2', 'bakta', '1.9.4', '5.1, light', 'store'],
+                    ['g1', 'provided GFF', 'unknown', '', 'genomeinfo']
+                ].collect { r -> r.join('\t') } },
+                { assert counts == [
+                    ['annotation', 'n_genomes'],
+                    ['bakta 1.11.4 (db 6.0, full)', '1'],
+                    ['bakta 1.9.4 (db 5.1, light)', '1'],
+                    ['prokka 1.14.6', '1'],
+                    ['prokka 1.15.6', '2'],
+                    ['prokka unknown', '1'],
+                    ['provided GFF, unknown', '1']
+                ].collect { r -> r.join('\t') } },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("no annotated genomes - only provided GFF") {
+
+        when {
+            process {
+                """
+                def genomes = file("\${workDir}/genomes.tsv")
+                genomes.text = 'g1\\tprovided GFF\\tgenomeinfo\\n'
+
+                input[0] = [ [ id:'test' ], genomes ]
+                input[1] = []
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def counts = path(process.out.multiqc[0][1]).readLines().findAll { l -> ! l.startsWith('#') }
+            assertAll(
+                { assert counts == ['annotation\tn_genomes', 'provided GFF, unknown\t1'] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def genomes = file("\${workDir}/genomes.tsv")
+                genomes.text = ''
+
+                input[0] = [ [ id:'test' ], genomes ]
+                input[1] = []
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

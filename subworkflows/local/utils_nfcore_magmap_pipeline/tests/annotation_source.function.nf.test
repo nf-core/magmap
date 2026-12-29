@@ -1,0 +1,52 @@
+nextflow_function {
+
+    name "Test annotationSource"
+    script "../main.nf"
+    function "annotationSource"
+    tag "subworkflows"
+    tag "utils_nfcore_magmap_pipeline"
+
+    test("a file older than the run comes from the store") {
+
+        when {
+            function {
+                """
+                def annotation = file('old.log.gz')
+                annotation.text = ''
+                annotation.toFile().setLastModified(1000000)
+                input[0] = annotation
+                input[1] = java.time.Instant.ofEpochSecond(2000).atOffset(java.time.ZoneOffset.UTC)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'store' }
+            )
+        }
+    }
+
+    test("a file written after the run started is from this run") {
+
+        when {
+            function {
+                """
+                def annotation = file('new.log.gz')
+                annotation.text = ''
+                annotation.toFile().setLastModified(3000000)
+                input[0] = annotation
+                input[1] = java.time.Instant.ofEpochSecond(2000).atOffset(java.time.ZoneOffset.UTC)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'this_run' }
+            )
+        }
+    }
+}

@@ -354,6 +354,13 @@ def validateInputSamplesheet(input) {
 }
 
 //
+// 'store' for a file older than the run, which was reused from a store directory, 'this_run' otherwise
+//
+def annotationSource(annotation, run_start) {
+    return annotation.lastModified() < run_start.toInstant().toEpochMilli() ? 'store' : 'this_run'
+}
+
+//
 // Percentage of read 1 mapped, from a BBMap log; null if the log has no mapped line with a rate.
 // A log with odd content must not stop the run, as this only feeds a log message
 //
