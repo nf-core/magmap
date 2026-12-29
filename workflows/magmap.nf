@@ -467,15 +467,15 @@ workflow MAGMAP {
                 .map { id, fastqs -> "${id},${id},ILLUMINA,${fastqs[0]},${fastqs[1]}," }
                 .collectFile(
                     name: 'taxprofiler_samples.csv',
-                    storeDir: "${outdir}/pipeline_chaining",
+                    storeDir: "${outdir}/downstream_samplesheets",
                     seed: 'sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta',
                     sort: true,
                     newLine: true
                 )
 
             // Absolute path: -params-file resolves a relative one against the launch directory
-            channel.of("input: '${file(outdir).toUriString()}/pipeline_chaining/taxprofiler_samples.csv'", 'perform_shortread_qc: false')
-                .collectFile(name: 'taxprofiler_params.yml', storeDir: "${outdir}/pipeline_chaining", sort: false, newLine: true)
+            channel.of("input: '${file(outdir).toUriString()}/downstream_samplesheets/taxprofiler_samples.csv'", 'perform_shortread_qc: false')
+                .collectFile(name: 'taxprofiler_params.yml', storeDir: "${outdir}/downstream_samplesheets", sort: false, newLine: true)
         }
 
         //

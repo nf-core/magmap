@@ -51,7 +51,7 @@ nextflow_pipeline {
                 // s0 and s2 are single-end, s1 is paired
                 {
                     def dir = "${params.outdir}/bbmap/unaligned"
-                    assert path("${params.outdir}/pipeline_chaining/taxprofiler_samples.csv").readLines().drop(1) == [
+                    assert path("${params.outdir}/downstream_samplesheets/taxprofiler_samples.csv").readLines().drop(1) == [
                         "s0,s0,ILLUMINA,${dir}/s0.unaligned.fastq.gz,,",
                         "s1,s1,ILLUMINA,${dir}/s1.unaligned_1.fastq.gz,${dir}/s1.unaligned_2.fastq.gz,",
                         "s2,s2,ILLUMINA,${dir}/s2.unaligned.fastq.gz,,"

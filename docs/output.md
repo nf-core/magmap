@@ -261,7 +261,7 @@ With `--save_unaligned`, the reads without a hit are saved, together with input 
     - `<SAMPLE>.unaligned_1.fastq.gz` and `<SAMPLE>.unaligned_2.fastq.gz`: pairs where neither mate has a hit
     - `<SAMPLE>.unaligned.fastq.gz`: reads without a hit, for single-end samples
   - `<SAMPLE or "all">.genomes.txt`: genome accessions included in the BBMap index used for `SAMPLE` (`--genomeset_mode sample`) or for the whole run (`all`, `--genomeset_mode joint`)
-- `pipeline_chaining/` (with `--save_unaligned`)
+- `downstream_samplesheets/` (with `--save_unaligned`)
   - `taxprofiler_samples.csv`: nf-core/taxprofiler samplesheet of the unaligned reads
   - `taxprofiler_params.yml`: nf-core/taxprofiler params file pointing to the samplesheet
 

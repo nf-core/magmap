@@ -267,7 +267,7 @@
                 "save_unaligned": {
                     "type": "boolean",
                     "description": "Save the reads without a hit and write nf-core/taxprofiler input files.",
-                    "help_text": "A pair is saved only when neither mate has a hit. The reads are written to `bbmap/unaligned/`, and a samplesheet and a params file for nf-core/taxprofiler to `pipeline_chaining/`.",
+                    "help_text": "A pair is saved only when neither mate has a hit. The reads are written to `bbmap/unaligned/`, and a samplesheet and a params file for nf-core/taxprofiler to `downstream_samplesheets/`.",
                     "fa_icon": "fas fa-save"
                 },
                 "save_concatenated_genomes": {
