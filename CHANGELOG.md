@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.5.0dev - [YYYY-mm-dd]
+
+### `Fixed`
+
+- [#352](https://github.com/nf-core/magmap/pull/352) - With `--species_preference completeness` or `gtdb`, `TIDYVERSE_SELECTGENOMESPECIES` no longer fails when the `--checkm_metadata` collection is empty. Closes [#348](https://github.com/nf-core/magmap/issues/348) (by @shaaravraghu).
+
 ## v1.4.0 - [2026-12-16]
 
 ### `Added`
@@ -19,7 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
-- [#352](https://github.com/nf-core/magmap/pull/352) - With `--species_preference completeness` or `gtdb`, `TIDYVERSE_SELECTGENOMESPECIES` no longer fails when the `--checkm_metadata` collection is empty, and it reads the scores of every CheckM file instead of only the first. Before, an empty collection made the task fail and a collection of several files silently scored only the genomes in the first one. Closes [#348](https://github.com/nf-core/magmap/issues/348) (by @shaaravraghu).
 - [#321](https://github.com/nf-core/magmap/pull/321) - Correct the README: MultiQC includes the QC of the raw reads, not of the trimmed reads (by @erikrikarddaniel, reviewed by @vagkaratzas).
 - [#317](https://github.com/nf-core/magmap/pull/317) - `--clip_r1`, `--clip_r2`, `--three_prime_clip_r1` and `--three_prime_clip_r2` are now passed to Trim Galore!, and `--save_trimmed` saves the trimmed reads in `trimgalore/`. Before, they were accepted but had no effect. `--trim_reads` no longer fails when given on the command line. Closes [#312](https://github.com/nf-core/magmap/issues/312) (by @erikrikarddaniel, reviewed by @FelixKrueger).
 - [#316](https://github.com/nf-core/magmap/pull/316) - `--skip_fastqc` and `--skip_qc` now skip FastQC on both the raw and the trimmed reads. Before, the raw reads were always checked, and twice when FastQC was not skipped. Closes [#313](https://github.com/nf-core/magmap/issues/313) (by @erikrikarddaniel, reviewed by @IceGreb).
