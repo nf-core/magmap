@@ -27,6 +27,7 @@ params {
     bbmap_minid:               Float
     bbmap_save_bam:            Boolean
     bbmap_save_index:          Boolean
+    save_unaligned:            Boolean
     save_concatenated_genomes: Boolean
     featurecounts_fraction:    Boolean
     skip_sourmash:             Boolean
@@ -81,6 +82,7 @@ workflow NFCORE_MAGMAP {
     stop_after_selection        // boolean: write the cache manifest after genome selection and stop
     skip_kofamscan              // boolean: skip KofamScan or not
     run_annotator_version_scan  // boolean: record the annotator version of each genome
+    save_unaligned              // boolean: save reads without a hit and write nf-core/taxprofiler input files
     kofam_ko_list_url           //  string: URL or path of the KOfam ko_list.gz file
     kofam_profiles_url          //  string: URL or path of the KOfam profiles.tar.gz archive
     sourmash_ksize              // integer
@@ -114,6 +116,7 @@ workflow NFCORE_MAGMAP {
         stop_after_selection,
         skip_kofamscan,
         run_annotator_version_scan,
+        save_unaligned,
         kofam_ko_list_url,
         kofam_profiles_url,
         sourmash_ksize,
@@ -193,6 +196,7 @@ workflow {
         params.stop_after_selection,
         params.skip_kofamscan,
         params.run_annotator_version_scan,
+        params.save_unaligned,
         params.kofam_ko_list_url,
         params.kofam_profiles_url,
         params.sourmash_ksize,

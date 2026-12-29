@@ -1,7 +1,7 @@
 {
     "-profile test_single": {
         "content": [
-            56,
+            59,
             {
                 "BBMAP_ALIGN": {
                     "bbmap": 39.18
@@ -87,6 +87,9 @@
                 "PROKKA_VERSION": {
                     "prokka": "1.15.6"
                 },
+                "SAMTOOLS_FASTQ": {
+                    "samtools": 1.25
+                },
                 "SAMTOOLS_FLAGSTAT": {
                     "samtools": 1.24
                 },
@@ -124,6 +127,11 @@
                 "bbmap/logs/s0.bbmap.log",
                 "bbmap/logs/s1.bbmap.log",
                 "bbmap/logs/s2.bbmap.log",
+                "bbmap/unaligned",
+                "bbmap/unaligned/s0.unaligned.fastq.gz",
+                "bbmap/unaligned/s1.unaligned_1.fastq.gz",
+                "bbmap/unaligned/s1.unaligned_2.fastq.gz",
+                "bbmap/unaligned/s2.unaligned.fastq.gz",
                 "fastqc",
                 "fastqc/s0_fastqc.html",
                 "fastqc/s1_1_fastqc.html",
@@ -178,6 +186,9 @@
                 "multiqc/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/multiqc_data/multiqc_sources.txt",
                 "multiqc/multiqc_report.html",
+                "pipeline_chaining",
+                "pipeline_chaining/taxprofiler_params.yml",
+                "pipeline_chaining/taxprofiler_samples.csv",
                 "pipeline_info",
                 "pipeline_info/nf_core_magmap_software_mqc_versions.yml",
                 "proteins",
@@ -273,7 +284,7 @@
                 "orf\tftype\tlength\tgene\tec_number\tcog\tproduct"
             ]
         ],
-        "timestamp": "2026-12-17T22:49:02.256080061",
+        "timestamp": "2026-12-29T08:50:58.094159929",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

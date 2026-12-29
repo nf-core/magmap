@@ -1,4 +1,5 @@
 bbmap/logs/*.log
+bbmap/unaligned/*.fastq.gz
 .DS_Store
 fastqc/*_fastqc.{html,zip}
 featurecounts/*.featureCounts.tsv
@@ -15,6 +16,7 @@ multiqc/multiqc_data/*.parquet
 multiqc/multiqc_plots
 multiqc/multiqc_plots/**
 multiqc/multiqc_report.html
+pipeline_chaining/*
 output/pipeline_info/nf_core_magmap_software_mqc_versions.yml
 pipeline_info/*.{html,json,txt,yml}
 pipeline_info/nf_core_magmap_software_mqc_versions.yml
