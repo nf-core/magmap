@@ -94,9 +94,8 @@ process TIDYVERSE_SELECTGENOMESPECIES {
                         checkm_contamination = as.double(Contamination)
                     )
         }
-        # An empty collection would make the list below a single empty string, and
-        # read_tsv('') fails, so keep the empty case as an empty frame instead.
-        checkm_files <- strsplit('${checkm_metadata.join('\', \'')}', "', '", fixed = TRUE)[[1]]
+        # An empty collection renders as c(''), and read_tsv('') fails.
+        checkm_files <- c('${checkm_metadata.join('\', \'')}')
         checkm_files <- checkm_files[nzchar(checkm_files)]
         local_checkm <- if (length(checkm_files) > 0) {
             purrr::map(checkm_files, rcheckm) %>% purrr::reduce(union)
