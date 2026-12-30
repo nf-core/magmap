@@ -30,7 +30,10 @@ Before running this pipeline, consider running [**nf-core/taxprofiler**](https:/
 
 The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool to run tasks across multiple compute infrastructures in a very portable manner. It uses Docker/Singularity containers making installation trivial and results highly reproducible. The [Nextflow DSL2](https://www.nextflow.io/docs/latest/dsl2.html) implementation of this pipeline uses one container per process which makes it much easier to maintain and update software dependencies. Where possible, these processes have been submitted to and installed from [nf-core/modules](https://github.com/nf-core/modules) in order to make them available to all nf-core pipelines, and to everyone within the Nextflow community!
 
-![nf-core/magmap-metro-map](docs/images/metromap-magmap.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/nf-core-magmap_metro_map_dark.svg">
+  <img alt="nf-core/magmap workflow metro map" src="docs/images/nf-core-magmap_metro_map_light.svg">
+</picture>
 
 1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
 2. Quality trimming and adapters removal for raw reads ([`Trim Galore!`](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/))
