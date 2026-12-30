@@ -174,6 +174,8 @@ Similarly, the output from Prokka annotation of genomes will be stored in the di
 The output from KofamScan is stored in [`--kofamscan_store_dir`](https://nf-co.re/magmap/parameters/#kofamscan_store_dir) (`magmap_kofamscan` by default) in the same way.
 On subsequent runs, any genome file or Prokka/Bakta/KofamScan annotation files found in the specified directories will be skipped from download and/or annotation.
 Since annotating genomes is computationally relatively expensive, we recommend that you _reuse these directories_ between pipeline runs.
+Reused annotations can come from different versions of Prokka or Bakta.
+See [Recording annotator versions](#recording-annotator-versions).
 If you create storage directories that you can access from the directories from which you run the pipeline, just symlink the storage directories to the pipeline run directory or give the full path to the `--genome_store_dir`, `--prokka_store_dir`, `--bakta_store_dir` and `--kofamscan_store_dir` parameters.
 The Bakta database itself is handled the same way: point [`--bakta_db`](https://nf-co.re/magmap/parameters/#bakta_db) (`magmap_bakta_db` by default) at a directory, and the pipeline downloads a database into it the first time and reuses it on subsequent runs.
 To skip the download, point it at a directory that already holds a database, for example one fetched with `bakta_db download`.
@@ -365,6 +367,8 @@ nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.cs
 #### Recording annotator versions
 
 Annotations in [`--prokka_store_dir`](https://nf-co.re/magmap/parameters/#prokka_store_dir) and [`--bakta_store_dir`](https://nf-co.re/magmap/parameters/#bakta_store_dir) are reused without checking how they were made, so one run can use genomes annotated with different versions of Prokka or Bakta.
+The software versions in the MultiQC report are those of the tools in the current run.
+Reused annotations can come from other versions.
 With [`--run_annotator_version_scan`](https://nf-co.re/magmap/parameters/#run_annotator_version_scan), the pipeline reads the version behind each annotation, from the Prokka log or the header of the Bakta GFF file.
 It writes `summary_tables/magmap.annotator_versions.tsv.gz`, with the columns `accno`, `annotator`, `version`, `database` (Bakta only) and `source`, and adds a table with the number of genomes per version to the MultiQC report.
 `source` is `store` for an annotation file older than the start of the run, which includes one made by an earlier attempt of a resumed run, `this_run` for a newer one, and `genomeinfo` for a genome with a GFF in `--genomeinfo`.

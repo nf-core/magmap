@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#XXX](https://github.com/nf-core/magmap/pull/XXX) - Document that reused annotations can come from different versions of Prokka or Bakta, and that the software versions in the MultiQC report are those of the current run. Closes [#229](https://github.com/nf-core/magmap/issues/229) (by @lucian-garz)
 - [#352](https://github.com/nf-core/magmap/pull/352) - With `--species_preference completeness` or `gtdb`, `TIDYVERSE_SELECTGENOMESPECIES` no longer fails when the `--checkm_metadata` collection is empty. Closes [#348](https://github.com/nf-core/magmap/issues/348) (by @shaaravraghu).
 - [#347](https://github.com/nf-core/magmap/pull/347) - Two genomes that share a contig name are now found even if the rest of the header differs, as when an assembler appends `flag=... len=...`. Before, only identical header lines counted, and such a duplicate reached the BBMap index. Concatenated files that lack a final newline no longer lose their line break: the last line of one file was joined to the first line of the next. Closes [#338](https://github.com/nf-core/magmap/issues/338) (by @erikrikarddaniel)
 - [#333](https://github.com/nf-core/magmap/pull/333) - Only genomes that share a whole contig name are renamed and annotated again. Before, a genome was also picked if one of its contig names merely contained a duplicated one, e.g. `contig_10` when two other genomes had `contig_1`, and its gff file was ignored. (by @erikrikarddaniel)
