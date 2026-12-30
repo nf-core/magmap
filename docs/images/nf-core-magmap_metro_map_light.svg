@@ -3,8 +3,8 @@
 
 <svg
    width="590.38306mm"
-   height="302.65311mm"
-   viewBox="0 0 590.38305 302.65311"
+   height="292.06976mm"
+   viewBox="0 0 590.38305 292.06977"
    version="1.1"
    id="svg1060"
    inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
@@ -28,9 +28,9 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
      showgrid="false"
-     inkscape:zoom="0.7590067"
-     inkscape:cx="1261.5172"
-     inkscape:cy="532.93337"
+     inkscape:zoom="0.53669878"
+     inkscape:cx="1024.7834"
+     inkscape:cy="496.55413"
      inkscape:window-width="1920"
      inkscape:window-height="1032"
      inkscape:window-x="0"
@@ -42,7 +42,7 @@
        type="xygrid"
        id="grid1764"
        originx="12.390613"
-       originy="60.594775" />
+       originy="50.011435" />
   </sodipodi:namedview>
   <defs
      id="defs1057" />
@@ -50,7 +50,7 @@
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
      id="layer1"
-     transform="translate(12.390609,60.594772)">
+     transform="translate(12.390609,50.011432)">
     <path
        id="path5208"
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
@@ -970,7 +970,7 @@
        sodipodi:nodetypes="cccc" />
     <path
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 287.41729,65.960487 h -5.29166 c -4.85578,0 -14.55206,4.119297 -14.55208,14.552091 l -1e-5,5.291657"
+       d="m 287.41729,55.377153 h -5.29166 c -4.85578,0 -14.55206,4.119297 -14.55208,14.552091 l -1e-5,5.291657"
        id="path15655"
        sodipodi:nodetypes="cssc"
        inkscape:label="line_90"
@@ -1438,55 +1438,16 @@
        id="path24209"
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:label="line_0"
-       d="m 459.91449,65.960487 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 H 422.8728 m 8.99589,0 h -21.16668 m -8.98469,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668 m -15.87507,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668" />
+       d="m 459.91449,55.377153 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 H 422.8728 m 8.99589,0 h -21.16668 m -8.98469,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668 m -15.87507,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668" />
     <path
        style="display:inline;fill:none;stroke:#000000;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 475.78168,61.991739 v 7.937496"
+       d="m 475.78168,51.408405 v 7.937496"
        id="path24213"
        sodipodi:nodetypes="cc"
        inkscape:label="end"
        inkscape:export-filename=".\end.svg"
        inkscape:export-xdpi="200"
        inkscape:export-ydpi="200" />
-    <g
-       id="g18488-7"
-       transform="translate(352.68919,80.430804)"
-       inkscape:label="Simple"
-       inkscape:export-filename="file_simple.svg"
-       inkscape:export-xdpi="200"
-       inkscape:export-ydpi="200"
-       style="display:inline">
-      <path
-         id="path6276-4-9"
-         style="fill:#ffffff;stroke-width:0.230702"
-         d="m 132.29166,93.927072 v 21.166668 h 15.87501 V 99.218748 l -5.29168,-5.291676 z"
-         sodipodi:nodetypes="cccccc" />
-      <path
-         id="path5862-2"
-         d="m 149.48958,97.895832 c 0,-0.264576 -0.26458,-0.529164 -0.52917,-0.793752 l -4.49791,-3.968748 c -0.26458,-0.264588 -0.52917,-0.529164 -0.82788,-0.529164 h -3.40545 -7.93751 c -0.79375,0 -1.32292,0.529164 -1.32292,1.322916 0,7.055556 0,14.111106 0,21.166666 0,0.79375 0.52917,1.32292 1.32292,1.32292 h 7.93751 7.9375 c 0.79374,0 1.32291,-0.52917 1.32291,-1.32292 z m -1.32291,17.197918 H 132.29166 V 93.927084 h 10.58333 v 4.7625 c 0,0.317508 0.20353,0.529164 0.52917,0.529164 h 4.76251 z"
-         inkscape:connector-curvature="0"
-         sodipodi:nodetypes="cccscsccscscccccssccc"
-         style="stroke-width:0.23167" />
-      <path
-         id="rect18347-0"
-         style="fill-rule:evenodd;stroke-width:0.122027;paint-order:fill markers stroke"
-         d="m 131.01752,101.8646 c 6.14109,0 12.28217,0 18.42326,0 0.75993,0 1.37171,0.49706 1.37171,1.1145 v 2.85422 2.85425 c 0,0.61744 -0.61178,1.1145 -1.37171,1.1145 -6.14109,0 -12.28217,0 -18.42326,0 -0.75992,0 -1.3717,-0.49706 -1.3717,-1.1145 v -2.85425 -2.85422 c 0,-0.61744 0.61178,-1.1145 1.3717,-1.1145 z"
-         sodipodi:nodetypes="ccscsccscsc"
-         inkscape:export-filename=".\file_single.svg"
-         inkscape:export-xdpi="200"
-         inkscape:export-ydpi="200" />
-      <text
-         xml:space="preserve"
-         style="font-weight:bold;font-size:5.29167px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro, Bold';text-align:center;text-orientation:upright;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.227951;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:0.6;stroke-dasharray:none;stroke-dashoffset:2.00001;stroke-opacity:1;paint-order:fill markers stroke;stop-color:#000000"
-         x="140.33896"
-         y="107.2118"
-         id="text18569-2"><tspan
-           sodipodi:role="line"
-           id="tspan18567-3"
-           style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.227951"
-           x="140.33896"
-           y="107.2118">html</tspan></text>
-    </g>
     <text
        xml:space="preserve"
        style="font-size:5.64444px;line-height:1;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
@@ -1505,7 +1466,7 @@
          id="tspan25953">output</tspan></text>
     <g
        id="g25965"
-       transform="translate(379.14752,80.122149)"
+       transform="translate(382.32251,80.122149)"
        inkscape:label="Simple"
        inkscape:export-filename="file_simple.svg"
        inkscape:export-xdpi="200"
@@ -1669,91 +1630,73 @@
          y="130.33432"
          id="tspan26013">TPMs</tspan></text>
     <g
-       id="g26025"
-       transform="translate(352.68919,-77.569525)"
-       inkscape:label="Simple"
-       inkscape:export-filename="file_simple.svg"
-       inkscape:export-xdpi="200"
-       inkscape:export-ydpi="200"
-       style="display:inline">
-      <path
-         id="path26015"
-         style="fill:#ffffff;stroke-width:0.230702"
-         d="m 132.29166,93.927072 v 21.166668 h 15.87501 V 99.218748 l -5.29168,-5.291676 z"
-         sodipodi:nodetypes="cccccc" />
-      <path
-         id="path26017"
-         d="m 149.48958,97.895832 c 0,-0.264576 -0.26458,-0.529164 -0.52917,-0.793752 l -4.49791,-3.968748 c -0.26458,-0.264588 -0.52917,-0.529164 -0.82788,-0.529164 h -3.40545 -7.93751 c -0.79375,0 -1.32292,0.529164 -1.32292,1.322916 0,7.055556 0,14.111106 0,21.166666 0,0.79375 0.52917,1.32292 1.32292,1.32292 h 7.93751 7.9375 c 0.79374,0 1.32291,-0.52917 1.32291,-1.32292 z m -1.32291,17.197918 H 132.29166 V 93.927084 h 10.58333 v 4.7625 c 0,0.317508 0.20353,0.529164 0.52917,0.529164 h 4.76251 z"
-         inkscape:connector-curvature="0"
-         sodipodi:nodetypes="cccscsccscscccccssccc"
-         style="stroke-width:0.23167" />
-      <path
-         id="path26019"
-         style="fill-rule:evenodd;stroke-width:0.122027;paint-order:fill markers stroke"
-         d="m 131.01752,101.8646 c 6.14109,0 12.28217,0 18.42326,0 0.75993,0 1.37171,0.49706 1.37171,1.1145 v 2.85422 2.85425 c 0,0.61744 -0.61178,1.1145 -1.37171,1.1145 -6.14109,0 -12.28217,0 -18.42326,0 -0.75992,0 -1.3717,-0.49706 -1.3717,-1.1145 v -2.85425 -2.85422 c 0,-0.61744 0.61178,-1.1145 1.3717,-1.1145 z"
-         sodipodi:nodetypes="ccscsccscsc"
-         inkscape:export-filename=".\file_single.svg"
+       id="g23324"
+       transform="translate(29.650247,27.516667)">
+      <g
+         id="g26025"
+         transform="translate(352.68919,-77.569525)"
+         inkscape:label="Simple"
+         inkscape:export-filename="file_simple.svg"
          inkscape:export-xdpi="200"
-         inkscape:export-ydpi="200" />
+         inkscape:export-ydpi="200"
+         style="display:inline">
+        <path
+           id="path26015"
+           style="fill:#ffffff;stroke-width:0.230702"
+           d="m 132.29166,93.927072 v 21.166668 h 15.87501 V 99.218748 l -5.29168,-5.291676 z"
+           sodipodi:nodetypes="cccccc" />
+        <path
+           id="path26017"
+           d="m 149.48958,97.895832 c 0,-0.264576 -0.26458,-0.529164 -0.52917,-0.793752 l -4.49791,-3.968748 c -0.26458,-0.264588 -0.52917,-0.529164 -0.82788,-0.529164 h -3.40545 -7.93751 c -0.79375,0 -1.32292,0.529164 -1.32292,1.322916 0,7.055556 0,14.111106 0,21.166666 0,0.79375 0.52917,1.32292 1.32292,1.32292 h 7.93751 7.9375 c 0.79374,0 1.32291,-0.52917 1.32291,-1.32292 z m -1.32291,17.197918 H 132.29166 V 93.927084 h 10.58333 v 4.7625 c 0,0.317508 0.20353,0.529164 0.52917,0.529164 h 4.76251 z"
+           inkscape:connector-curvature="0"
+           sodipodi:nodetypes="cccscsccscscccccssccc"
+           style="stroke-width:0.23167" />
+        <path
+           id="path26019"
+           style="fill-rule:evenodd;stroke-width:0.122027;paint-order:fill markers stroke"
+           d="m 131.01752,101.8646 c 6.14109,0 12.28217,0 18.42326,0 0.75993,0 1.37171,0.49706 1.37171,1.1145 v 2.85422 2.85425 c 0,0.61744 -0.61178,1.1145 -1.37171,1.1145 -6.14109,0 -12.28217,0 -18.42326,0 -0.75992,0 -1.3717,-0.49706 -1.3717,-1.1145 v -2.85425 -2.85422 c 0,-0.61744 0.61178,-1.1145 1.3717,-1.1145 z"
+           sodipodi:nodetypes="ccscsccscsc"
+           inkscape:export-filename=".\file_single.svg"
+           inkscape:export-xdpi="200"
+           inkscape:export-ydpi="200" />
+        <text
+           xml:space="preserve"
+           style="font-weight:bold;font-size:5.29167px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro, Bold';text-align:center;text-orientation:upright;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.227951;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:0.6;stroke-dasharray:none;stroke-dashoffset:2.00001;stroke-opacity:1;paint-order:fill markers stroke;stop-color:#000000"
+           x="140.33896"
+           y="107.2118"
+           id="text26023"><tspan
+             sodipodi:role="line"
+             id="tspan26021"
+             style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.227951"
+             x="140.33896"
+             y="107.2118">tsv</tspan></text>
+      </g>
       <text
          xml:space="preserve"
-         style="font-weight:bold;font-size:5.29167px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro, Bold';text-align:center;text-orientation:upright;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.227951;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:0.6;stroke-dasharray:none;stroke-dashoffset:2.00001;stroke-opacity:1;paint-order:fill markers stroke;stop-color:#000000"
-         x="140.33896"
-         y="107.2118"
-         id="text26023"><tspan
-           sodipodi:role="line"
-           id="tspan26021"
-           style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.227951"
-           x="140.33896"
-           y="107.2118">tsv</tspan></text>
-    </g>
-    <text
-       xml:space="preserve"
-       style="font-size:5.64444px;line-height:1;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
-       x="492.90143"
-       y="44.580273"
-       id="text26031"><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+         style="font-size:5.64444px;line-height:1;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
          x="492.90143"
          y="44.580273"
-         id="tspan26029">Genome</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
-         x="492.90143"
-         y="50.43018"
-         id="tspan26035">metadata</tspan></text>
+         id="text26031"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="492.90143"
+           y="44.580273"
+           id="tspan26029">Genome</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
+           x="492.90143"
+           y="50.43018"
+           id="tspan26035">metadata</tspan></text>
+    </g>
     <path
        id="path26037"
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:label="line_0"
-       d="m 267.57354,60.42905 v 21.166669 m 0,-37.04167 v 21.166669" />
-    <path
-       style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 287.41729,28.918818 h -5.29166 c -4.85578,0 -14.55206,4.119297 -14.55208,14.552091 l -1e-5,5.291657"
-       id="path26039"
-       sodipodi:nodetypes="cssc"
-       inkscape:label="line_90"
-       inkscape:export-filename="line_90.svg"
-       inkscape:export-xdpi="200"
-       inkscape:export-ydpi="200" />
-    <path
-       id="path26041"
-       style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       inkscape:label="line_0"
-       d="m 459.91449,28.918818 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 H 422.8728 m 8.99589,0 h -21.16668 m -8.98469,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668 m -15.87507,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668" />
-    <path
-       style="display:inline;fill:none;stroke:#000000;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 475.78168,24.95007 v 7.937496"
-       id="path26043"
-       sodipodi:nodetypes="cc"
-       inkscape:label="end"
-       inkscape:export-filename=".\end.svg"
-       inkscape:export-xdpi="200"
-       inkscape:export-ydpi="200" />
+       d="m 267.57354,60.42905 v 26.458336 m 0,-42.333337 v 21.166669"
+       sodipodi:nodetypes="cccc" />
     <g
        id="g31268"
-       transform="translate(0,37.570835)">
+       transform="translate(0,26.987501)">
       <g
          id="g26055"
          transform="translate(352.68919,-77.040359)"
@@ -1935,89 +1878,97 @@
        id="g27668"
        transform="matrix(1,0,0,-1,18.566106,324.04701)"
        style="stroke-width:1;stroke-dasharray:none" />
-    <rect
-       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-dasharray:1, 0.5;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect15731"
-       width="92.903923"
-       height="45.909126"
-       x="46.20063"
-       y="84.694221" />
-    <text
-       xml:space="preserve"
-       style="font-size:5.64444px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:start;letter-spacing:0px;text-anchor:start;display:inline;stroke-width:0.264583"
-       x="48.747276"
-       y="90.915825"
-       id="text27625"><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+    <g
+       id="g23797"
+       transform="translate(0,-0.34859156)">
+      <rect
+         style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-dasharray:1, 0.5;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect15731"
+         width="92.903923"
+         height="45.909126"
+         x="46.20063"
+         y="84.694221" />
+      <text
+         xml:space="preserve"
+         style="font-size:5.64444px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:start;letter-spacing:0px;text-anchor:start;display:inline;stroke-width:0.264583"
          x="48.747276"
          y="90.915825"
-         id="tspan27623">Genomes can come either from</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="48.747276"
-         y="98.176842"
-         id="tspan27633">user-provided files, public data-</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="48.747276"
-         y="105.43786"
-         id="tspan27635">bases or a combination. Public</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="48.747276"
-         y="112.69888"
-         id="tspan27637">genomes are always selected with</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="48.747276"
-         y="119.95988"
-         id="tspan1009">Sourmash using an index. This is</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="48.747276"
-         y="127.2209"
-         id="tspan32432">optional for user genomes.</tspan></text>
-    <rect
-       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-dasharray:1, 0.5;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect4226"
-       width="61.77496"
-       height="41.120892"
-       x="515.96747"
-       y="72.532715" />
-    <text
-       xml:space="preserve"
-       style="font-size:5.64444px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:start;letter-spacing:0px;text-anchor:start;display:inline;stroke-width:0.264583"
-       x="519.62048"
-       y="79.962486"
-       id="text32575"><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+         id="text27625"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="48.747276"
+           y="90.915825"
+           id="tspan27623">Genomes can come either from</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="48.747276"
+           y="98.176842"
+           id="tspan27633">user-provided files, public data-</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="48.747276"
+           y="105.43786"
+           id="tspan27635">bases or a combination. Public</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="48.747276"
+           y="112.69888"
+           id="tspan27637">genomes are always selected with</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="48.747276"
+           y="119.95988"
+           id="tspan1009">Sourmash using an index. This is</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="48.747276"
+           y="127.2209"
+           id="tspan32432">optional for user genomes.</tspan></text>
+    </g>
+    <g
+       id="g23313"
+       transform="translate(0,-84.666671)">
+      <rect
+         style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-dasharray:1, 0.5;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect4226"
+         width="61.77496"
+         height="41.120892"
+         x="515.96747"
+         y="72.532715" />
+      <text
+         xml:space="preserve"
+         style="font-size:5.64444px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:start;letter-spacing:0px;text-anchor:start;display:inline;stroke-width:0.264583"
          x="519.62048"
          y="79.962486"
-         id="tspan32573">Standardized TSV</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="519.62048"
-         y="87.223503"
-         id="tspan32602">and <tspan
+         id="text32575"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="519.62048"
+           y="79.962486"
+           id="tspan32573">Standardized TSV</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="519.62048"
+           y="87.223503"
+           id="tspan32602">and <tspan
    style="font-style:italic;font-weight:bold"
    id="tspan16182">Parquet</tspan> files for</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="519.62048"
-         y="94.48452"
-         id="tspan4152">further analysis in R,</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="519.62048"
-         y="101.74554"
-         id="tspan4128">Python or other tools</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="519.62048"
-         y="109.00655"
-         id="tspan4158">are produced.</tspan></text>
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="519.62048"
+           y="94.48452"
+           id="tspan4152">further analysis in R,</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="519.62048"
+           y="101.74554"
+           id="tspan4128">Python or other tools</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="519.62048"
+           y="109.00655"
+           id="tspan4158">are produced.</tspan></text>
+    </g>
     <rect
        style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-dasharray:1, 0.5;stroke-dashoffset:0;stroke-opacity:1"
        id="rect15727"
@@ -2046,39 +1997,43 @@
          x="282.17563"
          y="94.48185"
          id="tspan32567">competitive mapping.</tspan></text>
-    <rect
-       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-dasharray:1, 0.5;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect15729"
-       width="82.870117"
-       height="29.644178"
-       x="136.07907"
-       y="42.754864" />
-    <text
-       xml:space="preserve"
-       style="font-size:5.64444px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:start;letter-spacing:0px;text-anchor:start;display:inline;stroke-width:0.264583"
-       x="138.57199"
-       y="48.129005"
-       id="text32493"><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+    <g
+       id="g23787"
+       transform="translate(-4.2333333)">
+      <rect
+         style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-dasharray:1, 0.5;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect15729"
+         width="82.870117"
+         height="29.644178"
+         x="136.07907"
+         y="42.754864" />
+      <text
+         xml:space="preserve"
+         style="font-size:5.64444px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:start;letter-spacing:0px;text-anchor:start;display:inline;stroke-width:0.264583"
          x="138.57199"
          y="48.129005"
-         id="tspan32518">Public genomes are annotated</tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="138.57199"
-         y="55.390022"
-         id="tspan32528">with Prokka or Bakta. Local </tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="138.57199"
-         y="62.651035"
-         id="tspan32524">genomes without gff file are </tspan><tspan
-         sodipodi:role="line"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
-         x="138.57199"
-         y="69.912056"
-         id="tspan19600">annotated.</tspan></text>
+         id="text32493"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="138.57199"
+           y="48.129005"
+           id="tspan32518">Public genomes are annotated</tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="138.57199"
+           y="55.390022"
+           id="tspan32528">with Prokka or Bakta. Local </tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="138.57199"
+           y="62.651035"
+           id="tspan32524">genomes without gff file are </tspan><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro';text-align:start;text-anchor:start;stroke-width:0.264583"
+           x="138.57199"
+           y="69.912056"
+           id="tspan19600">annotated.</tspan></text>
+    </g>
     <path
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        d="m 429.469,160.18116 v 10.05418"
@@ -2308,10 +2263,11 @@
        id="path1976"
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:label="line_0"
-       d="M 267.57354,23.387381 V 44.55405 m 0,-37.0416697 V 28.679049" />
+       d="M 267.57354,23.387381 V 44.55405 m 0,-26.458336 v 10.583335"
+       sodipodi:nodetypes="cccc" />
     <path
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 287.41729,-8.1228498 h -5.29166 c -4.85578,0 -14.55206,4.1192967 -14.55208,14.5520901 l -1e-5,5.2916567"
+       d="m 287.41729,2.4604836 h -5.29166 c -4.85578,0 -14.55206,4.1192967 -14.55208,14.5520904 l -1e-5,5.291657"
        id="path1978"
        sodipodi:nodetypes="cssc"
        inkscape:label="line_90"
@@ -2322,10 +2278,10 @@
        id="path1980"
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:label="line_0"
-       d="m 459.91449,-8.1228498 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 H 422.8728 m 8.99589,0 h -21.16668 m -8.98469,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668 m -15.87507,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668" />
+       d="m 459.91449,2.4604836 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 H 422.8728 m 8.99589,0 h -21.16668 m -8.98469,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668 m -15.87507,0 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 h -21.16668" />
     <path
        style="display:inline;fill:none;stroke:#000000;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 475.78168,-12.091597 v 7.9374949"
+       d="M 475.78168,-1.5082636 V 6.4292313"
        id="path1982"
        sodipodi:nodetypes="cc"
        inkscape:label="end"
@@ -2336,7 +2292,7 @@
        style="display:inline;fill:#ffffff;stroke:#000000;stroke-width:2.64583;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;paint-order:stroke markers fill;stop-color:#000000"
        id="circle1984"
        cx="300.10602"
-       cy="-8.0938826"
+       cy="2.4894509"
        r="2.6458333"
        inkscape:label="single_round"
        inkscape:export-filename="circle_single.svg"
@@ -2346,16 +2302,16 @@
        xml:space="preserve"
        style="font-size:5.64444px;line-height:1;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
        x="300.1441"
-       y="0.65957195"
+       y="11.242906"
        id="text1990"><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="300.1441"
-         y="0.65957195"
+         y="11.242906"
          id="tspan1988">gffread</tspan></text>
     <path
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 355.15014,-8.1228525 h 5.29166 c 4.85578,0 14.55206,-4.1192965 14.55208,-14.5520905 l 1e-5,-5.291657"
+       d="m 355.15014,2.4604809 h 5.29166 c 4.85578,0 14.55206,-4.1192965 14.55208,-14.5520899 l 1e-5,-5.291657"
        id="path1994"
        sodipodi:nodetypes="cssc"
        inkscape:label="line_90"
@@ -2364,7 +2320,7 @@
        inkscape:export-ydpi="200" />
     <path
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 394.83763,-45.693691 h -5.29166 c -4.85578,0 -14.55206,4.119297 -14.55208,14.552091 l -1e-5,5.291657"
+       d="m 394.83763,-35.110357 h -5.29166 c -4.85578,0 -14.55206,4.119297 -14.55208,14.552091 l -1e-5,5.291657"
        id="path1996"
        sodipodi:nodetypes="cssc"
        inkscape:label="line_90"
@@ -2375,13 +2331,13 @@
        id="path2108"
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:label="line_0"
-       d="m 458.85615,-45.657519 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 H 393.2395"
+       d="m 458.85615,-35.074185 h -21.16668 m 37.04175,0 h -21.16668 m -10.5834,0 h -21.16668 m 8.99589,0 H 393.2395"
        sodipodi:nodetypes="cccccccc" />
     <circle
        style="display:inline;fill:#ffffff;stroke:#000000;stroke-width:2.64583;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;paint-order:stroke markers fill;stop-color:#000000"
        id="circle2000"
        cx="429.74982"
-       cy="-45.664742"
+       cy="-35.081406"
        r="2.6458333"
        inkscape:label="single_round"
        inkscape:export-filename="circle_single.svg"
@@ -2391,16 +2347,16 @@
        xml:space="preserve"
        style="font-size:5.64444px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
        x="429.78973"
-       y="-35.852898"
+       y="-25.269566"
        id="text2006"><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="429.78973"
-         y="-35.852898"
+         y="-25.269566"
          id="tspan2004">KofamScan</tspan></text>
     <path
        style="display:inline;fill:none;stroke:#000000;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 475.78168,-49.626269 v 7.937499"
+       d="m 475.78168,-39.042935 v 7.937499"
        id="path2010"
        sodipodi:nodetypes="cc"
        inkscape:label="end"
@@ -2409,7 +2365,7 @@
        inkscape:export-ydpi="200" />
     <g
        id="g2120"
-       transform="translate(187.14019,-153.19894)"
+       transform="translate(187.14019,-142.6156)"
        inkscape:label="Simple"
        inkscape:export-filename="file_simple.svg"
        inkscape:export-xdpi="200"
@@ -2450,16 +2406,16 @@
        xml:space="preserve"
        style="font-size:4.93889px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
        x="327.37921"
-       y="-32.148884"
+       y="-21.565552"
        id="text2124"><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93889px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="327.37921"
-         y="-32.148884"
+         y="-21.565552"
          id="tspan2136">Detected proteins</tspan></text>
     <path
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 307.52511,-8.1228525 h 5.29166 c 4.85578,0 14.55206,-4.1192965 14.55208,-14.5520905 l 10e-6,-5.291657"
+       d="m 307.52511,2.4604809 h 5.29166 c 4.85578,0 14.55206,-4.1192965 14.55208,-14.5520899 l 10e-6,-5.291657"
        id="path2138"
        sodipodi:nodetypes="cssc"
        inkscape:label="line_90"
@@ -2468,7 +2424,7 @@
        inkscape:export-ydpi="200" />
     <path
        style="display:inline;fill:none;stroke:#000000;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 323.60998,-28.760353 h 7.9375"
+       d="m 323.60998,-18.177019 h 7.9375"
        id="path2140"
        sodipodi:nodetypes="cc"
        inkscape:label="end"
@@ -2479,7 +2435,7 @@
        style="display:inline;fill:#ffffff;stroke:#000000;stroke-width:2.64583;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;paint-order:stroke markers fill;stop-color:#000000"
        id="circle2144"
        cx="429.74982"
-       cy="-8.0939074"
+       cy="2.4894261"
        r="2.6458333"
        inkscape:label="single_round"
        inkscape:export-filename="circle_single.svg"
@@ -2489,16 +2445,16 @@
        xml:space="preserve"
        style="font-size:5.64444px;line-height:1.25;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
        x="429.78973"
-       y="1.7179343"
+       y="12.301268"
        id="text2148"><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="429.78973"
-         y="1.7179343"
+         y="12.301268"
          id="tspan2146">HMM search</tspan></text>
     <g
        id="g2160"
-       transform="translate(352.68919,-114.6112)"
+       transform="translate(352.68919,-104.02786)"
        inkscape:label="Simple"
        inkscape:export-filename="file_simple.svg"
        inkscape:export-xdpi="200"
@@ -2539,21 +2495,21 @@
        xml:space="preserve"
        style="font-size:5.64444px;line-height:1;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
        x="492.90143"
-       y="7.5386052"
+       y="18.121939"
        id="text2166"><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="492.90143"
-         y="7.5386052"
+         y="18.121939"
          id="tspan2164">Ranked</tspan><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="492.90143"
-         y="13.388511"
+         y="23.971844"
          id="tspan2188">HMM hits</tspan></text>
     <g
        id="g2178"
-       transform="translate(352.68919,-151.65289)"
+       transform="translate(352.68919,-141.06955)"
        inkscape:label="Simple"
        inkscape:export-filename="file_simple.svg"
        inkscape:export-xdpi="200"
@@ -2594,17 +2550,17 @@
        xml:space="preserve"
        style="font-size:5.64444px;line-height:1;font-family:Commissioner, sans-serif;-inkscape-font-specification:Commissioner;text-align:center;letter-spacing:0px;text-anchor:middle;display:inline;stroke-width:0.264583"
        x="492.90143"
-       y="-29.503061"
+       y="-18.919729"
        id="text2184"><tspan
          sodipodi:role="line"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:5.64444px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro Bold';text-align:center;text-anchor:middle;stroke-width:0.264583"
          x="492.90143"
-         y="-29.503061"
+         y="-18.919729"
          id="tspan2182">KOfams</tspan></text>
     <g
        id="g2278"
        style="display:inline"
-       transform="translate(172.04417,-98.614527)">
+       transform="translate(172.04417,-88.031193)">
       <g
          id="g2252"
          transform="translate(58.208334,2.6458369)"
@@ -2722,7 +2678,7 @@
     </g>
     <path
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 397.03975,1.1816673 v -3.96875 c 0,-2.64584 2.64584,-5.29167 5.29167,-5.29167 l 3.96875,1e-5"
+       d="M 397.03975,11.765001 V 7.7962507 c 0,-2.6458401 2.64584,-5.29167 5.29167,-5.29167 l 3.96875,1e-5"
        id="path2500-5-22-59-1-7"
        sodipodi:nodetypes="cccc"
        inkscape:label="line_90_short"
@@ -2731,7 +2687,7 @@
        inkscape:export-ydpi="200" />
     <path
        style="display:inline;fill:none;stroke:#3d95fd;stroke-width:2.64583;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 387.86962,10.442086 h 3.96875 c 2.64584,0 5.29167,-2.6458401 5.29167,-5.2916701 l -1e-5,-3.96875"
+       d="m 387.86962,21.02542 h 3.96875 c 2.64584,0 5.29167,-2.64584 5.29167,-5.29167 l -1e-5,-3.968751"
        id="path2870"
        sodipodi:nodetypes="cccc"
        inkscape:label="line_90_short"
@@ -2741,7 +2697,7 @@
     <path
        id="path3562"
        style="color:#000000;display:inline;fill:#000000"
-       d="m 383.32858,6.4166098 v 7.9374992 h 2.64635 l 3.96875,-3.96823 -3.96875,-3.9687492 v -5.2e-4 z"
+       d="m 383.32858,16.999943 v 7.9375 h 2.64635 l 3.96875,-3.96823 -3.96875,-3.96875 v -5.2e-4 z"
        inkscape:label="start"
        inkscape:export-filename="start.svg"
        inkscape:export-xdpi="200"
@@ -2903,5 +2859,44 @@
        inkscape:export-filename=".\end.svg"
        inkscape:export-xdpi="200"
        inkscape:export-ydpi="200" />
+    <g
+       id="g23336"
+       transform="translate(352.7259,80.122149)"
+       inkscape:label="Simple"
+       inkscape:export-filename="file_simple.svg"
+       inkscape:export-xdpi="200"
+       inkscape:export-ydpi="200"
+       style="display:inline">
+      <path
+         id="path23326"
+         style="fill:#ffffff;stroke-width:0.230702"
+         d="m 132.29166,93.927072 v 21.166668 h 15.87501 V 99.218748 l -5.29168,-5.291676 z"
+         sodipodi:nodetypes="cccccc" />
+      <path
+         id="path23328"
+         d="m 149.48958,97.895832 c 0,-0.264576 -0.26458,-0.529164 -0.52917,-0.793752 l -4.49791,-3.968748 c -0.26458,-0.264588 -0.52917,-0.529164 -0.82788,-0.529164 h -3.40545 -7.93751 c -0.79375,0 -1.32292,0.529164 -1.32292,1.322916 0,7.055556 0,14.111106 0,21.166666 0,0.79375 0.52917,1.32292 1.32292,1.32292 h 7.93751 7.9375 c 0.79374,0 1.32291,-0.52917 1.32291,-1.32292 z m -1.32291,17.197918 H 132.29166 V 93.927084 h 10.58333 v 4.7625 c 0,0.317508 0.20353,0.529164 0.52917,0.529164 h 4.76251 z"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="cccscsccscscccccssccc"
+         style="stroke-width:0.23167" />
+      <path
+         id="path23330"
+         style="fill-rule:evenodd;stroke-width:0.122027;paint-order:fill markers stroke"
+         d="m 131.01752,101.8646 c 6.14109,0 12.28217,0 18.42326,0 0.75993,0 1.37171,0.49706 1.37171,1.1145 v 2.85422 2.85425 c 0,0.61744 -0.61178,1.1145 -1.37171,1.1145 -6.14109,0 -12.28217,0 -18.42326,0 -0.75992,0 -1.3717,-0.49706 -1.3717,-1.1145 v -2.85425 -2.85422 c 0,-0.61744 0.61178,-1.1145 1.3717,-1.1145 z"
+         sodipodi:nodetypes="ccscsccscsc"
+         inkscape:export-filename=".\file_single.svg"
+         inkscape:export-xdpi="200"
+         inkscape:export-ydpi="200" />
+      <text
+         xml:space="preserve"
+         style="font-weight:bold;font-size:5.29167px;font-family:'Maven Pro', sans-serif;-inkscape-font-specification:'Maven Pro, Bold';text-align:center;text-orientation:upright;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.227951;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:0.6;stroke-dasharray:none;stroke-dashoffset:2.00001;stroke-opacity:1;paint-order:fill markers stroke;stop-color:#000000"
+         x="140.33896"
+         y="107.2118"
+         id="text23334"><tspan
+           sodipodi:role="line"
+           id="tspan23332"
+           style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.227951"
+           x="140.33896"
+           y="107.2118">html</tspan></text>
+    </g>
   </g>
 </svg>
