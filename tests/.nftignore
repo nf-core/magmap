@@ -16,7 +16,7 @@ multiqc/multiqc_data/*.parquet
 multiqc/multiqc_plots
 multiqc/multiqc_plots/**
 multiqc/multiqc_report.html
-pipeline_chaining/*
+downstream_samplesheets/*
 output/pipeline_info/nf_core_magmap_software_mqc_versions.yml
 pipeline_info/*.{html,json,txt,yml}
 pipeline_info/nf_core_magmap_software_mqc_versions.yml

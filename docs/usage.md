@@ -451,13 +451,13 @@ Keep the following in mind:
   A sample with no selected genome is not aligned, so it has no unaligned reads file and no row in the samplesheet.
 - With `--bbmap_ambiguous toss`, reads with more than one best hit are included too.
 
-The pipeline also writes input files for [nf-core/taxprofiler](https://nf-co.re/taxprofiler) to `<outdir>/pipeline_chaining/`: a samplesheet and a params file that points to it.
+The pipeline also writes input files for [nf-core/taxprofiler](https://nf-co.re/taxprofiler) to `<outdir>/downstream_samplesheets/`: a samplesheet and a params file that points to it.
 The files follow the samplesheet format of nf-core/taxprofiler 2.0.1, so pin that version.
 You supply the databases and choose the profilers:
 
 ```bash
 nextflow run nf-core/taxprofiler -r 2.0.1 -profile docker \
-    -params-file <outdir>/pipeline_chaining/taxprofiler_params.yml \
+    -params-file <outdir>/downstream_samplesheets/taxprofiler_params.yml \
     --databases databases.csv --run_kraken2 --outdir <taxprofiler outdir>
 ```
 
