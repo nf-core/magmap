@@ -12,7 +12,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and the results
 
 - [Summary tables](#summary-tables) - Tab separated tables ready for further analysis in tools like R and Python
 - [Proteins](#proteins) - Protein sequences of all selected genomes
-- [Concatenated annotations](#concatenated-genomes) - Genome FASTA and GFF files, concatenated (optional)
+- [Concatenated genomes](#concatenated-genomes) - Genome FASTA and GFF files, concatenated (optional)
 - [Module output](#module-output)
   - [Preprocessing](#preprocessing)
     - [FastQC](#fastqc) - Read quality control

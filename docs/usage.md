@@ -603,6 +603,7 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time.
 If a job exits with an error code that suggests that it ran out of resources (104, 130 to 145 or 175 to 177), it is resubmitted once with twice the request.
 If it fails again, the pipeline stops.
+Genome downloads are the exception: a failed download is tried up to five times, whatever the error, and is then ignored.
 
 BBMap is sized for large genome collections: indexing and alignment each request 200 GB of memory, 12 CPUs and 16 hours.
 If your computer or cluster has less, cap the requests with `resourceLimits` in a custom config.

@@ -39,13 +39,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Dependencies`
 
-| Tool      | Previous version | New version    |
-| --------- | ---------------- | -------------- |
-| findutils | -                | 4.10.0         |
-| gzip      | 1.11             | 1.13, 1.15     |
-| htslib    | 1.24             | 1.24, 1.25     |
-| samtools  | 1.24             | 1.24, 1.25     |
-| sed       | 4.8, 4.9         | 4.8, 4.9, 4.10 |
+| Tool      | Previous version | New version      |
+| --------- | ---------------- | ---------------- |
+| findutils | -                | 4.10.0           |
+| gzip      | 1.11, 1.13, 1.14 | 1.13, 1.14, 1.15 |
+| htslib    | 1.24             | 1.24, 1.25       |
+| samtools  | 1.24             | 1.24, 1.25       |
+| sed       | 4.8, 4.9         | 4.8, 4.9, 4.10   |
 
 ### `Deprecated`
 
