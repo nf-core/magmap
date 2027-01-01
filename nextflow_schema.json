@@ -39,13 +39,13 @@
                 },
                 "checkm_metadata": {
                     "type": "string",
-                    "description": "Comma-separated list of path to tab-separated files containing the output from CheckM. For column description, see [usage docs](https://nf-co.re/magmap/usage#checkmcheckm2-metadata).",
+                    "description": "Comma-separated list of paths to tab-separated files containing the output from CheckM or CheckM2. For column description, see [usage docs](https://nf-co.re/magmap/usage#checkmcheckm2-metadata).",
                     "help_text": "You will need to use or create a file with information about the genomes' statistics you want to map to before running the pipeline. Use this parameter to specify its location. The files have to be tab-separated with a minimum of five columns, and a header row. Required columns are: `Name` or `Bin Id`, `Completeness`, `Contamination`, and `Genome_Size` or `Genome size (bp)`.",
                     "fa_icon": "fas fa-table"
                 },
                 "gtdbtk_metadata": {
                     "type": "string",
-                    "description": "Comma-separated list of paths to tab-separated files containing a .tsv file which has the same columns as the output from GTDB-Tk, see [usage docs](https://nf-co.re/magmap/usage#gtdb-tk-metadata).",
+                    "description": "Comma-separated list of paths to tab-separated files with the same columns as the output from GTDB-Tk, see [usage docs](https://nf-co.re/magmap/usage#gtdb-tk-metadata).",
                     "help_text": "You will need to use or create a file with information about the genomes' taxonomy you want to map to before running the pipeline. Use this parameter to specify its location. The files have to be tab-separated with a minimum of two columns, and a header row. Required columns are: `user_genome` and `classification`.",
                     "fa_icon": "fas fa-bacteria"
                 },
@@ -57,7 +57,7 @@
                 },
                 "remote_genome_sources": {
                     "type": "string",
-                    "description": "Comma-separated list of paths to tsv files with information about genomes in NCBI 'assembly_summary' format. The default are GenBank and RefSeq summary files.",
+                    "description": "Comma-separated list of paths to tsv files with information about genomes in NCBI 'assembly_summary' format. The defaults are GenBank and RefSeq summary files.",
                     "help_text": "The summary files need to contain the column '#assembly_accession', referring to genome identifiers used in sourmash indexes and 'ftp_path' pointing to where the genome can be fetched. The directory structure of the 'ftp_path' paths needs to conform with NCBI standards and contain a contig file with the pattern '<accno>*_genomic.fna.gz'.",
                     "default": "https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/assembly_summary_refseq.txt,https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/assembly_summary_genbank.txt",
                     "fa_icon": "fas fa-network-wired"
@@ -67,7 +67,7 @@
                     "format": "directory-path",
                     "default": "magmap_genomes",
                     "fa_icon": "fas fa-dna",
-                    "description": "Path to a directory where downloaded genome files is stored.",
+                    "description": "Path to a directory where downloaded genome files are stored.",
                     "help_text": "Any genome files downloaded by the pipeline will be stored in this directory for potential later use."
                 },
                 "prokka_store_dir": {
@@ -189,7 +189,7 @@
         "trimming_options": {
             "title": "Trimming options",
             "type": "object",
-            "description": "All the trim option are listed below",
+            "description": "Options for read trimming.",
             "default": "",
             "properties": {
                 "clip_r1": {
@@ -272,7 +272,7 @@
                 },
                 "save_concatenated_genomes": {
                     "type": "boolean",
-                    "description": "Save genomes concatenated file",
+                    "description": "Save the concatenated genome FASTA and GFF files to `concatenate/`.",
                     "fa_icon": "fas fa-save"
                 }
             },

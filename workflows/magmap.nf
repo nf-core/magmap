@@ -96,7 +96,7 @@ workflow MAGMAP {
     def ch_multiqc_files = channel.empty()
 
     //
-    // Check presence of duplicates contigs in the local genome collection
+    // Check for duplicate contig names in the local genome collection
     //
     ch_check_duplicates = ch_genomeinfo
         .collect { g -> g.genome_fna }
@@ -424,10 +424,6 @@ workflow MAGMAP {
             // SUBWORKFLOW: Concatenate the genome fasta files of each sample; BBMAP_ALIGN builds the index
             //
             CREATE_BBMAP_INDEX(ch_fnas_to_index, false)
-
-            //
-            // BBMAP ALIGN. Call BBMap with the index once per sample
-            //
 
             // Make sure the correct index is sent with each sample
             ch_reads_and_indices = ch_clean_reads

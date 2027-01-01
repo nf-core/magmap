@@ -19,16 +19,16 @@
     - [GTDB metadata](#gtdb-metadata)
     - [GTDB-Tk metadata](#gtdb-tk-metadata)
     - [CheckM/CheckM2 metadata](#checkmcheckm2-metadata)
+  - [Preferring local or remote genomes for the same species](#preferring-local-or-remote-genomes-for-the-same-species)
   - [Check duplicates](#check-duplicates)
   - [Remove contaminants from samples](#remove-contaminants-from-samples)
   - [Sourmash](#sourmash)
-    - [Selection of genomes per species](#selection-of-genomes-per-species)
   - [Genome annotation](#genome-annotation)
     - [Choosing an annotator: Prokka or Bakta](#choosing-an-annotator-prokka-or-bakta)
     - [Recording annotator versions](#recording-annotator-versions)
   - [KofamScan](#kofamscan)
   - [HMM profile search](#hmm-profile-search)
-  - [Multimapping](#Multimapping)
+  - [Multimapping](#multimapping)
   - [Watching the mapping rate](#watching-the-mapping-rate)
   - [Unaligned reads and nf-core/taxprofiler](#unaligned-reads-and-nf-coretaxprofiler)
   - [Feature quantification](#feature-quantification)
@@ -44,7 +44,7 @@
   - [Resource requests](#resource-requests)
   - [Custom Containers](#custom-containers)
   - [Custom Tool Arguments](#custom-tool-arguments)
-  - [nf-core/configs](#nf-core/configs)
+  - [nf-core/configs](#nf-coreconfigs)
 - [Running in the background](#running-in-the-background)
 - [Nextflow memory requirements](#nextflow-memory-requirements)
 
@@ -121,7 +121,7 @@ A second file input is the genome input sheet, which is specified with the optio
 This file is a `.csv` file and it can contain three columns: `accno`, `genome_fna`, `genome_gff`.
 The first two are mandatory, while the third, `genome_gff`, is not.
 
-```csv title="samplesheet.csv"
+```csv title="genomeinfo.csv"
 accno,genome_fna,genome_gff
 GCA_002688505,./genomes/GCA_002688505.fna,./genomes/GCA_002688505.gff
 GCA_002688515,./genomes/GCA_002688515.fna,
@@ -135,15 +135,15 @@ Any genome used by the pipeline for which a gff file is not found will be annota
 | Column       | Description                                                                                                                                                                        |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `accno`      | Identifier of the genome, e.g. its accession number or bin name. Cannot end with a FASTA extension (`.fa`, `.fna`, `.fasta`), see [Genome metadata input](#genome-metadata-input). |
-| `genome_fna` | Full path to Fasta file that contains nucleotide sequences of your genome. File can be gzipped and have the extension ".fna.gz" or "fna".                                          |
-| `genome_gff` | Full path to gff file of your genome. File can be gzipped and have the extension ".gff.gz" or ".gff".                                                                              |
+| `genome_fna` | Full path to the FASTA file with the contigs of the genome. The name ends in `.fa`, `.fna` or `.fasta`, optionally followed by `.gz`.                                              |
+| `genome_gff` | Full path to the GFF file of the genome. The name ends in `.gff` or `.gff3`, optionally followed by `.gz`.                                                                         |
 
 ### Genome index input
 
 In addition to, or instead of, providing a genome file with genomes to map to, you can provide a [Sourmash](https://sourmash.readthedocs.io/en/latest/) index file that points to genomes.
 Sourmash will be run using the index files and matching genomes will be downloaded, annotated with Prokka and/or Bakta, and mapped to by the pipeline.
 For this to work, entries in the Sourmash index need to point to NCBI assemblies with accessions in the format: `GC[A-Z]_[0-9]+\.[0-9]+`.
-The index input ([`--indexes`](https://nf-co.re/magmap/parameters/#indexes) is used by Sourmash to select genomes that can be downloaded in a second step and added to the pipeline.
+The index input ([`--indexes`](https://nf-co.re/magmap/parameters/#indexes)) is used by Sourmash to select genomes that can be downloaded in a second step and added to the pipeline.
 See also [Sourmash](#sourmash) below.
 
 Particular examples of Sourmash index files are those prepared by the authors of Sourmash, which can be found [here](https://sourmash.readthedocs.io/en/latest/databases.html).
@@ -207,10 +207,10 @@ This takes three steps.
 
 2. **Copy the listed entries.**
    Download the script that comes with the pipeline on the machine where you run it.
-   Use the release tag of the pipeline version you run, or `dev` for the development version:
+   Use the release tag of the pipeline version you run, here `1.5.0`:
 
    ```bash
-   curl -O https://raw.githubusercontent.com/nf-core/magmap/dev/bin/magmap_sync_cache.sh
+   curl -O https://raw.githubusercontent.com/nf-core/magmap/1.5.0/bin/magmap_sync_cache.sh
    chmod +x magmap_sync_cache.sh
    ```
 
@@ -251,7 +251,7 @@ The check covers every `--genomeinfo` genome, including ones that Sourmash later
 If a genome is missing from the GTDB-Tk or CheckM/CheckM2 files, the check looks for it in the `--gtdb_metadata` files.
 These files are large, and the check reads them on the machine running Nextflow, which can slow down the start of a run.
 
-#### (1) GTDB metadata
+#### GTDB metadata
 
 With the `--gtdb_metadata` parameter, you can supply a file like the GTDB metadata files provided on their official [website](https://gtdb.ecogenomic.org/), e.g. [`bac120_metadata_r220.tsv.gz`](https://data.ace.uq.edu.au/public/gtdb/data/releases/release220/220.0/bac120_metadata_r220.tsv.gz).
 You can either use their files directly or make a custom one.
@@ -259,12 +259,12 @@ If you want to make your own table, make it tab-separated with the following col
 The pipeline removes GTDB's `RS_`/`GB_` prefixes from `accession` before matching it with `accno`.
 Any other prefix is kept, so give it in `accno` as well.
 
-#### (2) GTDB-Tk metadata
+#### GTDB-Tk metadata
 
 This file should be formatted like the GTDB-Tk output, [see the GTDB-Tk documentation](https://ecogenomics.github.io/GTDBTk/files/summary.tsv.html) and is passed to the pipeline with `--gtdbtk_metadata`.
 In practice, the pipeline will look for the fields `user_genome` and `classification`.
 
-#### (3) CheckM/CheckM2 metadata
+#### CheckM/CheckM2 metadata
 
 This file should be formatted like the CheckM or CheckM2 output, [see this example CheckM2 `checkm2.quality_report.tsv` file](https://github.com/nf-core/test-datasets/blob/magmap/testdata/checkm2.quality_report.tsv) and is passed to the pipeline with `--checkm_metadata`.
 In practice, the pipeline will look for the name of the genome as the first column, and then the following columns: `Completeness`, `Contamination`, and `Genome_Size` or `Genome size (bp)`.
@@ -324,20 +324,7 @@ It can also allow identification of remote genomes that match samples in the run
 nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.csv --genomeinfo localgenomes.csv --skip_sourmash false
 ```
 
-#### Selection of genomes per species
-
-If you mix your own genomes (specified with `--genomeinfo`) with remote genomes (via `--indexes`), you are likely to encounter genomes from the two sets that represent the same species.
-By default, all genomes will be selected, but this can be modified with the `--species_preference` parameter so that only one genome is selected for each species.
-
-| species_preference | Selection preference                                                |
-| ------------------ | ------------------------------------------------------------------- |
-| all (default)      | Select all genomes for a species                                    |
-| local              | Prefer local genome(s)                                              |
-| completeness       | Prefer the most complete genome                                     |
-| gtdb               | Prefer the genome with the highest completeness - 5 x contamination |
-
-For `local` you must provide species information via `--gtdbtk_metadata` and `--gtdb_metadata`, and for the other two you must also provide CheckM/CheckM2 information via `--checkm_metadata`.
-In case there are ties for `completeness` or `gtdb`, local genome(s) will be preferred.
+When your own and remote genomes represent the same species, `--species_preference` can keep only one of them, see [Preferring local or remote genomes for the same species](#preferring-local-or-remote-genomes-for-the-same-species).
 
 ### Genome annotation
 
@@ -549,7 +536,7 @@ nextflow pull nf-core/magmap
 
 It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
 
-First, go to the [nf-core/magmap releases page](https://github.com/nf-core/magmap/releases) and find the latest pipeline version - numeric only (eg. `1.4.0`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.4.0`. Of course, you can switch to another version by changing the number after the `-r` flag.
+First, go to the [nf-core/magmap releases page](https://github.com/nf-core/magmap/releases) and find the latest pipeline version - numeric only (eg. `1.5.0`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.5.0`. Of course, you can switch to another version by changing the number after the `-r` flag.
 
 This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
 
@@ -613,10 +600,14 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 
 ### Resource requests
 
-Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
+Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time.
+If a job exits with an error code that suggests that it ran out of resources (104, 130 to 145 or 175 to 177), it is resubmitted once with twice the request.
+If it fails again, the pipeline stops.
 
 BBMap is sized for large genome collections: indexing and alignment each request 200 GB of memory, 12 CPUs and 16 hours.
 If your computer or cluster has less, cap the requests with `resourceLimits` in a custom config.
+BBMap needs about 15 GB of memory plus 6.3 GB per Gbp of reference, as measured with references of 2 to 25 Gbp, so the default covers about 29 Gbp.
+The reference is the genome set of one sample with `--genomeset_mode sample`, and all selected genomes with `joint`.
 
 To change the resource requests, please see the [max resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#set-max-resources) and [customise process resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#customize-process-resources) section of the nf-core website.
 
