@@ -1,5 +1,5 @@
 //
-// Select genomes from the downstream analysis that are identified by Sourmash
+// Select genomes for the downstream analysis that are identified by Sourmash
 //
 
 include { SOURMASH_GATHER as GATHER_USER_GENOMES   } from '../../../modules/nf-core/sourmash/gather/main'
