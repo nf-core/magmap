@@ -1,5 +1,5 @@
 name: genomes2orfs
-description: Outputs a tsv file with genome and orf (feature) names
+description: Outputs a tsv file with genome and orf (feature) names, and stops if the ID of a counted feature is also used in another genome
 keywords:
   - genomes
   - gff
@@ -39,6 +39,10 @@ input:
         type: file
         description: |
           List of input gzipped or not gff files
+  - features:
+      type: string
+      description: |
+        Comma-separated list of the feature types that are counted
 output:
   - genomes2orfs:
       - "*.genomes2orfs.tsv.gz":

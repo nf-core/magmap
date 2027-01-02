@@ -138,6 +138,11 @@ Any genome used by the pipeline for which a gff file is not found will be annota
 | `genome_fna` | Full path to the FASTA file with the contigs of the genome. The name ends in `.fa`, `.fna` or `.fasta`, optionally followed by `.gz`.                                              |
 | `genome_gff` | Full path to the GFF file of the genome. The name ends in `.gff` or `.gff3`, optionally followed by `.gz`.                                                                         |
 
+The `ID` of a feature that is counted (see [`--features`](https://nf-co.re/magmap/parameters/#features)) must not be used in any other genome, because featureCounts adds up the reads of all features with the same `ID`.
+The pipeline stops if it does.
+This happens with, for example, the gff files that NCBI distributes, where the same protein has the same `cds-WP_` identifier in related genomes.
+Leave `genome_gff` empty for such genomes, so that the pipeline annotates them.
+
 ### Genome index input
 
 In addition to, or instead of, providing a genome file with genomes to map to, you can provide a [Sourmash](https://sourmash.readthedocs.io/en/latest/) index file that points to genomes.
