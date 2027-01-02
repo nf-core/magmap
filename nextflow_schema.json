@@ -39,13 +39,13 @@
                 },
                 "checkm_metadata": {
                     "type": "string",
-                    "description": "Comma-separated list of path to tab-separated files containing the output from CheckM. For column description, see [usage docs](https://nf-co.re/magmap/usage#checkmcheckm2-metadata).",
+                    "description": "Comma-separated list of paths to tab-separated files containing the output from CheckM or CheckM2. For column description, see [usage docs](https://nf-co.re/magmap/usage#checkmcheckm2-metadata).",
                     "help_text": "You will need to use or create a file with information about the genomes' statistics you want to map to before running the pipeline. Use this parameter to specify its location. The files have to be tab-separated with a minimum of five columns, and a header row. Required columns are: `Name` or `Bin Id`, `Completeness`, `Contamination`, and `Genome_Size` or `Genome size (bp)`.",
                     "fa_icon": "fas fa-table"
                 },
                 "gtdbtk_metadata": {
                     "type": "string",
-                    "description": "Comma-separated list of paths to tab-separated files containing a .tsv file which has the same columns as the output from GTDB-Tk, see [usage docs](https://nf-co.re/magmap/usage#gtdb-tk-metadata).",
+                    "description": "Comma-separated list of paths to tab-separated files with the same columns as the output from GTDB-Tk, see [usage docs](https://nf-co.re/magmap/usage#gtdb-tk-metadata).",
                     "help_text": "You will need to use or create a file with information about the genomes' taxonomy you want to map to before running the pipeline. Use this parameter to specify its location. The files have to be tab-separated with a minimum of two columns, and a header row. Required columns are: `user_genome` and `classification`.",
                     "fa_icon": "fas fa-bacteria"
                 },
@@ -57,7 +57,7 @@
                 },
                 "remote_genome_sources": {
                     "type": "string",
-                    "description": "Comma-separated list of paths to tsv files with information about genomes in NCBI 'assembly_summary' format. The default are GenBank and RefSeq summary files.",
+                    "description": "Comma-separated list of paths to tsv files with information about genomes in NCBI 'assembly_summary' format. The defaults are GenBank and RefSeq summary files.",
                     "help_text": "The summary files need to contain the column '#assembly_accession', referring to genome identifiers used in sourmash indexes and 'ftp_path' pointing to where the genome can be fetched. The directory structure of the 'ftp_path' paths needs to conform with NCBI standards and contain a contig file with the pattern '<accno>*_genomic.fna.gz'.",
                     "default": "https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/assembly_summary_refseq.txt,https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/assembly_summary_genbank.txt",
                     "fa_icon": "fas fa-network-wired"
@@ -67,7 +67,7 @@
                     "format": "directory-path",
                     "default": "magmap_genomes",
                     "fa_icon": "fas fa-dna",
-                    "description": "Path to a directory where downloaded genome files is stored.",
+                    "description": "Path to a directory where downloaded genome files are stored.",
                     "help_text": "Any genome files downloaded by the pipeline will be stored in this directory for potential later use."
                 },
                 "prokka_store_dir": {
@@ -101,6 +101,12 @@
                     "fa_icon": "fas fa-dna",
                     "description": "Path to a directory where Bakta annotation output is stored.",
                     "help_text": "Bakta annotation files created by the pipeline will be stored in this directory for potential later use."
+                },
+                "run_annotator_version_scan": {
+                    "type": "boolean",
+                    "description": "Record the Prokka or Bakta version behind the annotation of each genome used in the run.",
+                    "help_text": "Annotations in `--prokka_store_dir` and `--bakta_store_dir` are reused, so one run can use genomes annotated with different versions. The version of each genome is written to `summary_tables/magmap.annotator_versions.tsv.gz` and the number of genomes per version is shown in the MultiQC report.",
+                    "fa_icon": "fas fa-code-branch"
                 },
                 "skip_kofamscan": {
                     "type": "boolean",
@@ -169,12 +175,12 @@
             "properties": {
                 "skip_qc": {
                     "type": "boolean",
-                    "description": "Skip FastQC on the raw and the trimmed reads. Same effect as `--skip_fastqc`. MultiQC still runs.",
+                    "description": "Deprecated: use `--skip_fastqc`, which has the same effect. Skip FastQC on the raw and the trimmed reads. MultiQC still runs.",
                     "fa_icon": "fas fa-forward"
                 },
                 "skip_fastqc": {
                     "type": "boolean",
-                    "description": "Skip FastQC on the raw and the trimmed reads.",
+                    "description": "Skip FastQC on the raw and the trimmed reads. MultiQC still runs.",
                     "fa_icon": "fas fa-forward"
                 }
             },
@@ -183,7 +189,7 @@
         "trimming_options": {
             "title": "Trimming options",
             "type": "object",
-            "description": "All the trim option are listed below",
+            "description": "Options for read trimming.",
             "default": "",
             "properties": {
                 "clip_r1": {
@@ -258,9 +264,15 @@
                     "description": "Save ref folder containing the reference index. Only with --genomeset_mode joint.",
                     "fa_icon": "fas fa-save"
                 },
+                "save_unaligned": {
+                    "type": "boolean",
+                    "description": "Save the reads without a hit and write nf-core/taxprofiler input files.",
+                    "help_text": "A pair is saved only when neither mate has a hit. The reads are written to `bbmap/unaligned/`, and a samplesheet and a params file for nf-core/taxprofiler to `downstream_samplesheets/`.",
+                    "fa_icon": "fas fa-save"
+                },
                 "save_concatenated_genomes": {
                     "type": "boolean",
-                    "description": "Save genomes concatenated file",
+                    "description": "Save the concatenated genome FASTA and GFF files to `concatenate/`.",
                     "fa_icon": "fas fa-save"
                 }
             },
@@ -349,6 +361,12 @@
                 "sourmash_save_sourmash": {
                     "type": "boolean",
                     "description": "Save Sourmash output"
+                },
+                "stop_after_selection": {
+                    "type": "boolean",
+                    "description": "Stop once the genomes are selected and write `selection/cache_manifest.tsv`, a list of the cache entries the run needs.",
+                    "help_text": "Use with a genome and annotation cache on another machine: run once with this option, copy the entries listed in the manifest with a script that comes with the pipeline, then run the same command without this option and with `-resume`. The run downloads nothing and starts no annotation and no mapping. See [usage docs](https://nf-co.re/magmap/usage#keeping-the-caches-on-another-machine).",
+                    "fa_icon": "fas fa-stop-circle"
                 }
             },
             "fa_icon": "fas fa-filter"

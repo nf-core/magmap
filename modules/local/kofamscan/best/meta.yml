@@ -14,6 +14,12 @@ tools:
       licence:
         - "MIT"
       identifier: "biotools:duckdb"
+  - gzip:
+      description: GNU gzip
+      homepage: https://www.gnu.org/software/gzip/
+      documentation: https://www.gnu.org/software/gzip/manual/
+      licence: ["GPL"]
+      identifier: gzip
 
 input:
   - - meta:
@@ -69,3 +75,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/duckdb-cli_gzip:a540b313d4430581
+      build_id: bd-a540b313d4430581_1
+      scan_id: sc-db13b3502a08dc49_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/duckdb-cli_gzip:c5606ede583dfd09
+      build_id: bd-c5606ede583dfd09_1
+      scan_id: sc-bb1160e52f81af63_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/duckdb-cli_gzip:9c24d5756d177236
+      build_id: bd-9c24d5756d177236_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cd7d0da2bb0f6330fddab5800d48a8247534d3e6de09f7837352f37531ddd6b6/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/duckdb-cli_gzip:c63988fd304f2810
+      build_id: bd-c63988fd304f2810_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/39/39a40809b78ad49ac9693a70601768841101666a002c771dcb3034ebc5ddb0c3/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/kofamscan/best/.conda-lock/linux_amd64-bd-a540b313d4430581_1.txt
+    linux/arm64:
+      lock_file: modules/local/kofamscan/best/.conda-lock/linux_arm64-bd-c5606ede583dfd09_1.txt

@@ -10,6 +10,8 @@ nextflow_pipeline {
         when {
             params {
                 outdir = "$outputDir"
+                run_annotator_version_scan = true
+                save_unaligned = true
             }
         }
 
@@ -19,7 +21,10 @@ nextflow_pipeline {
             // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
             assert workflow.success
+            def versions = path("${params.outdir}/summary_tables/magmap.annotator_versions.tsv.gz").linesGzip.drop(1).collect { it.split('\t', -1).toList() }
             assertAll(
+                // The only genome the run selects has a GFF in --genomeinfo, so nothing is annotated
+                { assert versions == [['GCA_002688505.1', 'provided GFF', 'unknown', '', 'genomeinfo']] },
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
                     removeNextflowVersion("$outputDir/pipeline_info/nf_core_magmap_software_mqc_versions.yml"),
@@ -46,10 +51,43 @@ nextflow_pipeline {
                     path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip,
                     path("${params.outdir}/summary_tables/magmap.kofamscan_best.tsv.gz").linesGzip,
                 ).match() },
+                // s0 and s1 map completely, so their files are empty
+                {
+                    def names = { f -> path("${params.outdir}/bbmap/unaligned/${f}.fastq.gz").linesGzip.collate(4).collect { record -> record[0] } }
+                    assert names('s0.unaligned_1') == []
+                    assert names('s1.unaligned_1') == []
+                    assert names('s2.unaligned_1').size() == 209
+                    assert names('s2.unaligned_1') == names('s2.unaligned_2')
+                },
+                {
+                    def fastq = { sample, mate -> "${params.outdir}/bbmap/unaligned/${sample}.unaligned_${mate}.fastq.gz" }
+                    assert path("${params.outdir}/downstream_samplesheets/taxprofiler_samples.csv").readLines() ==
+                        ['sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta'] +
+                        ['s0', 's1', 's2'].collect { s -> "${s},${s},ILLUMINA,${fastq(s, 1)},${fastq(s, 2)},".toString() }
+                    assert path("${params.outdir}/downstream_samplesheets/taxprofiler_params.yml").readLines() ==
+                        ["input: '${params.outdir}/downstream_samplesheets/taxprofiler_samples.csv'".toString(), 'perform_shortread_qc: false']
+                },
+                // Each sample's mapping rate is logged when its alignment finishes, and it is the one in its BBMap log
+                // (nf-test runs Nextflow with -quiet, so the line is in .nextflow.log and not in workflow.stdout)
+                {
+                    def logs = getAllFilesFromDir("${params.outdir}/bbmap/logs")
+                    def logged = new File("${launchDir}/meta/nextflow.log").readLines()
+                    assert logs.size() >= 3
+                    assert logs.every { f ->
+                        def rate = f.readLines().find { l -> l.startsWith('mapped:') }.split('\t')[1].trim()
+                        logged.any { l -> l.contains("[BBMap] ${f.name - '.bbmap.log'}: ${rate} mapped") }
+                    }
+                },
                 // The joint index is built once and read from disk, which nodisk=t would skip
                 {
                     def logs = getAllFilesFromDir("${params.outdir}/bbmap/logs")
                     assert logs && logs.every { log -> !log.text.contains('nodisk') }
+                },
+                // FastQC of the raw and the trimmed reads are separate MultiQC sections, with the _val_1/_val_2 suffix of the trimmed samples removed
+                {
+                    def samples = { section -> new File("${params.outdir}/multiqc/multiqc_data/multiqc_fastqc_fastqc_${section}.txt").readLines().drop(1).collect { l -> l.split('\t')[0] }.sort() }
+                    assert samples('raw') == ['s0_1', 's0_2', 's1_1', 's1_2', 's2_1', 's2_2']
+                    assert samples('trimmed') == ['s0_1', 's0_2', 's1_1', 's1_2', 's2_1', 's2_2']
                 },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.size() > 500 },
                 { assert path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").csv(sep: '\t', decompress: true, header: true).columns["count"].sum() > 500 },
@@ -68,6 +106,22 @@ nextflow_pipeline {
                     def orfs = path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip.drop(1).collect { l -> l.split('\t')[0] }.unique().sort()
                     assert best[0] == 'orf\tko\tthrshld\tscore\tevalue\tko_definition\tabove_threshold'
                     assert best.drop(1).collect { l -> l.split('\t')[0] } == orfs
+                },
+                {
+                    def significant = path("${params.outdir}/summary_tables/magmap.kofamscan.tsv.gz").linesGzip.drop(1)
+                        .collect { l -> l.split('\t') }.findAll { f -> f[6] == 'true' }.collect { f -> f[0] }.toSet()
+                    def expected = [:]
+                    path("${params.outdir}/summary_tables/magmap.CDS.counts.tsv.gz").linesGzip.drop(1)
+                        .collect { l -> l.split('\t') }.findAll { f -> f[1] in significant }
+                        .each { f -> expected[f[7]] = (expected[f[7]] ?: 0.0) + (f[8] as BigDecimal) }
+                    def stats = path("${params.outdir}/summary_tables/magmap.overall_stats.tsv.gz").csv(sep: '\t', decompress: true, header: true)
+                    def actual = [stats.columns["sample"], stats.columns["n_kofamscan"]].transpose().collectEntries { s, n -> [ (s): n as BigDecimal ] }
+                    assert significant.size() > 0
+                    assert expected.size() == 3
+                    assert actual.keySet() == expected.keySet()
+                    assert actual.every { s, n -> n.compareTo(expected[s]) == 0 }
+                    // Not all CDS reads: ORFs without a hit above the threshold are left out
+                    assert actual.every { s, n -> n < stats.columns["CDS"][stats.columns["sample"].indexOf(s)] as BigDecimal }
                 },
                 // The stored result is named by genome and by the tool that made its proteins, here the user's GFF
                 { assert file("${launchDir}/magmap_kofamscan_test/GCA_002688505.1.gffread.kofamscan.tsv.gz").exists() },
@@ -106,6 +160,26 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/summary_tables/magmap.hmmrank.parquet").size() > 0 },
                 { assert path("${params.outdir}/summary_tables/magmap.kofamscan.parquet").size() > 0 },
                 { assert path("${params.outdir}/summary_tables/magmap.kofamscan_best.parquet").size() > 0 },
+            )
+        }
+    }
+
+    test("-profile test, custom multiqc_config") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                multiqc_config = File.createTempFile('multiqc_config', '.yml').with { f -> f.text = 'disable_version_detection: true\n'; f.absolutePath }
+            }
+        }
+
+        then {
+            // The custom config is applied on top of the pipeline's, which holds the raw/trimmed split
+            def samples = { section -> new File("${params.outdir}/multiqc/multiqc_data/multiqc_fastqc_fastqc_${section}.txt").readLines().drop(1).collect { l -> l.split('\t')[0] }.sort() }
+            assertAll(
+                { assert workflow.success },
+                { assert samples('raw') == ['s0_1', 's0_2', 's1_1', 's1_2', 's2_1', 's2_2'] },
+                { assert samples('trimmed') == ['s0_1', 's0_2', 's1_1', 's1_2', 's2_1', 's2_2'] },
             )
         }
     }

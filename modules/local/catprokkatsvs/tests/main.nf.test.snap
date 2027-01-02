@@ -1,0 +1,26 @@
+{
+    "annotation tables are concatenated without their headers and gene rows": {
+        "content": [
+            [
+                "A_00001\tCDS\t819\tlsrF\t2.3.1.245\tCOG1830\tthiolase",
+                "B_00001\tCDS\t300\tNA\tNA\tNA\tgene transfer agent protein",
+                "B_00002\ttRNA\t78\tNA\tNA\tNA\ttRNA-His(gtg)",
+                "orf\tftype\tlength\tgene\tec_number\tcog\tproduct"
+            ],
+            {
+                "versions_pigz": [
+                    [
+                        "CATPROKKATSVS",
+                        "pigz",
+                        "2.8"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:56:07.28629414",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

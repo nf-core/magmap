@@ -14,19 +14,23 @@
   - [Full samplesheet](#full-samplesheet)
   - [Genome input](#genome-input)
   - [Genome index input](#genome-index-input)
+    - [Keeping the caches on another machine](#keeping-the-caches-on-another-machine)
   - [Genome metadata input](#genome-metadata-input)
     - [GTDB metadata](#gtdb-metadata)
     - [GTDB-Tk metadata](#gtdb-tk-metadata)
     - [CheckM/CheckM2 metadata](#checkmcheckm2-metadata)
+  - [Preferring local or remote genomes for the same species](#preferring-local-or-remote-genomes-for-the-same-species)
   - [Check duplicates](#check-duplicates)
   - [Remove contaminants from samples](#remove-contaminants-from-samples)
   - [Sourmash](#sourmash)
-    - [Selection of genomes per species](#selection-of-genomes-per-species)
   - [Genome annotation](#genome-annotation)
     - [Choosing an annotator: Prokka or Bakta](#choosing-an-annotator-prokka-or-bakta)
+    - [Recording annotator versions](#recording-annotator-versions)
   - [KofamScan](#kofamscan)
   - [HMM profile search](#hmm-profile-search)
-  - [Multimapping](#Multimapping)
+  - [Multimapping](#multimapping)
+  - [Watching the mapping rate](#watching-the-mapping-rate)
+  - [Unaligned reads and nf-core/taxprofiler](#unaligned-reads-and-nf-coretaxprofiler)
   - [Feature quantification](#feature-quantification)
     - [Output formats](#output-formats)
 - [Running the pipeline](#running-the-pipeline)
@@ -40,7 +44,7 @@
   - [Resource requests](#resource-requests)
   - [Custom Containers](#custom-containers)
   - [Custom Tool Arguments](#custom-tool-arguments)
-  - [nf-core/configs](#nf-core/configs)
+  - [nf-core/configs](#nf-coreconfigs)
 - [Running in the background](#running-in-the-background)
 - [Nextflow memory requirements](#nextflow-memory-requirements)
 
@@ -117,7 +121,7 @@ A second file input is the genome input sheet, which is specified with the optio
 This file is a `.csv` file and it can contain three columns: `accno`, `genome_fna`, `genome_gff`.
 The first two are mandatory, while the third, `genome_gff`, is not.
 
-```csv title="samplesheet.csv"
+```csv title="genomeinfo.csv"
 accno,genome_fna,genome_gff
 GCA_002688505,./genomes/GCA_002688505.fna,./genomes/GCA_002688505.gff
 GCA_002688515,./genomes/GCA_002688515.fna,
@@ -131,15 +135,20 @@ Any genome used by the pipeline for which a gff file is not found will be annota
 | Column       | Description                                                                                                                                                                        |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `accno`      | Identifier of the genome, e.g. its accession number or bin name. Cannot end with a FASTA extension (`.fa`, `.fna`, `.fasta`), see [Genome metadata input](#genome-metadata-input). |
-| `genome_fna` | Full path to Fasta file that contains nucleotide sequences of your genome. File can be gzipped and have the extension ".fna.gz" or "fna".                                          |
-| `genome_gff` | Full path to gff file of your genome. File can be gzipped and have the extension ".gff.gz" or ".gff".                                                                              |
+| `genome_fna` | Full path to the FASTA file with the contigs of the genome. The name ends in `.fa`, `.fna` or `.fasta`, optionally followed by `.gz`.                                              |
+| `genome_gff` | Full path to the GFF file of the genome. The name ends in `.gff` or `.gff3`, optionally followed by `.gz`.                                                                         |
+
+The `ID` of a feature that is counted (see [`--features`](https://nf-co.re/magmap/parameters/#features)) must not be used in any other genome, because featureCounts adds up the reads of all features with the same `ID`.
+The pipeline stops if it does.
+This happens with, for example, the gff files that NCBI distributes, where the same protein has the same `cds-WP_` identifier in related genomes, and gff files directly from Prodigal, which numbers the genes `1_1`, `1_2` and so on in every genome.
+Leave `genome_gff` empty for such genomes, so that the pipeline annotates them.
 
 ### Genome index input
 
 In addition to, or instead of, providing a genome file with genomes to map to, you can provide a [Sourmash](https://sourmash.readthedocs.io/en/latest/) index file that points to genomes.
 Sourmash will be run using the index files and matching genomes will be downloaded, annotated with Prokka and/or Bakta, and mapped to by the pipeline.
 For this to work, entries in the Sourmash index need to point to NCBI assemblies with accessions in the format: `GC[A-Z]_[0-9]+\.[0-9]+`.
-The index input ([`--indexes`](https://nf-co.re/magmap/parameters/#indexes) is used by Sourmash to select genomes that can be downloaded in a second step and added to the pipeline.
+The index input ([`--indexes`](https://nf-co.re/magmap/parameters/#indexes)) is used by Sourmash to select genomes that can be downloaded in a second step and added to the pipeline.
 See also [Sourmash](#sourmash) below.
 
 Particular examples of Sourmash index files are those prepared by the authors of Sourmash, which can be found [here](https://sourmash.readthedocs.io/en/latest/databases.html).
@@ -170,6 +179,8 @@ Similarly, the output from Prokka annotation of genomes will be stored in the di
 The output from KofamScan is stored in [`--kofamscan_store_dir`](https://nf-co.re/magmap/parameters/#kofamscan_store_dir) (`magmap_kofamscan` by default) in the same way.
 On subsequent runs, any genome file or Prokka/Bakta/KofamScan annotation files found in the specified directories will be skipped from download and/or annotation.
 Since annotating genomes is computationally relatively expensive, we recommend that you _reuse these directories_ between pipeline runs.
+Reused annotations can come from different versions of Prokka or Bakta.
+See [Recording annotator versions](#recording-annotator-versions).
 If you create storage directories that you can access from the directories from which you run the pipeline, just symlink the storage directories to the pipeline run directory or give the full path to the `--genome_store_dir`, `--prokka_store_dir`, `--bakta_store_dir` and `--kofamscan_store_dir` parameters.
 The Bakta database itself is handled the same way: point [`--bakta_db`](https://nf-co.re/magmap/parameters/#bakta_db) (`magmap_bakta_db` by default) at a directory, and the pipeline downloads a database into it the first time and reuses it on subsequent runs.
 To skip the download, point it at a directory that already holds a database, for example one fetched with `bakta_db download`.
@@ -185,6 +196,52 @@ To skip the download, point it at a directory that already holds a database, for
 > By default, the pipeline will try to download genomes from NCBI five times to allow for temporary errors.
 > After five attempts, any file that was not properly downloaded will be ignored and processing continues.
 
+#### Keeping the caches on another machine
+
+If the genome and annotation caches live on a different machine than the one that runs the pipeline, copy only the entries a run needs instead of the whole caches.
+This takes three steps.
+
+1. **Run to the end of the genome selection.**
+   Run the pipeline as usual with [`--stop_after_selection`](https://nf-co.re/magmap/parameters/#stop_after_selection) added.
+   The run selects the genomes and stops, before it downloads any remote genome and before annotation and mapping.
+   It writes `selection/cache_manifest.tsv` to the output directory, a table with the columns `store` and `relpath` (relative to that store directory).
+   The stores are `genomes` (files in `--genome_store_dir`), `prokka` and `bakta` (one directory per genome in `--prokka_store_dir` and `--bakta_store_dir`, named after the genome's `accno`) and `kofamscan` (one file per genome in `--kofamscan_store_dir`, unless `--skip_kofamscan`).
+   The Bakta and KofamScan databases are not listed.
+   Genomes from `--genomeinfo` are not in the genome store, so their files must exist on the pipeline machine at the paths in the genome sheet.
+   The `prokka` and `bakta` rows cover only genomes without a GFF file.
+
+2. **Copy the listed entries.**
+   Download the script that comes with the pipeline on the machine where you run it.
+   Use the release tag of the pipeline version you run, here `1.5.0`:
+
+   ```bash
+   curl -O https://raw.githubusercontent.com/nf-core/magmap/1.5.0/bin/magmap_sync_cache.sh
+   chmod +x magmap_sync_cache.sh
+   ```
+
+   The script wraps `rsync --files-from` and needs `ssh` access in the direction you use.
+   On the pipeline machine, fetch the entries from the cache machine with `--pull`:
+
+   ```bash
+   ./magmap_sync_cache.sh --pull --host user@cache-machine --manifest results/selection/cache_manifest.tsv \
+       --genome_dir /hpc/magmap_genomes --prokka_dir /hpc/magmap_prokka --kofamscan_dir /hpc/magmap_kofamscan \
+       --remote_genome_dir /data/magmap_genomes --remote_prokka_dir /data/magmap_prokka --remote_kofamscan_dir /data/magmap_kofamscan
+   ```
+
+   Give a directory pair for each store the manifest lists, and leave out the stores it does not list.
+
+   If the pipeline machine cannot reach the cache machine, copy the manifest to the cache machine and send the entries from there with `--push`, and the name of the pipeline machine as `--host`.
+   Give the directory of each store in the manifest on this machine (`--genome_dir`, `--prokka_dir`, `--bakta_dir`, `--kofamscan_dir`) and on the other (`--remote_genome_dir`, `--remote_prokka_dir`, `--remote_bakta_dir`, `--remote_kofamscan_dir`).
+   The directories on the other machine have no default, because the two machines do not have to be organised alike.
+   The script copies what exists at the source and lists the entries that are missing there at the end.
+
+3. **Run the pipeline again.**
+   Use the same command as in step 1, from the same directory and with the same parameters, but without `--stop_after_selection` and with `-resume`.
+   The store parameters must point at the directories the script copied to (`--genome_store_dir`, `--prokka_store_dir`, `--bakta_store_dir` and `--kofamscan_store_dir`, the same values as in step 1).
+   The selection is cached, and the pipeline finds the copied genomes and annotations in the stores.
+   It downloads and annotates the genomes that are missing there, as usual.
+   The KofamScan database, and the Bakta database if Bakta annotates any genome, are downloaded on this machine the first time they are used.
+
 ### Genome metadata input
 
 **nf-core/magmap** accepts three types of metadata files that provides information about the genomes that you will use in the pipeline:
@@ -199,19 +256,20 @@ The check covers every `--genomeinfo` genome, including ones that Sourmash later
 If a genome is missing from the GTDB-Tk or CheckM/CheckM2 files, the check looks for it in the `--gtdb_metadata` files.
 These files are large, and the check reads them on the machine running Nextflow, which can slow down the start of a run.
 
-#### (1) GTDB metadata
+#### GTDB metadata
 
 With the `--gtdb_metadata` parameter, you can supply a file like the GTDB metadata files provided on their official [website](https://gtdb.ecogenomic.org/), e.g. [`bac120_metadata_r220.tsv.gz`](https://data.ace.uq.edu.au/public/gtdb/data/releases/release220/220.0/bac120_metadata_r220.tsv.gz).
 You can either use their files directly or make a custom one.
 If you want to make your own table, make it tab-separated with the following columns: `accession`, `checkm_completeness`, `checkm_contamination`, `checkm_strain_heterogeneity`, `contig_count`, `genome_size`, `gtdb_genome_representative`, `gtdb_representative`, `gtdb_taxonomy`.
-The pipeline removes GTDB's `RS_`/`GB_` prefixes from `accession`, and in fact any two leading characters followed by `_`, before matching it with `accno`.
+The pipeline removes GTDB's `RS_`/`GB_` prefixes from `accession` before matching it with `accno`.
+Any other prefix is kept, so give it in `accno` as well.
 
-#### (2) GTDB-Tk metadata
+#### GTDB-Tk metadata
 
 This file should be formatted like the GTDB-Tk output, [see the GTDB-Tk documentation](https://ecogenomics.github.io/GTDBTk/files/summary.tsv.html) and is passed to the pipeline with `--gtdbtk_metadata`.
 In practice, the pipeline will look for the fields `user_genome` and `classification`.
 
-#### (3) CheckM/CheckM2 metadata
+#### CheckM/CheckM2 metadata
 
 This file should be formatted like the CheckM or CheckM2 output, [see this example CheckM2 `checkm2.quality_report.tsv` file](https://github.com/nf-core/test-datasets/blob/magmap/testdata/checkm2.quality_report.tsv) and is passed to the pipeline with `--checkm_metadata`.
 In practice, the pipeline will look for the name of the genome as the first column, and then the following columns: `Completeness`, `Contamination`, and `Genome_Size` or `Genome size (bp)`.
@@ -271,20 +329,7 @@ It can also allow identification of remote genomes that match samples in the run
 nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.csv --genomeinfo localgenomes.csv --skip_sourmash false
 ```
 
-#### Selection of genomes per species
-
-If you mix your own genomes (specified with `--genomeinfo`) with remote genomes (via `--indexes`), you are likely to encounter genomes from the two sets that represent the same species.
-By default, all genomes will be selected, but this can be modified with the `--species_preference` parameter so that only one genome is selected for each species.
-
-| species_preference | Selection preference                                                |
-| ------------------ | ------------------------------------------------------------------- |
-| all (default)      | Select all genomes for a species                                    |
-| local              | Prefer local genome(s)                                              |
-| completeness       | Prefer the most complete genome                                     |
-| gtdb               | Prefer the genome with the highest completeness - 5 x contamination |
-
-For `local` you must provide species information via `--gtdbtk_metadata` and `--gtdb_metadata`, and for the other two you must also provide CheckM/CheckM2 information via `--checkm_metadata`.
-In case there are ties for `completeness` or `gtdb`, local genome(s) will be preferred.
+When your own and remote genomes represent the same species, `--species_preference` can keep only one of them, see [Preferring local or remote genomes for the same species](#preferring-local-or-remote-genomes-for-the-same-species).
 
 ### Genome annotation
 
@@ -310,6 +355,20 @@ If a genome's domain can't be determined (e.g. it's missing from both), it's rou
 ```bash
 nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.csv --genomeinfo localgenomes.csv --annotator bakta_supported_only --bakta_db /path/to/bakta_db
 ```
+
+#### Recording annotator versions
+
+Annotations in [`--prokka_store_dir`](https://nf-co.re/magmap/parameters/#prokka_store_dir) and [`--bakta_store_dir`](https://nf-co.re/magmap/parameters/#bakta_store_dir) are reused without checking how they were made, so one run can use genomes annotated with different versions of Prokka or Bakta.
+The software versions in the MultiQC report are those of the tools in the current run.
+Reused annotations can come from other versions.
+With [`--run_annotator_version_scan`](https://nf-co.re/magmap/parameters/#run_annotator_version_scan), the pipeline reads the version behind each annotation, from the Prokka log or the header of the Bakta GFF file.
+It writes `summary_tables/magmap.annotator_versions.tsv.gz`, with the columns `accno`, `annotator`, `version`, `database` (Bakta only) and `source`, and adds a table with the number of genomes per version to the MultiQC report.
+`source` is `store` for an annotation file older than the start of the run, which includes one made by an earlier attempt of a resumed run, `this_run` for a newer one, and `genomeinfo` for a genome with a GFF in `--genomeinfo`.
+The tool behind such a GFF is not recorded, so its version is `unknown`.
+A genome from `--genomeinfo` whose contigs had to be renamed is annotated again, and is listed with `prokka` or `bakta`.
+
+The pipeline only reports the versions.
+To annotate a genome again with the current version, delete its directory in the store directory and run again.
 
 ### KofamScan
 
@@ -365,6 +424,43 @@ A typical command line for multiple alignment will then look like:
 ```bash
 nextflow run nf-core/magmap -profile docker --outdir results/ --input samples.csv --genomeinfo localgenomes.csv --skip_sourmash false --bbmap_ambiguous all
 ```
+
+### Watching the mapping rate
+
+The pipeline prints each sample's mapping rate when its alignment finishes, for example `[BBMap] sample1: 26.3716% mapped`.
+On a long run, `grep '\[BBMap\]' .nextflow.log` shows how the samples map so far.
+A low rate can mean that the genomes selected for the sample do not represent it well.
+The rate shown is that of read 1.
+With `--genomeset_mode sample` the index differs per sample, so only some samples may be low.
+A resumed run prints the rate of every cached sample again.
+
+### Unaligned reads and nf-core/taxprofiler
+
+Reads without a hit in the selected genomes come from organisms that are missing from the genome collection, including eukaryotes and viruses.
+With `--save_unaligned`, these reads are written to `<outdir>/bbmap/unaligned/`.
+A pair is kept only when neither mate has a hit.
+
+Keep the following in mind:
+
+- "Unaligned" means no hit at `--bbmap_minid` (default 0.9), so reads from organisms with a related, but not identical, genome in the collection are included.
+- With `--genomeset_mode sample`, each sample is aligned to its own genome set, so "unaligned" is relative to that set.
+  A sample with no selected genome is not aligned, so it has no unaligned reads file and no row in the samplesheet.
+- With `--bbmap_ambiguous toss`, reads with more than one best hit are included too.
+
+The pipeline also writes input files for [nf-core/taxprofiler](https://nf-co.re/taxprofiler) to `<outdir>/downstream_samplesheets/`: a samplesheet and a params file that points to it.
+The files follow the samplesheet format of nf-core/taxprofiler 2.0.1, so pin that version.
+You supply the databases and choose the profilers:
+
+```bash
+nextflow run nf-core/taxprofiler -r 2.0.1 -profile docker \
+    -params-file <outdir>/downstream_samplesheets/taxprofiler_params.yml \
+    --databases databases.csv --run_kraken2 --outdir <taxprofiler outdir>
+```
+
+The reads are already trimmed, so the params file turns off short read QC in nf-core/taxprofiler.
+With `--skip_trimming`, the reads are as you gave them; add `--perform_shortread_qc` if they need trimming.
+
+To profile all reads instead, give nf-core/taxprofiler your raw reads.
 
 ### Feature quantification
 
@@ -445,7 +541,7 @@ nextflow pull nf-core/magmap
 
 It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
 
-First, go to the [nf-core/magmap releases page](https://github.com/nf-core/magmap/releases) and find the latest pipeline version - numeric only (eg. `1.4.0`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.4.0`. Of course, you can switch to another version by changing the number after the `-r` flag.
+First, go to the [nf-core/magmap releases page](https://github.com/nf-core/magmap/releases) and find the latest pipeline version - numeric only (eg. `1.5.0`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.5.0`. Of course, you can switch to another version by changing the number after the `-r` flag.
 
 This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
 
@@ -509,10 +605,15 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 
 ### Resource requests
 
-Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
+Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time.
+If a job exits with an error code that suggests that it ran out of resources (104, 130 to 145 or 175 to 177), it is resubmitted once with twice the request.
+If it fails again, the pipeline stops.
+Genome downloads are the exception: a failed download is tried up to five times, whatever the error, and is then ignored.
 
 BBMap is sized for large genome collections: indexing and alignment each request 200 GB of memory, 12 CPUs and 16 hours.
 If your computer or cluster has less, cap the requests with `resourceLimits` in a custom config.
+BBMap needs about 15 GB of memory plus 6.3 GB per Gbp of reference, as measured with references of 2 to 25 Gbp, so the default covers about 29 Gbp.
+The reference is the genome set of one sample with `--genomeset_mode sample`, and all selected genomes with `joint`.
 
 To change the resource requests, please see the [max resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#set-max-resources) and [customise process resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#customize-process-resources) section of the nf-core website.
 

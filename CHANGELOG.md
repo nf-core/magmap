@@ -3,6 +3,55 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.5.0 - [yyyy-mm-dd]
+
+### `Added`
+
+- [#353](https://github.com/nf-core/magmap/pull/353), [#354](https://github.com/nf-core/magmap/pull/354) - With `--save_unaligned`, the reads without a hit in the selected genomes are saved to `bbmap/unaligned/`, and a samplesheet and a params file for nf-core/taxprofiler are written to `downstream_samplesheets/`. Closes [#278](https://github.com/nf-core/magmap/issues/278) (by @erikrikarddaniel, reviewed by @vagkaratzas and @atrigila)
+- [#350](https://github.com/nf-core/magmap/pull/350) - With `--run_annotator_version_scan`, the Prokka or Bakta version behind the annotation of each genome used in the run, reused or new, is written to `summary_tables/magmap.annotator_versions.tsv.gz`, and MultiQC shows the number of genomes per version. Closes [#346](https://github.com/nf-core/magmap/issues/346) (by @erikrikarddaniel, reviewed by @atrigila)
+- [#349](https://github.com/nf-core/magmap/pull/349) - The mapping rate of each sample is printed to the log, for example `[BBMap] sample1: 26.3716% mapped`, as soon as its alignment finishes, so that a long run can be watched while it is going. Closes [#339](https://github.com/nf-core/magmap/issues/339) (by @erikrikarddaniel, reviewed by @vagkaratzas)
+- [#345](https://github.com/nf-core/magmap/pull/345) - A two-run mode for caches on another machine. A run with `--stop_after_selection` selects the genomes, writes `selection/cache_manifest.tsv` with the genome files, the Prokka and Bakta directories and the KofamScan result files the run needs, and stops before it downloads or annotates anything. `bin/magmap_sync_cache.sh` copies those entries with rsync, from either machine, and the same command without the option and with `-resume` continues. Closes [#342](https://github.com/nf-core/magmap/issues/342) (by @erikrikarddaniel, reviewed by @vagkaratzas)
+- [#335](https://github.com/nf-core/magmap/pull/335) - `summary_tables/magmap.overall_stats.tsv.gz` has a column `n_kofamscan` with the summed read counts of CDSs with a KofamScan hit above the KO threshold, per sample, unless `--skip_kofamscan` is used or `CDS` is not in `--features` (by @erikrikarddaniel, reviewed by @leapicard)
+- [#331](https://github.com/nf-core/magmap/pull/331) - Remote genomes selected by Sourmash that are missing from the NCBI assembly summaries, lack an `ftp_path` there or fail to download are now reported with a warning and in `sourmash/missing_accessions.tsv`. Before, they were left out of the run without notice. Closes [#263](https://github.com/nf-core/magmap/issues/263) (by @erikrikarddaniel, reviewed by @IceGreb).
+
+### `Changed`
+
+- [#357](https://github.com/nf-core/magmap/pull/357) - Correct the usage and output documentation and parameter help texts, and add a note on the memory BBMap needs (by @erikrikarddaniel)
+- [#355](https://github.com/nf-core/magmap/pull/355) - The metro map shows the current pipeline, among other things the `gffread` step with its protein FASTA and Bakta, and has a dark version for dark mode. The files are renamed to `docs/images/nf-core-magmap_metro_map_{light,dark}.svg`, and the PNG is removed. Closes [#269](https://github.com/nf-core/magmap/issues/269) (by @erikrikarddaniel, reviewed by @mazzalab)
+- [#344](https://github.com/nf-core/magmap/pull/344) - `KOFAMSCAN_BEST` and `KOFAMSCAN_TABLE` run in Wave containers with conda lock files. `KOFAMSCAN_TABLE` used a plain `gzip` BioContainers image, and its `environment.yml` now declares every command the script calls (`find`, `sort`, `xargs`, `zcat`, `grep` and `awk`); it now reports gzip 1.13, not 1.11. `KOFAMSCAN_BEST` gets `gzip` in its environment for its stub. Part of [#325](https://github.com/nf-core/magmap/issues/325) (by @erikrikarddaniel, reviewed by @vagkaratzas)
+- [#343](https://github.com/nf-core/magmap/pull/343) - `BAKTA_VERSION` and `PROKKA_VERSION` have conda lock files. `PROKKA_VERSION` keeps sharing the `PROKKA` image. `BAKTA_VERSION` moves to a new Wave image of the same environment, and now reads only the `bakta` line of `bakta --version`, because the new image prints a Python `SyntaxWarning` to stderr. Part of [#325](https://github.com/nf-core/magmap/issues/325) (by @erikrikarddaniel, reviewed by @vagkaratzas)
+- [#341](https://github.com/nf-core/magmap/pull/341) - `GENOMES2ORFS` runs in a Wave container built from its `environment.yml`, with conda lock files, and the environment now declares every command the script calls (`grep`, `gzip`, `sed` and `basename`). Before, it used a plain `ubuntu` image and the environment held only `sed`. Part of [#325](https://github.com/nf-core/magmap/issues/325) (by @erikrikarddaniel, reviewed by @jfy133)
+- [#340](https://github.com/nf-core/magmap/pull/340) - `TIDYVERSE_JOINHMMRANKACCNO`, `TIDYVERSE_SELECTANNOTATOR`, `TIDYVERSE_JOINMETADATA`, `TIDYVERSE_SELECTGENOMESPECIES`, `COLLECT_GENOMESELECTION` and `COLLECT_UNASSIGNEDCOUNTS` run in Wave containers built from their own `environment.yml`, with conda lock files. Before, five of them shared one image, and none had lock files. Part of [#325](https://github.com/nf-core/magmap/issues/325) (by @erikrikarddaniel, reviewed by @atrigila)
+- [#337](https://github.com/nf-core/magmap/pull/337) - `CAT_MANY`, `CATPROKKATSVS`, `CHECK_DUPLICATES`, `PROKKAGFF2TSV` and `RENAME_CONTIGS` run in Wave containers with conda lock files, and their `environment.yml` now declares every command the script calls (`zgrep`, `sed`, `find`, `zcat` and others). Before, they used BioContainers images (`CHECK_DUPLICATES` a plain `ubuntu` one), or, for `PROKKAGFF2TSV`, an unlocked Wave image. `CHECK_DUPLICATES` now reports the installed `zgrep` version (1.13), not a fixed 1.5. `RENAME_CONTIGS` still fails with `-profile arm64`, because seqkit 2.3.1 has no aarch64 build. Part of [#325](https://github.com/nf-core/magmap/issues/325) (by @erikrikarddaniel, reviewed by @kroy3)
+- [#330](https://github.com/nf-core/magmap/pull/330) - Memory use for `summary_tables/magmap.overall_stats.tsv.gz` no longer grows with the size of the counts table (by @erikrikarddaniel, reviewed by @vagkaratzas)
+- [#329](https://github.com/nf-core/magmap/pull/329) - MultiQC now shows the FastQC results of the trimmed reads in a section "FastQC (trimmed)", beside the raw reads in "FastQC (raw)". Before, the report held only the raw reads. Closes [#320](https://github.com/nf-core/magmap/issues/320) (by @erikrikarddaniel, reviewed by @pinin4fjords).
+
+### `Fixed`
+
+- [#362](https://github.com/nf-core/magmap/pull/362) - Read counts from gff files where an `ID` occurs more than once, as in those that NCBI distributes, are no longer multiplied. A CDS in several parts is counted once, and the run stops if the `ID` of a counted feature is also used in another genome (by @erikrikarddaniel, reviewed by @vagkaratzas)
+- [#356](https://github.com/nf-core/magmap/pull/356) - Document that reused annotations can come from different versions of Prokka or Bakta, and that the software versions in the MultiQC report are those of the current run. Closes [#229](https://github.com/nf-core/magmap/issues/229) (by @lucian-garz, reviewed by @erikrikarddaniel)
+- [#352](https://github.com/nf-core/magmap/pull/352) - With `--species_preference completeness` or `gtdb`, `TIDYVERSE_SELECTGENOMESPECIES` no longer fails when the `--checkm_metadata` collection is empty. Closes [#348](https://github.com/nf-core/magmap/issues/348) (by @shaaravraghu, reviewed by @erikrikarddaniel).
+- [#347](https://github.com/nf-core/magmap/pull/347) - Two genomes that share a contig name are now found even if the rest of the header differs, as when an assembler appends `flag=... len=...`. Before, only identical header lines counted, and such a duplicate reached the BBMap index. Concatenated files that lack a final newline no longer lose their line break: the last line of one file was joined to the first line of the next. Closes [#338](https://github.com/nf-core/magmap/issues/338) (by @erikrikarddaniel, reviewed by @vagkaratzas)
+- [#333](https://github.com/nf-core/magmap/pull/333) - Only genomes that share a whole contig name are renamed and annotated again. Before, a genome was also picked if one of its contig names merely contained a duplicated one, e.g. `contig_10` when two other genomes had `contig_1`, and its gff file was ignored. (by @erikrikarddaniel, reviewed by @IceGreb)
+- [#333](https://github.com/nf-core/magmap/pull/333) - `summary_tables/magmap.genomes2orfs.tsv.gz` lists feature identifiers as written in the gff files. Before, the `gene` rows of Prokka gff files appeared with truncated identifiers ending in `_`, and identifiers with lowercase letters, dots or hyphens were truncated or left out, together with their counts. (by @erikrikarddaniel, reviewed by @IceGreb)
+- [#333](https://github.com/nf-core/magmap/pull/333) - The first feature of a gff file is no longer missing from `summary_tables/magmap.prokka-annotations.tsv.gz` when it was mistaken for a header line. (by @erikrikarddaniel, reviewed by @IceGreb)
+- [#330](https://github.com/nf-core/magmap/pull/330) - With `--featurecounts_fraction`, the read count per feature type in `summary_tables/magmap.overall_stats.tsv.gz` is the sum of the fractional counts, instead of `NA` (by @erikrikarddaniel, reviewed by @vagkaratzas)
+- [#328](https://github.com/nf-core/magmap/pull/328) - A custom `--gtdb_metadata` table now loses only GTDB's `RS_` or `GB_` prefix from its accessions, not any two leading characters followed by `_`, so e.g. `my_bin1` matches the `accno` in `--genomeinfo`. A table that relied on another two-character prefix being removed must now include it in `accno`. Closes [#314](https://github.com/nf-core/magmap/issues/314) (by @erikrikarddaniel, reviewed by @IceGreb).
+
+### `Dependencies`
+
+| Tool      | Previous version | New version      |
+| --------- | ---------------- | ---------------- |
+| findutils | -                | 4.10.0           |
+| gzip      | 1.11, 1.13, 1.14 | 1.13, 1.14, 1.15 |
+| htslib    | 1.24             | 1.24, 1.25       |
+| samtools  | 1.24             | 1.24, 1.25       |
+| sed       | 4.8, 4.9         | 4.8, 4.9, 4.10   |
+
+### `Deprecated`
+
+- [#329](https://github.com/nf-core/magmap/pull/329) - `--skip_qc` is deprecated in favour of `--skip_fastqc`, which has the same effect. `--skip_qc` is removed in 2.0. Closes [#319](https://github.com/nf-core/magmap/issues/319) (by @erikrikarddaniel, reviewed by @pinin4fjords).
+
 ## v1.4.0 - [2026-12-16]
 
 ### `Added`

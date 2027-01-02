@@ -45,7 +45,7 @@ process DUCKDB_SPLITFEATURECOUNTS {
                     FROM read_csv(${sqlq(counts)}, delim='\\t', header=true, skip=1, all_varchar=true)
                 ) c
                 JOIN (
-                    SELECT orf FROM read_csv(${sqlq(ftypes)}, delim='\\t', header=true, all_varchar=true)
+                    SELECT DISTINCT orf FROM read_csv(${sqlq(ftypes)}, delim='\\t', header=true, all_varchar=true)
                     WHERE ftype = ${sqlq(f)}
                 ) t ON c.Geneid = t.orf
                 ORDER BY c.rn

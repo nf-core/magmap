@@ -3,9 +3,9 @@ process CATPROKKATSVS {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pigz:2.8':
-        'biocontainers/pigz:2.8' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/31d186b603ad50011809e5e68c0a87dbe846a499ee19d1f4d3e3fad9cd11cc7e/data'
+        : 'community.wave.seqera.io/library/pigz_findutils_grep_sed:91837d39582429e5'}"
 
     input:
     tuple val(meta), path(tsvs, stageAs: 'tsvs/')

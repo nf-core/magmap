@@ -1,0 +1,54 @@
+{
+    "whole feature ids from Prokka and Bakta gff files": {
+        "content": [
+            {
+                "genomes2orfs": [
+                    [
+                        {
+                            "id": "genomes"
+                        },
+                        "magmap.genomes2orfs.tsv.gz:md5,3dc2c1b8e73229aaaa8a889bbd26d2a3"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "GENOMES2ORFS",
+                        "sed",
+                        "4.9"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2027-01-02T10:03:36.245217356",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "each id is listed once per genome, and ids may repeat between genomes on features that are not counted": {
+        "content": [
+            {
+                "genomes2orfs": [
+                    [
+                        {
+                            "id": "genomes"
+                        },
+                        "magmap.genomes2orfs.tsv.gz:md5,51a36544b9949f21e08ab7c3b5ec61f7"
+                    ]
+                ],
+                "versions_sed": [
+                    [
+                        "GENOMES2ORFS",
+                        "sed",
+                        "4.9"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2027-01-02T10:12:59.128613227",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

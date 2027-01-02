@@ -1,0 +1,46 @@
+{
+    "Prokka gff with gene rows and a fasta section": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "prokka"
+                        },
+                        "prokka.prokka-annotations.tsv.gz:md5,1d314a2849e7a20c8a5c37756e8d9ced"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,121bb2c77443cd01ce5c70d9f21b5d66"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T15:39:22.461509559",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Bakta gff with the EC number in Dbxref only": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "bakta"
+                        },
+                        "bakta.prokka-annotations.tsv.gz:md5,d3aa397b214a6af4a42b3708f1585610"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,121bb2c77443cd01ce5c70d9f21b5d66"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T15:39:42.826002202",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

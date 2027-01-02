@@ -1,0 +1,92 @@
+{
+    "no local genomes gives zero in the local column": {
+        "content": [
+            {
+                "full_table": [
+                    [
+                        {
+                            "id": "magmap"
+                        },
+                        "magmap.genome_selection.tsv.gz:md5,1c7e20cb157786c78e248ef489fe3cfb"
+                    ]
+                ],
+                "multiqc": [
+                    [
+                        {
+                            "id": "magmap"
+                        },
+                        "magmap.genome_selection_mqc.tsv:md5,16e7f532cf7a207667360a8f0420ee18"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,bf6e075ac18485270bbec70a7eb4ee01"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:43:42.258408706",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "local and remote genomes are counted per genome set, accessions with quotes and backslashes included": {
+        "content": [
+            {
+                "full_table": [
+                    [
+                        {
+                            "id": "magmap"
+                        },
+                        "magmap.genome_selection.tsv.gz:md5,ed4b60eb93e9105794a7fc29af7d6618"
+                    ]
+                ],
+                "multiqc": [
+                    [
+                        {
+                            "id": "magmap"
+                        },
+                        "magmap.genome_selection_mqc.tsv:md5,d962f3bb0c5f0bde2f1e4c6a63044e9c"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,bf6e075ac18485270bbec70a7eb4ee01"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:43:30.582044124",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "only local genomes gives zero in the remote column": {
+        "content": [
+            {
+                "full_table": [
+                    [
+                        {
+                            "id": "magmap"
+                        },
+                        "magmap.genome_selection.tsv.gz:md5,76507619084efaa4ca4b8f030eb674e9"
+                    ]
+                ],
+                "multiqc": [
+                    [
+                        {
+                            "id": "magmap"
+                        },
+                        "magmap.genome_selection_mqc.tsv:md5,1aee8c1eca1a062f01b9b4dc2123925d"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,bf6e075ac18485270bbec70a7eb4ee01"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T15:56:55.439369977",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

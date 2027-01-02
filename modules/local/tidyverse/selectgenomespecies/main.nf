@@ -3,9 +3,9 @@ process TIDYVERSE_SELECTGENOMESPECIES {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a04c5424ce6fbf346430d99ae9f72d0bbb90e3a5cf4096df32fc1716f03973a4/data' :
-        'community.wave.seqera.io/library/r-base_r-data.table_r-dplyr_r-dtplyr_pruned:a6608bc81b0e6546' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ca/ca0922541263e67efaf8e4ea89bf55411d9822a9467653bf2fc8c74b0175921b/data'
+        : 'community.wave.seqera.io/library/tidyverse_selectgenomespecies:672d7ba3fa26e9c8'}"
 
     input:
     path local_accessions   // One accno per line: local genomes selected for this run
@@ -56,7 +56,7 @@ process TIDYVERSE_SELECTGENOMESPECIES {
         )
     ) %>%
         transmute(
-            accno = str_remove(accession, '^.._'),
+            accno = str_remove(accession, '^(RS|GB)_'),
             species = str_extract(gtdb_taxonomy, '(?<=s__).+\$'),
             checkm_completeness, checkm_contamination
         ) %>%
@@ -94,7 +94,14 @@ process TIDYVERSE_SELECTGENOMESPECIES {
                         checkm_contamination = as.double(Contamination)
                     )
         }
-        local_checkm <- purrr::map(c('${checkm_metadata.join('\', \'')}'), rcheckm) %>% purrr::reduce(union)
+        # An empty collection renders as c(''), and read_tsv('') fails.
+        checkm_files <- c('${checkm_metadata.join('\', \'')}')
+        checkm_files <- checkm_files[nzchar(checkm_files)]
+        local_checkm <- if (length(checkm_files) > 0) {
+            purrr::map(checkm_files, rcheckm) %>% purrr::reduce(union)
+        } else {
+            tibble::tibble(accno = character(), checkm_completeness = double(), checkm_contamination = double())
+        }
 
         candidates <- bind_rows(
             local_species %>% left_join(local_checkm, by = 'accno') %>% mutate(source = 'local'),

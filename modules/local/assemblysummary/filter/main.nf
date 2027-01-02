@@ -13,6 +13,7 @@ process ASSEMBLYSUMMARY_FILTER {
 
     output:
     path "ncbi_genomeinfo.tsv", emit: tsv
+    path "missing_accessions.tsv", emit: missing
     tuple val("${task.process}"), val('gawk'), eval("gawk 'BEGIN { print PROCINFO[\"version\"] }'"), emit: versions_gawk, topic: versions
 
     when:
@@ -21,16 +22,26 @@ process ASSEMBLYSUMMARY_FILTER {
     script:
     """
     printf 'accno\\tftp_path\\n' > ncbi_genomeinfo.tsv
-    gzip -cdf summaries/*/* | gawk -F'\\t' -v OFS='\\t' '
-        NR == FNR { want[\$1]; next }
+    gzip -cdf summaries/*/* | gawk -F'\\t' -v OFS='\\t' -v missing=missing_accessions.tsv '
+        FILENAME == ARGV[1] { if (\$1 != "" && !(\$1 in want)) { want[\$1]; order[++n] = \$1 }; next }
         /^#assembly_accession/ { for (i = 1; i <= NF; i++) if (\$i == "ftp_path") col = i; next }
         /^#/ { next }
-        \$1 in want && \$col != "" && \$col != "na" { print \$1, \$col }
+        \$1 in want { seen[\$1]; if (\$col != "" && \$col != "na") { found[\$1]; print \$1, \$col } }
+        END {
+            print "accno", "reason" > missing
+            for (i = 1; i <= n; i++) {
+                a = order[i]
+                if (a in found) continue
+                if (a in seen) print a, "no ftp_path in the assembly summary" > missing
+                else print a, "not in the assembly summaries" > missing
+            }
+        }
     ' ${accessions} - >> ncbi_genomeinfo.tsv
     """
 
     stub:
     """
     printf 'accno\\tftp_path\\n' > ncbi_genomeinfo.tsv
+    printf 'accno\\treason\\n' > missing_accessions.tsv
     """
 }

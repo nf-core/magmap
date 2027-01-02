@@ -38,3 +38,27 @@ authors:
   - "@erikrikarddaniel"
 maintainers:
   - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/grep_gzip_sed_coreutils:1581b91c4df98add
+      build_id: bd-1581b91c4df98add_1
+      scan_id: sc-d715b4a83fc8525a_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/grep_gzip_sed_coreutils:9cf41841e0ebfd80
+      build_id: bd-9cf41841e0ebfd80_1
+      scan_id: sc-eea1ab5f15ddae49_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/grep_gzip_sed_coreutils:40928c6002830578
+      build_id: bd-40928c6002830578_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4fdc2bcbefc96cf1fea9df8f0d1904528d7313c40ad71118c25606709c4b777a/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/grep_gzip_sed_coreutils:21b3bbce5a407da8
+      build_id: bd-21b3bbce5a407da8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b3/b3996b560b3307831a9ef5298614be6c054fe5efc56935cfab15b5132706a7b2/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/check_duplicates/.conda-lock/linux_amd64-bd-1581b91c4df98add_1.txt
+    linux/arm64:
+      lock_file: modules/local/check_duplicates/.conda-lock/linux_arm64-bd-9cf41841e0ebfd80_1.txt

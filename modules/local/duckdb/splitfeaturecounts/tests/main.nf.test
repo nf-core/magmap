@@ -31,6 +31,8 @@ nextflow_process {
                 def ftypes = file("\${workDir}/test.orfs.tsv")
                 ftypes.text = [
                     ['orf', 'ftype'],
+                    // A CDS in several parts has one annotation row per part
+                    ['CDS_1', 'CDS'],
                     ['CDS_1', 'CDS'],
                     ['CDS_2', 'CDS'],
                     ['TRNA_1', 'tRNA']
