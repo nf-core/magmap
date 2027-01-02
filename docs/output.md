@@ -48,7 +48,7 @@ With [`--save_parquet`](https://nf-co.re/magmap/parameters/#save_parquet), the s
   - `magmap.genome_metadata.tsv.gz`: Genome metadata from GTDB, GTDB-Tk and CheckM/CheckM2 if provided by the user.
   - `magmap.genome_selection.tsv.gz`: Per genome set (one per sample when `--genomeset_mode sample` is used, a single set otherwise), which genomes were selected and whether each originated from `--genomeinfo` (local) or was fetched from NCBI (remote).
   - `magmap.annotator_versions.tsv.gz`: With `--run_annotator_version_scan`, one row per genome with `accno`, `annotator` (`prokka`, `bakta` or `provided GFF`), `version`, `database` (Bakta only) and `source` (`this_run`, `store` or `genomeinfo`).
-  - `magmap.genomes2orfs.tsv.gz`: Translation table from ORF identifiers to genome identifiers.
+  - `magmap.genomes2orfs.tsv.gz`: Translation table from ORF identifiers to genome identifiers, with each identifier listed once per genome.
   - `magmap.prokka-annotations.tsv.gz`: Annotation details extracted from GFF files.
   - `magmap.kofamscan.tsv.gz`: Unless `--skip_kofamscan` is used, one row per protein and KEGG Orthology (KO) hit, from [KofamScan](https://github.com/takaram/kofam_scan).
     The columns are the ORF identifier, KO, the KO's score threshold, score, e-value, KO definition and `above_threshold`.

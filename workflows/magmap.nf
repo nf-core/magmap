@@ -530,7 +530,11 @@ workflow MAGMAP {
         //
         // MODULE: Create an index file from genome accnos to feature prefixes
         //
-        GENOMES2ORFS(ch_collected_genomes.map { genome -> genome.genome_gff }.collect().map { genomes -> [ [ id: 'genomes' ], genomes ] })
+        ch_features_joined = ch_features.collect().map { it -> it.join(',') }
+        GENOMES2ORFS(
+            ch_collected_genomes.map { genome -> genome.genome_gff }.collect().map { genomes -> [ [ id: 'genomes' ], genomes ] },
+            ch_features_joined
+        )
 
         //
         // SUBWORKFLOW: Search the proteins with HMM profiles
@@ -563,8 +567,6 @@ workflow MAGMAP {
         //
         // MODULE: FeatureCounts, one call per sample counting all requested feature types together
         //
-        ch_features_joined = ch_features.collect().map { it -> it.join(',') }
-
         ch_featurecounts = ch_stage_counts
             .combine(ch_features_joined)
             .map { meta, bam, gff, features ->
