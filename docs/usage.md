@@ -140,7 +140,7 @@ Any genome used by the pipeline for which a gff file is not found will be annota
 
 The `ID` of a feature that is counted (see [`--features`](https://nf-co.re/magmap/parameters/#features)) must not be used in any other genome, because featureCounts adds up the reads of all features with the same `ID`.
 The pipeline stops if it does.
-This happens with, for example, the gff files that NCBI distributes, where the same protein has the same `cds-WP_` identifier in related genomes.
+This happens with, for example, the gff files that NCBI distributes, where the same protein has the same `cds-WP_` identifier in related genomes, and gff files directly from Prodigal, which numbers the genes `1_1`, `1_2` and so on in every genome.
 Leave `genome_gff` empty for such genomes, so that the pipeline annotates them.
 
 ### Genome index input
